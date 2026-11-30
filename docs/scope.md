@@ -2,31 +2,64 @@
 
 ## Differentiator (for the judges)
 
-> Others judge messages; we follow scams. One case file links the same phone number, link or payment account seen in your email, your browser and WhatsApp, recognizes the shift from trust to isolation to urgency, and alerts the person you chose before the money leaves.
+> Others judge messages; we follow scams. One case file links the same phone number, link or payment account seen across your messages, SMS, email and browser, recognizes the shift from trust to isolation to urgency, and alerts the person you chose before the money leaves.
+
+*Tagline and pitch will be rewritten in the v2 planning phase.*
 
 ## What is NOT new (do not present it as such)
 
 | Feature | Already done by |
 |---|---|
 | Automatic multichannel | Bitdefender Scam Copilot, Norton, McAfee |
+| Reading chat notifications on Android | Google (Pixel 6+, 10 countries, none in Africa), Bitdefender, Trend Micro |
 | Conversation analysis | Google Messages (since March 2025) |
-| Family alerts | Trend Micro ScamCheck, EverSafe, Carefull |
+| Family alerts | Trend Micro Family Circle, Truecaller Family Protection (incl. Kenya), EverSafe, Carefull |
 | WhatsApp forwarding bot | Bitdefender Scamio |
 | Anti-phishing extension | Guardio, Malwarebytes |
+| Scam-awareness games | Google ShieldUp! (India), IPA's IVR game for mobile money users (Uganda) |
 
-**Our contribution:** correlating one scam across channels + trajectory tracking + trusted-person alerts triggered by the scam's phase.
+**Our contribution:** correlating one scam across channels + stage tracking + trusted-person alerts triggered by the scam's stage + drills fed by the scams the engine actually detects. Evidence: [research report](../reports/Arnaques%20en%20Afrique%20et%20concurrence.md), section "Ce que personne ne fait encore".
+
+## Decisions
+
+| Date | Decision | Why |
+|---|---|---|
+| Nov 30 | **Primary user:** Android user aged 25–45 using mobile money and WhatsApp, with a trusted person. Older relatives become a secondary mode. | In Africa, working adults lose money most often; older people get more attempts but lose less often (IPA Kenya 2025). |
+| Nov 30 | **Android is in scope** (notification listener + SMS). | It is the only way to see the early, harmless-looking messages automatically; the team has shipped native Android before. Ship through Google Play testing tracks: Play Protect blocks sideloaded apps asking for notification or SMS access in Kenya, Nigeria and South Africa. Android 15 hides OTPs from third-party apps. |
+| Nov 30 | **Scam drills are in scope, in a light form** (see below). | Practice-based games have measured effects on mobile money fraud; surprise simulated attacks do not. |
+
+## Scam drills
+
+Short practice scenarios inside the app ("side quests"), chosen by a drill engine and rewarded with points.
+
+**How drills are chosen**
+1. Prevalence: the most common scams in the user's country (fake "send it back" transfer, fake agent asking for a PIN or code, WhatsApp code takeover, task and job scams, fake investment groups).
+2. The user's weak spots: types of drills they got wrong before come back more often.
+3. What the engine sees: anonymized patterns from real cases (templates and stages, never raw content) become new drills. Detection feeds prevention.
+
+**Rules**
+- Drills live **inside the app**, clearly labeled as practice. No surprise fake messages, no fake APK or "trojan" tests, no impersonation of real brands (fictional operators only).
+- Written from templates by the team; the LLM is not needed at runtime.
+- Points are displayed only in the MVP. Converting them to airtime, data or a subscription is **out of scope** (it needs a partner such as an operator).
+
+**Evidence**
+- Randomized trial with 27,162 mobile money users in Uganda: an interactive phone game made trained users **20% less likely to lose money to fraud** 6 to 9 months later; small rewards per level; SMS reminders alone had no effect ([IPA](https://poverty-action.org/study/can-interactive-mobile-phone-games-help-consumers-detect-and-prevent-fraud-uganda), [GASA brief](https://gasa.org/knowledge-base/blog/what-ugandas-ivr-trial-shows-about-practice-based-scam-prevention)). Authors' own evaluation: check the full paper before quoting it in the video.
+- Google's ShieldUp! scam inoculation game was tested in a 3,000-person randomized trial in India ([arXiv 2503.12341](https://arxiv.org/abs/2503.12341)).
+- Surprise simulated phishing in companies shows little or no benefit: about 2% fewer clicks ([Ho et al., IEEE S&P 2025](https://arxiv.org/abs/2506.19899)), and possible side effects ([Lain et al., IEEE S&P 2022](https://arxiv.org/abs/2112.07498)). This is why drills are announced practice, not traps.
 
 ## In / out
 
-**In:** Gmail (read-only), Chrome extension, WhatsApp (manual forwarding), case engine, trajectory, trusted-person alert, dashboard, EN + FR.
+**In:** Android app (WhatsApp/SMS notifications, alerts, drills), WhatsApp bot (manual forwarding), case engine, trajectory with stage skipping, trusted-person alert, dashboard, scam drills with displayed points, EN + FR.
 
-**Out (unless the project owner explicitly decides otherwise):** native Android, iOS, Outlook, Fon audio, weekly summary (mockup only), calls and deepfakes, automatic actions, mobile money API, fine-tuning, real third-party data.
+**Under review (v2 planning):** Gmail (read-only) and the Chrome extension.
 
-## Open questions (to settle before Nov 18)
+**Out (unless the project owner explicitly decides otherwise):** iOS, Outlook, Fon audio, weekly summary (mockup only), calls and deepfakes, automatic actions, mobile money API, fine-tuning, real third-party data, converting points to rewards, surprise simulated attacks.
 
-1. **Video hero:** parent 60+ / adult child pair (recommended) or SME facing business email compromise (BEC)?
-2. **Android:** out (recommended), unless the team has native Android experience.
-3. **Demo data:** 100% synthetic + ScamBench, or real scams with written consent?
+## Open questions
+
+1. **Hero scam for the video:** fast fake "send it back" mobile money scam (most frequent) or long task/investment scam (most costly, best shows the cross-channel case)?
+2. **Demo data:** 100% synthetic + public benchmarks, or real scams with written consent?
+3. **Eligibility:** confirm in writing with the organizers that Benin is eligible.
 
 ## Communication rules
 
@@ -34,13 +67,14 @@
 - Never claim a competitor fails without having tested it.
 - Do not cite "GMaint-KM" or a "WHO evaluation of 10/11/2026" (could not be found).
 - The FBI figure of $17.6B is **not** the total ($20.877B).
+- Say "we grew up where these scripts are written, and we're on the other side", not "we know the threat from the inside". Never use the word "gaymen".
 - Check that the name "KinGuard" is available (stores, GitHub) before locking it in.
 
-## This week's task (1 h)
+## Competitor test (1 h)
 
-Test Bitdefender Mobile Security (trial), then Scamio, Norton Genie and ScamCheck, on 3 scenarios:
+Test Bitdefender Mobile Security (trial), then Scamio, Norton Genie, Trend Micro ScamCheck and Truecaller, on 3 scenarios:
 1. a phishing link on WhatsApp;
 2. a **link-free** scam escalating to "send it to this wallet";
-3. the **same scammer** by email, then on WhatsApp.
+3. the **same scammer** by SMS or email, then on WhatsApp.
 
-Document the results for the video and Devpost. If Bitdefender already detects 2 and 3, reframe before coding.
+Document the results for the video and Devpost. If a competitor already links scenario 3 into one case, reframe before coding.

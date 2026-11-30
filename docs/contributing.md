@@ -33,7 +33,7 @@
 - **Nov 18:** open questions settled.
 - **Dec 18:** feature freeze.
 - **Dec 19–20:** video filming (3 min max, in English).
-- **Dec 25 before noon:** submission. Official deadline: Dec 26 06:00 (Benin time).
+- **Dec 25 before noon:** submission. Official deadline: Dec 26, 5:00 PM Eastern = 23:00 Benin time.
 - **The day before filming:** renew the Gmail token and `watch` (7-day expiry).
 
 ## Before submitting
