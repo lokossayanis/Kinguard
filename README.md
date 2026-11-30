@@ -94,13 +94,13 @@ Any scope extension needs an explicit decision from Jean-Victor. Details: [docs/
 
 ## Team
 
-| Role | Responsibility |
-|---|---|
-| P1 | Product lead, frontend |
-| P2 | Backend |
-| P3 | AI pipeline, trajectory |
-| P4 | Security: extension, hardening, red team |
-| P5 | Data, evaluation, video |
+| Role | Member | Responsibility |
+|---|---|---|
+| P1 | Victor | Product lead, frontend |
+| P2 | Shalom | Backend |
+| P3 | Darel | AI pipeline, trajectory |
+| P4 | Raoul | Security: extension, hardening, red team |
+| P5 | Yanis | Data, evaluation, video |
 
 Project owner: Jean-Victor Brun ("Vinksmark"). How to contribute: [docs/contributing.md](docs/contributing.md).
 

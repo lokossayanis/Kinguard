@@ -20,13 +20,13 @@
 
 ## Who works on what
 
-| Role | Main folders |
-|---|---|
-| P1: product, frontend | `web/` |
-| P2: backend | `backend/` |
-| P3: AI, trajectory | `backend/` (pipeline), `eval/` |
-| P4: security | `extension/`, security review, red team |
-| P5: data, evaluation, video | `eval/`, `docs/` |
+| Role | Member | Main folders |
+|---|---|---|
+| P1: product, frontend | Victor | `web/` |
+| P2: backend | Shalom | `backend/` |
+| P3: AI, trajectory | Darel | `backend/` (pipeline), `eval/` |
+| P4: security | Raoul | `extension/`, security review, red team |
+| P5: data, evaluation, video | Yanis | `eval/`, `docs/` |
 
 ## Key dates
 
