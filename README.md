@@ -1,11 +1,11 @@
 # 🛡️ KinGuard
 
 > **We follow the scam, not the message.**
-> KinGuard tracks a scam across WhatsApp, SMS, email and the browser, alerts a trusted person **before** the money leaves, and trains you on the scams that are actually going around.
+> KinGuard tracks a scam across WhatsApp, SMS and Telegram on your Android phone, alerts a trusted person **before** the money leaves, and trains you on the scams that are actually going around.
 
 Built by a team of Epitech Benin students for [GenHacks 2026](https://genhacks-open.devpost.com/), track *AI, Agentic Systems, Cybersecurity, and Dev Tools*.
 
-> ⚠️ **Status: early stage, v2 rethink in progress.** The repository does not contain code yet. On Nov 30 we validated three changes after research ([report](reports/Arnaques%20en%20Afrique%20et%20concurrence.md)): a new primary user, Android in scope, and scam drills. The channel mix and the plan are being revised; see [docs/scope.md](docs/scope.md).
+> ⚠️ **Status: early stage, v2 rethink in progress.** The repository does not contain code yet. On Nov 30 we validated three changes after research ([report](reports/Arnaques%20en%20Afrique%20et%20concurrence.md)): a new primary user, Android in scope (Gmail and the Chrome extension dropped), and scam drills. Work is tracked in the [GitHub issues](https://github.com/lokossayanis/Kinguard/issues); see [docs/scope.md](docs/scope.md).
 
 ---
 
@@ -29,20 +29,19 @@ Automatic multichannel protection (Bitdefender), notification-level scam detecti
 ## How it works
 
 ```
-Android app (notifications, SMS) ─┐
-WhatsApp bot (forwarding) ────────┤
-Gmail (read-only) ────────────────┼─► Entity extraction ─► Case engine ─► State machine ─► Alerts
-Chrome extension ─────────────────┘   (URLs, phones,       (exact match   (rules + LLM     (user, trusted
-                                       wallets, mobile      + pgvector)    labeler)         person, banner)
-                                       money, amounts…)          │
-                                                                 └─► Drill engine ─► Scam drills (points)
+Android app (WhatsApp, Telegram, SMS) ─┐
+                                       ├─► Entity extraction ─► Case engine ─► State machine ─► Alerts
+WhatsApp bot (forwarding) ─────────────┘   (URLs, phones,       (exact match   (rules + LLM,    (warning screen,
+                                            wallets, mobile      + pgvector)    fast path)       trusted person)
+                                            money, amounts…)          │
+                                                                      └─► Drill engine ─► Scam drills (points)
 ```
 
-1. **Collection**: WhatsApp and SMS notifications on Android, forwarded messages and `.txt` chat exports (WhatsApp bot), emails (Gmail), visited URLs (extension). *The final channel mix is under review.*
+1. **Collection**: WhatsApp, Telegram and SMS notifications read by the Android app; forwarded messages, screenshots and `.txt` chat exports through the WhatsApp bot.
 2. **Analysis**: entities, OCR of screenshots, voice-note transcription, URL reputation.
 3. **Cases**: items are attached to a case by exact entity match, then by vector similarity.
 4. **Trajectory**: the LLM *labels* the stage; **deterministic rules** decide escalation.
-5. **Intervention**: message to the user, warning screen, alert to the trusted person, concrete advice.
+5. **Intervention**: full-screen warning on the phone, alert to the trusted person (SMS/WhatsApp + a read-only web case page), concrete advice.
 6. **Prevention (scam drills)**: short, clearly labeled practice scenarios inside the app, chosen from the most common scams, the user's weak spots and anonymized patterns the engine detects. Each drill earns points.
 
 Details: [docs/architecture.md](docs/architecture.md).
@@ -51,7 +50,7 @@ Details: [docs/architecture.md](docs/architecture.md).
 - The model that reads content has **no tools, no secrets and no power to act**: it returns typed JSON, validated by code.
 - Deterministic code checks reputation, updates cases and sends alerts.
 - An injected "this is safe" cannot flip a verdict; on conflict we lean towards "suspicious".
-- Model-generated links or markdown are never displayed. OAuth access is read-only.
+- Model-generated links or markdown are never displayed. The app reads only allow-listed messaging apps and never contacts or media.
 - Data minimization: we keep verdicts and hashes, not content.
 - We never say "this is safe", only "no signal detected".
 - Drills never impersonate a real brand and never arrive outside the app as a surprise fake attack.
@@ -65,8 +64,7 @@ Details: [docs/architecture.md](docs/architecture.md).
 | Backend | FastAPI (async webhooks) |
 | Data | Supabase (Postgres, Auth, pgvector) |
 | Mobile | Native Android app (Kotlin): notification listener, SMS, alerts, drills |
-| Frontend | Next.js (dashboard) |
-| Extension | Chrome MV3, TypeScript (`declarativeNetRequest`) |
+| Web | Next.js (read-only case page for the trusted person) |
 | AI | Lightweight multimodal LLM (Gemini 2.5 Flash-Lite or Claude Haiku 5.5, paid tier) |
 | URL reputation | Safe Browsing → URLhaus → VirusTotal (last resort) |
 | Hosting | Deployxa |
@@ -76,8 +74,7 @@ Details: [docs/architecture.md](docs/architecture.md).
 ```
 backend/      FastAPI API: webhooks, entities, cases, trajectory, alerts, drills
 android/      Native Android app
-web/          Next.js dashboard
-extension/    Chrome MV3 extension
+web/          Next.js case page
 eval/         Scenario datasets and evaluation scripts
 docs/         Lightweight documentation (architecture, scope, contributing)
 research_notes/, reports/   Background research (Nov 30, 2026)
@@ -91,13 +88,12 @@ research_notes/, reports/   Background research (Nov 30, 2026)
 
 | ✅ In | ❌ Out |
 |---|---|
-| Android app: WhatsApp/SMS notifications, alerts, drills | iOS, Outlook |
-| WhatsApp Cloud API (manual forwarding) | Fon audio, calls, deepfakes |
-| Case engine + trajectory (with stage skipping) | Automatic actions (block, report) |
-| Trusted-person alert, dashboard | Mobile money API, fine-tuning |
+| Android app: WhatsApp/Telegram/SMS notifications, warning screen, drills | Gmail, Chrome extension (dropped Nov 30) |
+| WhatsApp Cloud API (manual forwarding) | iOS, Outlook |
+| Case engine + trajectory (with fast path) | Fon audio, calls, deepfakes |
+| Trusted-person alert + read-only web case page | Automatic actions (block, report), mobile money API, fine-tuning |
 | Scam drills with points (displayed only) | Converting points to airtime or a subscription |
-| Gmail (read-only) and Chrome extension: *under review* | Surprise simulated attacks, fake APKs, real brand impersonation |
-| EN + FR | More than 2 languages |
+| EN + FR | Surprise simulated attacks, fake APKs, real brand impersonation, more than 2 languages |
 
 Any scope extension needs an explicit decision from Jean-Victor. Details: [docs/scope.md](docs/scope.md).
 
@@ -107,24 +103,22 @@ Any scope extension needs an explicit decision from Jean-Victor. Details: [docs/
 
 | Role | Member | Responsibility |
 |---|---|---|
-| P1 | Victor | Product lead, frontend |
-| P2 | Shalom | Backend |
-| P3 | Darel | AI pipeline, trajectory |
-| P4 | Raoul | Security: extension, hardening, red team |
-| P5 | Yanis | Data, evaluation, video |
+| P1 | Victor | Product lead, Android app |
+| P2 | Shalom | Backend: ingestion API, WhatsApp, alerts, deployment |
+| P3 | Darel | AI pipeline: entities, reader LLM, case engine, trajectory |
+| P4 | Raoul | Security: reputation, verdict fusion, red team, web case page |
+| P5 | Yanis | Scenarios, evaluation, drills content, video, Devpost |
 
 Project owner: Jean-Victor Brun ("Vinksmark"). How to contribute: [docs/contributing.md](docs/contributing.md).
 
 ## Timeline
 
-*Being revised for v2 (Android, drills).*
+W1 and W2 produced no code: W3 catches up. Details per issue in the [milestones](https://github.com/lokossayanis/Kinguard/milestones).
 
 | Week | Goal |
 |---|---|
-| W1 (Nov 16–22) | Settle the open questions, data schema, mockups, WhatsApp webhook, scenarios |
-| W2 | Entity extraction, reputation, evaluation set v1 |
-| W3 | Case engine + state machine; end-to-end demo every Friday |
-| W4 | Trusted-person alerts, injection red team, drills, user tests (10 users with their trusted person) |
+| W3 (Nov 30–Dec 6) | Scaffold, schema, ingestion API, Android capture, entities, reader LLM, case engine, trajectory, scenarios; first end-to-end demo Friday Dec 4 |
+| W4 (Dec 7–13) | Warning screen, trusted-person alerts, drills, verdict fusion, injection red team, evaluation, user tests |
 | W5 | **Feature freeze Dec 18**, deployment, measurements, **filming Dec 19–20** |
 | W6 | Devpost page, editing, **submission Dec 25 before noon** (official deadline: Dec 26, 5:00 PM Eastern = 23:00 Benin time) |
 
@@ -135,8 +129,8 @@ Project owner: Jean-Victor Brun ("Vinksmark"). How to contribute: [docs/contribu
 The hackathon requires declaring AI tools, APIs and libraries. Keep this list up to date with every addition.
 
 - **AI / LLM:** *to be completed (model actually chosen)*
-- **APIs:** Gmail API, WhatsApp Cloud API, Google Safe Browsing, URLhaus, VirusTotal *(non-commercial use only)*
-- **Evaluation data:** ScamBench (`shaw/scambench-training`, CC-BY-SA-4.0) + synthetic scenarios written by the team
+- **APIs:** WhatsApp Cloud API, Google Safe Browsing, URLhaus, VirusTotal *(non-commercial use only)*, SMS provider *(to be chosen)*
+- **Evaluation data:** Gressel et al. scam moderation benchmark (CC BY 4.0) + synthetic scenarios written by the team; optionally ScamBench (`shaw/scambench-training`, CC-BY-SA-4.0)
 - **Coding assistance:** Claude Code
 - **Libraries:** *to be completed from `requirements.txt` / `package.json` / `build.gradle`*
 

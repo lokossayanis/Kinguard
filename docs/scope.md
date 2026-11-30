@@ -2,7 +2,7 @@
 
 ## Differentiator (for the judges)
 
-> Others judge messages; we follow scams. One case file links the same phone number, link or payment account seen across your messages, SMS, email and browser, recognizes the shift from trust to isolation to urgency, and alerts the person you chose before the money leaves.
+> Others judge messages; we follow scams. One case file links the same phone number, link or payment account seen across WhatsApp, SMS and Telegram, recognizes the shift from trust to isolation to urgency, and alerts the person you chose before the money leaves.
 
 *Tagline and pitch will be rewritten in the v2 planning phase.*
 
@@ -27,6 +27,7 @@
 | Nov 30 | **Primary user:** Android user aged 25–45 using mobile money and WhatsApp, with a trusted person. Older relatives become a secondary mode. | In Africa, working adults lose money most often; older people get more attempts but lose less often (IPA Kenya 2025). |
 | Nov 30 | **Android is in scope** (notification listener + SMS). | It is the only way to see the early, harmless-looking messages automatically; the team has shipped native Android before. Ship through Google Play testing tracks: Play Protect blocks sideloaded apps asking for notification or SMS access in Kenya, Nigeria and South Africa. Android 15 hides OTPs from third-party apps. |
 | Nov 30 | **Scam drills are in scope, in a light form** (see below). | Practice-based games have measured effects on mobile money fraud; surprise simulated attacks do not. |
+| Nov 30 | **Gmail and the Chrome extension are dropped.** Victor builds the Android app; the web part shrinks to a read-only case page for the trusted person. | 18 days of development left; email weighs little in African scams and the target user is on mobile. |
 
 ## Scam drills
 
@@ -49,11 +50,9 @@ Short practice scenarios inside the app ("side quests"), chosen by a drill engin
 
 ## In / out
 
-**In:** Android app (WhatsApp/SMS notifications, alerts, drills), WhatsApp bot (manual forwarding), case engine, trajectory with stage skipping, trusted-person alert, dashboard, scam drills with displayed points, EN + FR.
+**In:** Android app (WhatsApp/Telegram/SMS notifications, warning screen, drills), WhatsApp bot (manual forwarding), case engine, trajectory with fast path, trusted-person alert, read-only web case page, scam drills with displayed points, EN + FR.
 
-**Under review (v2 planning):** Gmail (read-only) and the Chrome extension.
-
-**Out (unless the project owner explicitly decides otherwise):** iOS, Outlook, Fon audio, weekly summary (mockup only), calls and deepfakes, automatic actions, mobile money API, fine-tuning, real third-party data, converting points to rewards, surprise simulated attacks.
+**Out (unless the project owner explicitly decides otherwise):** Gmail, Chrome extension, iOS, Outlook, Fon audio, weekly summary (mockup only), calls and deepfakes, automatic actions, mobile money API, fine-tuning, real third-party data, converting points to rewards, surprise simulated attacks.
 
 ## Open questions
 

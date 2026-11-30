@@ -22,11 +22,13 @@
 
 | Role | Member | Main folders |
 |---|---|---|
-| P1: product, frontend | Victor | `web/` |
-| P2: backend | Shalom | `backend/` |
+| P1: product, Android app | Victor | `android/` |
+| P2: backend | Shalom | `backend/` (API, WhatsApp, alerts), deployment |
 | P3: AI, trajectory | Darel | `backend/` (pipeline), `eval/` |
-| P4: security | Raoul | `extension/`, security review, red team |
-| P5: data, evaluation, video | Yanis | `eval/`, `docs/` |
+| P4: security | Raoul | `backend/` (reputation, verdict), `web/` (case page), red team |
+| P5: data, evaluation, drills, video | Yanis | `eval/`, `docs/`, drills content |
+
+Each person's issues: [Victor](https://github.com/lokossayanis/Kinguard/issues?q=is%3Aopen+assignee%3AJean-Victor-vinksmark) · [Darel](https://github.com/lokossayanis/Kinguard/issues?q=is%3Aopen+assignee%3Adarel07) · [Raoul](https://github.com/lokossayanis/Kinguard/issues?q=is%3Aopen+assignee%3ARaoul-07) · [Yanis](https://github.com/lokossayanis/Kinguard/issues?q=is%3Aopen+assignee%3Alokossayanis) · Shalom: issues marked "Owner: Shalom" until the GitHub invitation is accepted.
 
 ## Key dates
 
