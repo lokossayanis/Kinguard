@@ -5,7 +5,7 @@
 1. **Commit daily.** It is the proof that the code was written during the hackathon.
 2. **No code from before Nov 1, 2026.** We reuse know-how, not code (e.g. KIFEKOU is excluded).
 3. **Declare every new tool** (model, API, library) in the "Tool declaration" section of the [README](../README.md).
-4. **No secrets in Git** (API keys, Gmail tokens, `.env`). Use a git-ignored local `.env` plus a `.env.example`.
+4. **No secrets in Git** (API keys, device tokens, keystores, `.env`). Use a git-ignored local `.env` plus a `.env.example`.
 5. **No real third-party data** without written consent.
 6. **Respect the [scope](scope.md).** Propose out-of-scope ideas to the project owner first.
 7. **The reader LLM never gets tools or secrets** (see [architecture](architecture.md)).
@@ -36,7 +36,7 @@ Each person's issues: [Victor](https://github.com/lokossayanis/Kinguard/issues?q
 - **Dec 18:** feature freeze.
 - **Dec 19–20:** video filming (3 min max, in English).
 - **Dec 25 before noon:** submission. Official deadline: Dec 26, 5:00 PM Eastern = 23:00 Benin time.
-- **The day before filming:** renew the Gmail token and `watch` (7-day expiry).
+- **The day before filming:** reset demo data, check the app build and the deployed backend.
 
 ## Before submitting
 
