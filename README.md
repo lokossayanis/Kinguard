@@ -132,7 +132,7 @@ The hackathon requires declaring AI tools, APIs and libraries. Keep this list up
 - **APIs:** WhatsApp Cloud API, Google Safe Browsing, URLhaus, VirusTotal *(non-commercial use only)*, SMS provider *(to be chosen)*
 - **Evaluation data:** Gressel et al. scam moderation benchmark (CC BY 4.0) + synthetic scenarios written by the team; optionally ScamBench (`shaw/scambench-training`, CC-BY-SA-4.0)
 - **Coding assistance:** Claude Code
-- **Libraries:** *to be completed from `requirements.txt` / `package.json` / `build.gradle`*
+- **Libraries:** backend (`backend/pyproject.toml`, managed with `uv`): `phonenumbers` (E.164), `tldextract` (Public Suffix List, bundled snapshot, no network), `idna` (punycode), `pycryptodome` (Keccak-256 for EIP-55 checksums); dev: `pytest`, `ruff`. *Web and Android to be completed from `package.json` / `build.gradle`.*
 
 > This project was started **after** the hackathon began (Nov 1, 2026). No prior code is reused.
 
