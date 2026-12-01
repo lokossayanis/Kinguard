@@ -106,7 +106,7 @@ Any scope extension needs an explicit decision from Jean-Victor. Details: [docs/
 | P1 | Victor | Product lead, Android app |
 | P2 | Shalom | Backend: ingestion API, WhatsApp, alerts, deployment |
 | P3 | Darel | AI pipeline: entities, reader LLM, case engine, trajectory |
-| P4 | Raoul | Security: reputation, verdict fusion, red team, web case page |
+| P4 | Raoul | Security: reputation, verdict fusion, red team; Android onboarding and warning screen with Victor; web case page |
 | P5 | Yanis | Scenarios, evaluation, drills content, video, Devpost |
 
 Project owner: Jean-Victor Brun ("Vinksmark"). How to contribute: [docs/contributing.md](docs/contributing.md).
