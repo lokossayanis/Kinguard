@@ -1,7 +1,7 @@
 # 🛡️ KinGuard
 
-> **We follow the scam, not the message.**
-> KinGuard tracks a scam across WhatsApp, SMS and Telegram on your Android phone, alerts a trusted person **before** the money leaves, and trains you on the scams that are actually going around.
+> **We follow the scam, not the message, and we stop you at the moment you pay.**
+> KinGuard tracks a scam across WhatsApp, SMS and Telegram on your Android phone. When you open your mobile money app while a case is escalating, it pauses you, and your trusted person already knows. It also trains you on the scams that are actually going around.
 
 Built by a team of Epitech Benin students for [GenHacks 2026](https://genhacks-open.devpost.com/), track *AI, Agentic Systems, Cybersecurity, and Dev Tools*.
 
@@ -42,6 +42,7 @@ WhatsApp bot (forwarding) ─────────────┘   (URLs, ph
 3. **Cases**: items are attached to a case by exact entity match, then by vector similarity.
 4. **Trajectory**: the LLM *labels* the stage; **deterministic rules** decide escalation.
 5. **Intervention**: full-screen warning on the phone, alert to the trusted person (SMS/WhatsApp + a read-only web case page), concrete advice.
+   **Payment guard (key feature):** while a case is at *urgency* or *payment*, opening a mobile money app shows a full-screen pause ("This payment matches case #3. Wait 10 minutes, call Awa."). Armed by deterministic rules, never by the LLM; the check runs on the phone; the user can always continue. USSD payments are not covered (the trusted-person alert is).
 6. **Prevention (scam drills)**: short, clearly labeled practice scenarios inside the app, chosen from the most common scams, the user's weak spots and anonymized patterns the engine detects. Each drill earns points.
 
 Details: [docs/architecture.md](docs/architecture.md).
@@ -88,7 +89,7 @@ research_notes/, reports/   Background research (Nov 30, 2026)
 
 | ✅ In | ❌ Out |
 |---|---|
-| Android app: WhatsApp/Telegram/SMS notifications, warning screen, drills | Gmail, Chrome extension (dropped Nov 30) |
+| Android app: WhatsApp/Telegram/SMS notifications, warning screen, **payment guard**, drills | Gmail, Chrome extension (dropped Nov 30) |
 | WhatsApp Cloud API (manual forwarding) | iOS, Outlook |
 | Case engine + trajectory (with fast path) | Fon audio, calls, deepfakes |
 | Trusted-person alert + read-only web case page | Automatic actions (block, report), mobile money API, fine-tuning |
@@ -118,7 +119,8 @@ W1 and W2 produced no code: W3 catches up. Details per issue in the [milestones]
 | Week | Goal |
 |---|---|
 | W3 (Nov 30–Dec 6) | Scaffold, schema, ingestion API, Android capture, entities, reader LLM, case engine, trajectory, scenarios; first end-to-end demo Friday Dec 4 |
-| W4 (Dec 7–13) | Warning screen, trusted-person alerts, drills, verdict fusion, injection red team, evaluation, user tests |
+| W3 checkpoint | **Dec 3: payment guard go/no-go** (plan B: community radar) |
+| W4 (Dec 7–13) | Payment guard, warning screen, trusted-person alerts, drills, verdict fusion, injection red team, evaluation, user tests |
 | W5 | **Feature freeze Dec 18**, deployment, measurements, **filming Dec 19–20** |
 | W6 | Devpost page, editing, **submission Dec 25 before noon** (official deadline: Dec 26, 5:00 PM Eastern = 23:00 Benin time) |
 

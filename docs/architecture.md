@@ -12,11 +12,12 @@ Short version. Gmail and the Chrome extension were dropped on Nov 30.
 4. **Case engine**: each item is attached to a `case`, first by exact entity match, then by vector similarity (pgvector).
 5. **Trajectory state machine**: `contact → trust → isolation → urgency → payment`. The LLM **labels** the stage of each message; **deterministic rules** decide escalation. Risk accumulates per case. A **fast path** lets a case jump straight to `payment` (fake "send it back" transfer, request for a PIN or code).
 6. **Intervention**: full-screen warning on the phone ("linked to case #3"), alert to the trusted person by SMS/WhatsApp with a link to a read-only web case page, concrete advice.
+6b. **Payment guard**: a case at `urgency`/`payment` above the risk threshold arms a guard for 24 h (deterministic rule). The stage is monotonic: an LLM label can never lower it. The phone fetches armed cases (`GET /devices/me/armed-cases`), checks locally with `UsageStatsManager` whether an allow-listed mobile money app comes to the foreground, and shows a pause screen (overlay if granted, heads-up notification otherwise). Only the event goes back to the server, never app usage.
 7. **Drill engine**: picks the next scam drill for a user from (a) prevalence of scam types in their country, (b) their past drill answers, (c) anonymized patterns from detected cases (scam type + stage sequence, never raw content). Deterministic code and team-written templates; no LLM at runtime.
 
 ## Starting schema (Supabase)
 
-`users`, `devices`, `items`, `entities`, `cases`, `case_events`, plus `drills` (template, scam type, country, language), `drill_attempts` (user, drill, answer, correct, points).
+`users`, `devices`, `items`, `entities`, `cases`, `case_events`, plus `drills` (template, scam type, country, language), `drill_attempts` (user, drill, answer, correct, points); `cases.guard_armed_until`.
 
 ## Anti-injection architecture
 
@@ -35,7 +36,7 @@ A strict form of the "Dual LLM" pattern. It is simpler than CaMeL (Google DeepMi
 
 ## Technical constraints to know
 
-- **Android**: distribute through Google Play testing tracks, not a sideloaded APK (Play Protect blocks sideloaded apps that request notification or SMS access in Kenya, Nigeria and South Africa). Android 15 hides OTP notifications from third-party apps. Play policy restricts SMS permissions to approved use cases: check before relying on `READ_SMS`.
+- **Android**: distribute through Google Play testing tracks, not a sideloaded APK (Play Protect blocks sideloaded apps that request notification or SMS access in Kenya, Nigeria and South Africa). Android 15 hides OTP notifications from third-party apps. Payment guard: usage access and "display over other apps" are user-granted special permissions; never use the Accessibility API; declare packages in `<queries>`, no `QUERY_ALL_PACKAGES`. Play policy restricts SMS permissions to approved use cases: check before relying on `READ_SMS`.
 - **WhatsApp**: test number, 5 verified recipients, manual forwarding. Plan B: Telegram bot.
 - **Safe Browsing / VirusTotal**: non-commercial use only (fine for the hackathon, not for a product).
 - **LLM**: use a **paid** tier (Gemini's free tier may be used to train Google models). Estimated cost ≈ $0.12 per 1,000 messages.
