@@ -6,7 +6,7 @@ import hashlib
 import hmac
 from collections.abc import Iterable
 
-from app.entities.models import Entity, EntityKind
+from app.entities.models import Entity, EntityKind, HashedEntity
 
 MIN_SECRET_BYTES = 32
 
@@ -25,3 +25,7 @@ def entity_hash(kind: EntityKind | str, value: str, secret: bytes) -> str:
 
 def hash_entities(entities: Iterable[Entity], secret: bytes) -> dict[Entity, str]:
     return {e: entity_hash(e.kind, e.value, secret) for e in entities}
+
+
+def to_hashed(entities: Iterable[Entity], secret: bytes) -> list[HashedEntity]:
+    return [HashedEntity(e.kind, entity_hash(e.kind, e.value, secret), e.tags) for e in entities]

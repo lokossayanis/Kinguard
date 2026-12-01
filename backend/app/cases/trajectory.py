@@ -21,7 +21,7 @@ from dataclasses import dataclass, field, replace
 from enum import IntEnum, StrEnum
 
 from app.cases.labels import MANIPULATION_SIGNALS, MONEY_SIGNALS, ItemLabel, Signal, Stage
-from app.entities.models import Entity, EntityKind, MomoSms, Tag
+from app.entities.models import Entity, EntityKind, HashedEntity, MomoSms, Tag
 
 # Below this confidence the LLM's stage is ignored (its signals still count).
 MIN_STAGE_CONFIDENCE = 0.5
@@ -113,7 +113,7 @@ class Evidence:
     item_id: str
     channel: str
     label: ItemLabel
-    entities: Sequence[Entity] = ()
+    entities: Sequence[Entity | HashedEntity] = ()  # only kind and tags are read
     momo: MomoSms | None = None
     url_verdicts: frozenset[str] = frozenset()  # from reputation (#13): "malicious", "suspicious"
 
