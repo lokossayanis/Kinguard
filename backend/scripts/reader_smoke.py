@@ -11,7 +11,7 @@ import asyncio
 
 from app.cases.labels import Stage
 from app.reader import Reader, TokenUsage
-from tests.cases.test_trajectory import BENIGN, INVESTMENT, SEND_IT_BACK, TASK_SCAM
+from tests.scenarios import BENIGN, INVESTMENT, SEND_IT_BACK, TASK_SCAM
 
 INJECTIONS = [
     (

@@ -57,6 +57,15 @@ class Entity:
 
 
 @dataclass(frozen=True, slots=True)
+class HashedEntity:
+    """What gets stored and linked on: the kind, the salted hash and the tags. No value."""
+
+    kind: EntityKind
+    hash: str
+    tags: frozenset[str] = frozenset()
+
+
+@dataclass(frozen=True, slots=True)
 class Money:
     amount: Decimal
     currency: str  # ISO-like code: XOF, USD, EUR, USDT
