@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_target_label">Vérifier avec KinGuard</string>
+    <string name="tagline">On suit l\'arnaque, pas le message.</string>
+
+    <!-- Appairage -->
+    <string name="pair_title">Connecter ce téléphone</string>
+    <string name="pair_body">Saisissez le code à 6 chiffres reçu de KinGuard. Il relie ce téléphone à votre compte pour que votre proche de confiance puisse être prévenu.</string>
+    <string name="pair_code_label">Code d\'appairage</string>
+    <string name="pair_server_label">Adresse du serveur (versions de test uniquement)</string>
+    <string name="pair_button">Connecter</string>
+    <string name="pair_error_code">Ce code n\'est pas valide ou a expiré. Demandez un nouveau code.</string>
+    <string name="pair_error_network">Impossible de joindre KinGuard. Vérifiez votre connexion et réessayez.</string>
+    <string name="pair_error_server">KinGuard n\'est pas disponible pour le moment. Réessayez dans quelques minutes.</string>
+    <string name="pair_error_config">L\'adresse du serveur n\'est pas valide.</string>
+    <string name="pair_revoked">Ce téléphone a été déconnecté de KinGuard. Saisissez un nouveau code pour le reconnecter.</string>
+
+    <!-- Accueil / statut -->
+    <string name="status_protecting_title">KinGuard vous protège</string>
+    <string name="status_protecting_body">Les messages des applis ci-dessous sont vérifiés. Vous et votre proche de confiance êtes prévenus avant que l\'argent parte.</string>
+    <string name="status_paused_title">La protection est en pause</string>
+    <string name="status_paused_body">Aucun message n\'est vérifié pendant la pause.</string>
+    <string name="status_resume">Reprendre la protection</string>
+    <string name="status_permission_title">L\'accès aux notifications est désactivé</string>
+    <string name="status_permission_body">KinGuard ne voit pas les nouveaux messages. Vous pouvez quand même vérifier un message en le partageant avec KinGuard.</string>
+    <string name="status_permission_button">Activer l\'accès aux notifications</string>
+    <string name="status_watching">Surveillé : %1$s</string>
+    <string name="status_watching_none">Aucune appli sélectionnée</string>
+    <string name="status_last_checked">Dernier message vérifié : %1$s</string>
+    <string name="status_never">pas encore</string>
+    <plurals name="status_pending">
+        <item quantity="one">%1$d message en attente d\'envoi (pas de connexion)</item>
+        <item quantity="many">%1$d messages en attente d\'envoi (pas de connexion)</item>
+        <item quantity="other">%1$d messages en attente d\'envoi (pas de connexion)</item>
+    </plurals>
+    <string name="status_account">Connecté en tant que %1$s</string>
+    <string name="home_check_message">Vérifier un message</string>
+    <string name="home_settings">Réglages</string>
+    <string name="home_trusted_missing">Choisissez un proche de confiance : il est prévenu quand une arnaque arrive à l\'étape du paiement.</string>
+    <string name="home_trusted_add">Choisir un proche de confiance</string>
+    <string name="home_trusted">Proche de confiance : %1$s</string>
+    <string name="home_activity">Activité récente</string>
+    <string name="home_activity_empty">Rien de vérifié pour l\'instant. Les messages reçus dans les applis ci-dessus apparaîtront ici (sans leur contenu).</string>
+    <string name="activity_sent">vérifié</string>
+    <string name="activity_pending">en attente</string>
+    <string name="activity_rejected">non accepté</string>
+    <string name="channel_manual">Partagé par vous</string>
+
+    <!-- Explication de l'accès aux notifications -->
+    <string name="access_title">Pourquoi KinGuard a besoin de l\'accès aux notifications</string>
+    <string name="access_intro">Une arnaque commence souvent par des messages qui ont l\'air anodins. Pour suivre une arnaque entre WhatsApp, les SMS et Telegram, KinGuard lit les notifications de ces applis.</string>
+    <string name="access_reads_title">Ce que KinGuard lit</string>
+    <string name="access_reads_body">Le texte des nouveaux messages de WhatsApp, Telegram, Messenger et de votre appli SMS, avec le nom ou le numéro de l\'expéditeur.</string>
+    <string name="access_never_title">Ce que KinGuard ne lit jamais</string>
+    <string name="access_never_body">Vos contacts, photos, messages vocaux, appels, les autres applis et les messages que vous envoyez. Les codes à usage unique reçus par SMS sont ignorés.</string>
+    <string name="access_keeps_title">Ce que KinGuard garde</string>
+    <string name="access_keeps_body">Seulement le verdict et des empreintes anonymes des numéros et des liens. Le texte de vos messages est supprimé après la vérification.</string>
+    <string name="access_open_settings">Ouvrir les réglages</string>
+    <string name="access_not_now">Pas maintenant, je partagerai les messages moi-même</string>
+    <string name="access_restricted_hint">Si l\'interrupteur est grisé (appli installée hors Google Play) : ouvrez Infos sur l\'appli, touchez ⋮, puis « Autoriser les paramètres restreints ».</string>
+
+    <!-- Vérification manuelle -->
+    <string name="check_title">Vérifier un message</string>
+    <string name="check_body">Collez un message qui vous paraît suspect, ou partagez-le avec KinGuard depuis n\'importe quelle appli.</string>
+    <string name="check_text_label">Message</string>
+    <string name="check_from">Où l\'avez-vous reçu ?</string>
+    <string name="check_from_other">Autre</string>
+    <string name="check_send">Envoyer pour vérification</string>
+    <string name="check_queued">Envoyé. S\'il est lié à une arnaque, vous serez prévenu.</string>
+    <string name="check_queued_offline">Enregistré. Il sera envoyé dès que vous serez en ligne.</string>
+    <string name="check_duplicate">Ce message a déjà été envoyé.</string>
+
+    <!-- Réglages -->
+    <string name="settings_title">Réglages</string>
+    <string name="settings_section_you">Vous</string>
+    <string name="settings_country">Pays</string>
+    <string name="settings_language">Langue</string>
+    <string name="settings_language_system">Langue du téléphone</string>
+    <string name="settings_section_trusted">Proche de confiance</string>
+    <string name="settings_trusted_explain">Une personne de confiance (parent ou ami). KinGuard la prévient par SMS ou WhatsApp quand une arnaque arrive à l\'étape du paiement. Seuls son nom et son numéro sont utilisés.</string>
+    <string name="settings_trusted_name">Nom</string>
+    <string name="settings_trusted_phone">Numéro de téléphone</string>
+    <string name="settings_trusted_pick">Choisir dans les contacts</string>
+    <string name="settings_trusted_save">Enregistrer le proche</string>
+    <string name="settings_trusted_remove">Retirer</string>
+    <string name="settings_trusted_invalid">Saisissez un nom et un numéro valide.</string>
+    <string name="settings_trusted_saved">Proche de confiance enregistré.</string>
+    <string name="settings_section_protection">Protection</string>
+    <string name="settings_pause">Mettre la protection en pause</string>
+    <string name="settings_pause_desc">Aucun message n\'est vérifié pendant la pause.</string>
+    <string name="settings_apps">Applis surveillées par KinGuard</string>
+    <string name="settings_app_not_installed">non installée</string>
+    <string name="settings_notification_access">Accès aux notifications</string>
+    <string name="settings_access_on">Activé</string>
+    <string name="settings_access_off">Désactivé : touchez pour l\'activer</string>
+    <string name="settings_section_device">Ce téléphone</string>
+    <string name="settings_unpair">Déconnecter ce téléphone</string>
+    <string name="settings_unpair_confirm_title">Déconnecter ce téléphone ?</string>
+    <string name="settings_unpair_confirm_body">KinGuard arrêtera de vérifier les messages sur ce téléphone jusqu\'à ce que vous le reconnectiez avec un nouveau code.</string>
+    <string name="settings_version">Version %1$s</string>
+    <string name="settings_server">Serveur : %1$s</string>
+
+    <string name="action_back">Retour</string>
+    <string name="action_cancel">Annuler</string>
+    <string name="action_confirm">Confirmer</string>
+</resources>

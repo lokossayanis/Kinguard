@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">KinGuard</string>
+    <string name="share_target_label">Check with KinGuard</string>
+    <string name="tagline">We follow the scam, not the message.</string>
+
+    <!-- Pairing -->
+    <string name="pair_title">Connect this phone</string>
+    <string name="pair_body">Enter the 6-digit code you received from KinGuard. It links this phone to your account so your trusted person can be warned.</string>
+    <string name="pair_code_label">Pairing code</string>
+    <string name="pair_server_label">Server address (test builds only)</string>
+    <string name="pair_button">Connect</string>
+    <string name="pair_error_code">This code is not valid or has expired. Ask for a new one.</string>
+    <string name="pair_error_network">Cannot reach KinGuard. Check your connection and try again.</string>
+    <string name="pair_error_server">KinGuard is not available right now. Try again in a few minutes.</string>
+    <string name="pair_error_config">The server address is not valid.</string>
+    <string name="pair_revoked">This phone was disconnected from KinGuard. Enter a new code to connect it again.</string>
+
+    <!-- Home / status -->
+    <string name="status_protecting_title">KinGuard is protecting you</string>
+    <string name="status_protecting_body">Messages from the apps below are checked for scams. You and your trusted person are warned before the money leaves.</string>
+    <string name="status_paused_title">Protection is paused</string>
+    <string name="status_paused_body">No message is checked while protection is paused.</string>
+    <string name="status_resume">Resume protection</string>
+    <string name="status_permission_title">Notification access is off</string>
+    <string name="status_permission_body">KinGuard cannot see new messages. You can still check a message by sharing it to KinGuard.</string>
+    <string name="status_permission_button">Turn on notification access</string>
+    <string name="status_watching">Watching: %1$s</string>
+    <string name="status_watching_none">No app selected</string>
+    <string name="status_last_checked">Last message checked: %1$s</string>
+    <string name="status_never">not yet</string>
+    <plurals name="status_pending">
+        <item quantity="one">%1$d message waiting to be sent (no connection)</item>
+        <item quantity="other">%1$d messages waiting to be sent (no connection)</item>
+    </plurals>
+    <string name="status_account">Connected as %1$s</string>
+    <string name="home_check_message">Check a message</string>
+    <string name="home_settings">Settings</string>
+    <string name="home_trusted_missing">Choose a trusted person: they are warned when a scam reaches the payment step.</string>
+    <string name="home_trusted_add">Choose a trusted person</string>
+    <string name="home_trusted">Trusted person: %1$s</string>
+    <string name="home_activity">Recent activity</string>
+    <string name="home_activity_empty">Nothing checked yet. Messages you receive in the apps above will appear here (without their content).</string>
+    <string name="activity_sent">checked</string>
+    <string name="activity_pending">waiting</string>
+    <string name="activity_rejected">not accepted</string>
+    <string name="channel_manual">Shared by you</string>
+
+    <!-- Notification access explanation -->
+    <string name="access_title">Why KinGuard needs notification access</string>
+    <string name="access_intro">Scams often start with harmless-looking messages. To follow a scam across WhatsApp, SMS and Telegram, KinGuard reads the notifications of these apps.</string>
+    <string name="access_reads_title">What KinGuard reads</string>
+    <string name="access_reads_body">Text of new messages from WhatsApp, Telegram, Messenger and your SMS app, with the sender\'s name or number.</string>
+    <string name="access_never_title">What KinGuard never reads</string>
+    <string name="access_never_body">Your contacts, photos, voice notes, calls, other apps, and the messages you send. One-time codes received by SMS are ignored.</string>
+    <string name="access_keeps_title">What KinGuard keeps</string>
+    <string name="access_keeps_body">Only the verdict and anonymous fingerprints of numbers and links. The text of your messages is deleted after the check.</string>
+    <string name="access_open_settings">Open settings</string>
+    <string name="access_not_now">Not now, I will share messages myself</string>
+    <string name="access_restricted_hint">If the switch is greyed out (app installed outside Google Play): open App info, tap ⋮, then \"Allow restricted settings\".</string>
+
+    <!-- Manual check -->
+    <string name="check_title">Check a message</string>
+    <string name="check_body">Paste a message you find suspicious, or share it to KinGuard from any app.</string>
+    <string name="check_text_label">Message</string>
+    <string name="check_from">Where did you receive it?</string>
+    <string name="check_from_other">Other</string>
+    <string name="check_send">Send for checking</string>
+    <string name="check_queued">Sent. If it is linked to a scam, you will be warned.</string>
+    <string name="check_queued_offline">Saved. It will be sent as soon as you are online.</string>
+    <string name="check_duplicate">This message was already sent.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_you">You</string>
+    <string name="settings_country">Country</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_language_system">Phone language</string>
+    <string name="settings_section_trusted">Trusted person</string>
+    <string name="settings_trusted_explain">Someone you trust (relative or friend). KinGuard warns them by SMS or WhatsApp when a scam reaches the payment step. Only their name and number are used.</string>
+    <string name="settings_trusted_name">Name</string>
+    <string name="settings_trusted_phone">Phone number</string>
+    <string name="settings_trusted_pick">Pick from contacts</string>
+    <string name="settings_trusted_save">Save trusted person</string>
+    <string name="settings_trusted_remove">Remove</string>
+    <string name="settings_trusted_invalid">Enter a name and a valid phone number.</string>
+    <string name="settings_trusted_saved">Trusted person saved.</string>
+    <string name="settings_section_protection">Protection</string>
+    <string name="settings_pause">Pause protection</string>
+    <string name="settings_pause_desc">No message is checked while paused.</string>
+    <string name="settings_apps">Apps KinGuard watches</string>
+    <string name="settings_app_not_installed">not installed</string>
+    <string name="settings_notification_access">Notification access</string>
+    <string name="settings_access_on">On</string>
+    <string name="settings_access_off">Off: tap to turn on</string>
+    <string name="settings_section_device">This phone</string>
+    <string name="settings_unpair">Disconnect this phone</string>
+    <string name="settings_unpair_confirm_title">Disconnect this phone?</string>
+    <string name="settings_unpair_confirm_body">KinGuard will stop checking messages on this phone until you connect it again with a new code.</string>
+    <string name="settings_version">Version %1$s</string>
+    <string name="settings_server">Server: %1$s</string>
+
+    <string name="action_back">Back</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_confirm">Confirm</string>
+</resources>
