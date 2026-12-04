@@ -4,7 +4,9 @@
 
 > Others judge messages; we follow scams. One case file links the same phone number, link or payment account seen across WhatsApp, SMS and Telegram, recognizes the shift from trust to isolation to urgency, and alerts the person you chose before the money leaves.
 
-*Tagline and pitch will be rewritten in the v2 planning phase.*
+**Tagline:** We follow the scam, not the message, and we stop you at the moment you pay.
+
+**30-second pitch:** Mobile money fraud is reported by 97% of countries in INTERPOL's 2026 Africa assessment. It never arrives as one bad message: a friendly WhatsApp, a story you trust, then pressure, then "send it now". Filters judge messages one by one. KinGuard follows the whole scam across WhatsApp, SMS and Telegram, and when you open your mobile money app while that scam is at its peak, it stops you: "This payment matches case #3. Call Awa first." Awa already knows. We grew up where these scripts are written. We're on the other side.
 
 ## What is NOT new (do not present it as such)
 
@@ -27,6 +29,8 @@
 | Nov 30 | **Primary user:** Android user aged 25–45 using mobile money and WhatsApp, with a trusted person. Older relatives become a secondary mode. | In Africa, working adults lose money most often; older people get more attempts but lose less often (IPA Kenya 2025). |
 | Nov 30 | **Android is in scope** (notification listener + SMS). | It is the only way to see the early, harmless-looking messages automatically; the team has shipped native Android before. Ship through Google Play testing tracks: Play Protect blocks sideloaded apps asking for notification or SMS access in Kenya, Nigeria and South Africa. Android 15 hides OTPs from third-party apps. |
 | Nov 30 | **Scam drills are in scope, in a light form** (see below). | Practice-based games have measured effects on mobile money fraud; surprise simulated attacks do not. |
+| Dec 1 | **Key feature: payment guard.** While a case is at urgency or payment, opening a mobile money app shows a pause screen and alerts the trusted person. Go/no-go Dec 3 after a half-day spike (#45); plan B: community radar. | Nobody steps in at the moment of transfer *because* a suspicious conversation is ongoing. Not covered: USSD payments (say so, give no coverage %). |
+| Dec 1 | **Demo uses a fictional wallet app (DemoPay).** | No real brand, no real money. |
 | Nov 30 | **Gmail and the Chrome extension are dropped.** Victor builds the Android app; the web part shrinks to a read-only case page for the trusted person. | 18 days of development left; email weighs little in African scams and the target user is on mobile. |
 | Dec 1 | **Hero scam for the video: the long task/job scam across SMS → WhatsApp → Telegram**, with the fake "send it back" mobile money scam shown briefly to demonstrate the fast path. (#1) | The long scam is the only one that shows our differentiator, one case file across channels and stages. The fast scam is the most frequent one, so it stays in the video, but short. |
 | Dec 1 | **Demo and evaluation data: 100% synthetic** (team-written scenarios, #8) **plus public benchmarks** (Gressel et al., CC BY 4.0). No real third-party messages. (#1) | No consent to collect, no personal data in the repo or the video, and the scenarios can be replayed identically every Friday (#17). |
@@ -54,7 +58,7 @@ Short practice scenarios inside the app ("side quests"), chosen by a drill engin
 
 ## In / out
 
-**In:** Android app (WhatsApp/Telegram/SMS notifications, warning screen, drills), WhatsApp bot (manual forwarding), case engine, trajectory with fast path, trusted-person alert, read-only web case page, scam drills with displayed points, EN + FR.
+**In:** Android app (WhatsApp/Telegram/SMS notifications, warning screen, payment guard, drills), WhatsApp bot (manual forwarding), case engine, trajectory with fast path, trusted-person alert, read-only web case page, scam drills with displayed points, EN + FR.
 
 **Out (unless the project owner explicitly decides otherwise):** Gmail, Chrome extension, iOS, Outlook, Fon audio, weekly summary (mockup only), calls and deepfakes, automatic actions, mobile money API, fine-tuning, real third-party data, converting points to rewards, surprise simulated attacks.
 
