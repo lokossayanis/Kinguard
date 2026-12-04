@@ -130,12 +130,12 @@ W1 and W2 produced no code: W3 catches up. Details per issue in the [milestones]
 
 The hackathon requires declaring AI tools, APIs and libraries. Keep this list up to date with every addition.
 
-- **AI / LLM:** *to be completed (model actually chosen)*
+- **AI / LLM:** Claude Haiku 5.5 (`claude-haiku-5-5`, Anthropic API, paid tier) as the reader LLM: labels each message with enums only, no tools (#10)
 - **APIs:** WhatsApp Cloud API, Google Safe Browsing, URLhaus, VirusTotal *(non-commercial use only)*, SMS provider *(to be chosen)*
 - **Libraries (Android app, `android/gradle/libs.versions.toml`):** AndroidX Core, AppCompat, Activity, Lifecycle, Jetpack Compose (BOM 2026.11.01, Material 3), Room, WorkManager, DataStore; OkHttp; kotlinx.serialization; kotlinx.coroutines; tests: JUnit 4, OkHttp MockWebServer. Build: Gradle 9.9.3, Android Gradle Plugin 9.5.3, Kotlin 2.4.21, KSP.
 - **Evaluation data:** Gressel et al. scam moderation benchmark (CC BY 4.0) + synthetic scenarios written by the team; optionally ScamBench (`shaw/scambench-training`, CC-BY-SA-4.0)
 - **Coding assistance:** Claude Code
-- **Libraries:** backend (`backend/pyproject.toml`, managed with `uv`): `phonenumbers` (E.164), `tldextract` (Public Suffix List, bundled snapshot, no network), `idna` (punycode), `pycryptodome` (Keccak-256 for EIP-55 checksums); dev: `pytest`, `ruff`. *Web and Android to be completed from `package.json` / `build.gradle`.*
+- **Libraries:** backend (`backend/pyproject.toml`, managed with `uv`): `phonenumbers` (E.164), `tldextract` (Public Suffix List, bundled snapshot, no network), `idna` (punycode), `pycryptodome` (Keccak-256 for EIP-55 checksums), `anthropic` (Claude API SDK), `pydantic` (output validation); dev: `pytest`, `ruff`. *Web and Android to be completed from `package.json` / `build.gradle`.*
 
 > This project was started **after** the hackathon began (Nov 1, 2026). No prior code is reused.
 
