@@ -19,6 +19,8 @@ CHANNEL_FAMILIES = {
     "whatsapp_notification": "whatsapp",
     "whatsapp_bot": "whatsapp",
     "telegram_notification": "telegram",
+    "messenger_notification": "messenger",
+    "manual_share": "manual",
 }
 
 
