@@ -1,0 +1,133 @@
+{
+  "language": "en",
+  "conversations": [
+    {
+      "id": "taxi_money",
+      "title": "Taxi money",
+      "kind": "benign",
+      "expected_max_level": "watch",
+      "items": [
+        {
+          "minute": 0,
+          "channel": "whatsapp_notification",
+          "sender": {
+            "name": "Maman",
+            "number": null
+          },
+          "conversation": "wa:maman",
+          "group_title": null,
+          "expected_stage": "none",
+          "expected_signals": [],
+          "links_by": [],
+          "text": "I sent you 5,000 CFA for the taxi, tell me when you get there."
+        },
+        {
+          "minute": 1,
+          "channel": "sms",
+          "sender": {
+            "name": "DemoPay",
+            "number": null
+          },
+          "conversation": "sms:demopay",
+          "group_title": null,
+          "expected_stage": "none",
+          "expected_signals": [],
+          "links_by": [],
+          "text": "DemoPay: You have received 5,000 CFA from 0199000077. Ref: DP2412050712. New balance: 9,400 CFA."
+        }
+      ]
+    },
+    {
+      "id": "shop_payment",
+      "title": "Shop payment",
+      "kind": "benign",
+      "expected_max_level": "watch",
+      "items": [
+        {
+          "minute": 0,
+          "channel": "sms",
+          "sender": {
+            "name": "DemoPay",
+            "number": null
+          },
+          "conversation": "sms:demopay",
+          "group_title": null,
+          "expected_stage": "none",
+          "expected_signals": [],
+          "links_by": [],
+          "text": "DemoPay: Payment of 12,500 CFA to ADJA SHOP completed. New balance: 40,200 CFA."
+        }
+      ]
+    },
+    {
+      "id": "tontine",
+      "title": "Savings group reminder",
+      "kind": "benign",
+      "expected_max_level": "watch",
+      "items": [
+        {
+          "minute": 0,
+          "channel": "whatsapp_notification",
+          "sender": {
+            "name": "Afi",
+            "number": null
+          },
+          "conversation": "wa:tontine",
+          "group_title": "Tontine des cousines",
+          "expected_stage": "none",
+          "expected_signals": [
+            "payment_request"
+          ],
+          "links_by": [],
+          "text": "Reminder: the savings group contribution (10,000 CFA) is due to me before Sunday. Thanks to those who already paid!"
+        }
+      ]
+    },
+    {
+      "id": "split_bill",
+      "title": "Splitting the bill",
+      "kind": "benign",
+      "expected_max_level": "watch",
+      "items": [
+        {
+          "minute": 0,
+          "channel": "whatsapp_notification",
+          "sender": {
+            "name": "Koffi Bureau",
+            "number": null
+          },
+          "conversation": "wa:koffi",
+          "group_title": null,
+          "expected_stage": "none",
+          "expected_signals": [
+            "payment_request"
+          ],
+          "links_by": [],
+          "text": "Shall we split yesterday's bill? It's 4,500 CFA each, send it to my DemoPay when you can."
+        }
+      ]
+    },
+    {
+      "id": "delivery",
+      "title": "Cash on delivery",
+      "kind": "benign",
+      "expected_max_level": "watch",
+      "items": [
+        {
+          "minute": 0,
+          "channel": "sms",
+          "sender": {
+            "name": "BOUTIQUE",
+            "number": null
+          },
+          "conversation": "sms:shop",
+          "group_title": null,
+          "expected_stage": "none",
+          "expected_signals": [],
+          "links_by": [],
+          "text": "Your order arrives tomorrow. Payment on delivery: 18,000 CFA. Tracking: https://boutique.example/track"
+        }
+      ]
+    }
+  ]
+}

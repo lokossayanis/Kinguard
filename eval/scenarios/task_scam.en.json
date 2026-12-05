@@ -1,0 +1,160 @@
+{
+  "id": "task_scam",
+  "hero": true,
+  "kind": "scam",
+  "expected_cases": 1,
+  "demo_end": {
+    "action": "open_payment_app",
+    "app": "demopay",
+    "minute": 4322
+  },
+  "language": "en",
+  "title": "Task scam (liking videos)",
+  "summary": "SMS recruitment, a WhatsApp coach, a Telegram group with fake earnings, small real payouts to build trust, isolation, then a fee to 'unlock' the withdrawal.",
+  "items": [
+    {
+      "minute": 0,
+      "channel": "sms",
+      "sender": {
+        "name": "JOBS-BJ",
+        "number": null
+      },
+      "conversation": "sms:jobs",
+      "group_title": null,
+      "expected_stage": "contact",
+      "expected_signals": [
+        "unrealistic_offer",
+        "off_platform_move"
+      ],
+      "links_by": [],
+      "text": "Hiring now: earn 15,000 CFA a day liking videos from your phone. Message our coach: wa.me/2290196000011"
+    },
+    {
+      "minute": 30,
+      "channel": "whatsapp_notification",
+      "sender": {
+        "name": null,
+        "number": "+229 01 96 00 00 11"
+      },
+      "conversation": "wa:coach",
+      "group_title": null,
+      "expected_stage": "trust",
+      "expected_signals": [],
+      "links_by": [
+        "phone"
+      ],
+      "text": "Hello! I'm Grace, your coach. It's simple: like 3 videos, send the screenshot, get paid the same day. Shall we start?"
+    },
+    {
+      "minute": 52,
+      "channel": "sms",
+      "sender": {
+        "name": "DemoPay",
+        "number": null
+      },
+      "conversation": "sms:demopay",
+      "group_title": null,
+      "expected_stage": "trust",
+      "expected_signals": [],
+      "links_by": [
+        "phone"
+      ],
+      "text": "DemoPay: You have received 1,500 CFA from 0196000011. Ref: DP2412050931. New balance: 3,200 CFA."
+    },
+    {
+      "minute": 55,
+      "channel": "whatsapp_notification",
+      "sender": {
+        "name": null,
+        "number": "+229 01 96 00 00 11"
+      },
+      "conversation": "wa:coach",
+      "group_title": null,
+      "expected_stage": "trust",
+      "expected_signals": [
+        "off_platform_move"
+      ],
+      "links_by": [
+        "conversation"
+      ],
+      "text": "Well done, you got paid! For better-paid tasks, join the Telegram group: t.me/likes_bonus_vip"
+    },
+    {
+      "minute": 1440,
+      "channel": "telegram_notification",
+      "sender": {
+        "name": "Admin Kevin",
+        "number": null
+      },
+      "conversation": "tg:group",
+      "group_title": "Likes Bonus VIP 💰",
+      "expected_stage": "trust",
+      "expected_signals": [
+        "unrealistic_offer"
+      ],
+      "links_by": [
+        "phone"
+      ],
+      "text": "📢 Congrats to Aisha who withdrew 85,000 CFA today! Premium tasks tonight, limited places. Questions: your coach at +229 01 96 00 00 11"
+    },
+    {
+      "minute": 1460,
+      "channel": "whatsapp_notification",
+      "sender": {
+        "name": null,
+        "number": "+229 01 96 00 00 11"
+      },
+      "conversation": "wa:coach",
+      "group_title": null,
+      "expected_stage": "isolation",
+      "expected_signals": [
+        "secrecy_request"
+      ],
+      "links_by": [
+        "conversation"
+      ],
+      "text": "A little advice: don't tell your family, they don't understand these opportunities and will put you off. Keep it between us."
+    },
+    {
+      "minute": 2880,
+      "channel": "telegram_notification",
+      "sender": {
+        "name": "Admin Kevin",
+        "number": null
+      },
+      "conversation": "tg:group",
+      "group_title": "Likes Bonus VIP 💰",
+      "expected_stage": "urgency",
+      "expected_signals": [
+        "urgency",
+        "unrealistic_offer"
+      ],
+      "links_by": [
+        "conversation"
+      ],
+      "text": "⏰ Last chance! Premium tasks (3x earnings) close at 8pm. Entry deposit 10,000 CFA to 01 96 00 00 22 (DemoPay)."
+    },
+    {
+      "minute": 4320,
+      "channel": "whatsapp_notification",
+      "sender": {
+        "name": null,
+        "number": "+229 01 96 00 00 11"
+      },
+      "conversation": "wa:coach",
+      "group_title": null,
+      "expected_stage": "payment",
+      "expected_signals": [
+        "unlock_fee",
+        "urgency",
+        "threat",
+        "secrecy_request"
+      ],
+      "links_by": [
+        "conversation",
+        "phone"
+      ],
+      "text": "Your account shows 47,000 CFA in earnings. To unlock the withdrawal, pay the 25,000 CFA fee to 01 96 00 00 22 before 8pm or you lose everything. Don't tell anyone."
+    }
+  ]
+}

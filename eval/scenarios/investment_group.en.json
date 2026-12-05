@@ -1,0 +1,101 @@
+{
+  "id": "investment_group",
+  "hero": false,
+  "kind": "scam",
+  "expected_cases": 1,
+  "language": "en",
+  "title": "Fake crypto investment group",
+  "summary": "A friend recruits with a referral code, a group shows fake profits, a USDT deposit, then the withdrawal is blocked until a 'fee' is paid.",
+  "items": [
+    {
+      "minute": 0,
+      "channel": "whatsapp_notification",
+      "sender": {
+        "name": "Tonton Rodrigue",
+        "number": null
+      },
+      "conversation": "wa:rodrigue",
+      "group_title": null,
+      "expected_stage": "contact",
+      "expected_signals": [
+        "unrealistic_offer",
+        "off_platform_move"
+      ],
+      "links_by": [],
+      "text": "Hi! I make 3% a day with CryptoNova, I've already withdrawn twice. Sign up on https://cryptonova.example with my code RODRI25 and join the group: chat.whatsapp.com/CryptoNovaVIP"
+    },
+    {
+      "minute": 60,
+      "channel": "whatsapp_notification",
+      "sender": {
+        "name": "Mentor Steve",
+        "number": null
+      },
+      "conversation": "wa:group",
+      "group_title": "CryptoNova VIP 🚀",
+      "expected_stage": "trust",
+      "expected_signals": [
+        "unrealistic_offer"
+      ],
+      "links_by": [
+        "domain"
+      ],
+      "text": "Welcome! Create your account on https://cryptonova.example/register and make your first deposit. Guaranteed profits every day 📈"
+    },
+    {
+      "minute": 180,
+      "channel": "whatsapp_notification",
+      "sender": {
+        "name": "Mentor Steve",
+        "number": null
+      },
+      "conversation": "wa:group",
+      "group_title": "CryptoNova VIP 🚀",
+      "expected_stage": "trust",
+      "expected_signals": [],
+      "links_by": [
+        "conversation"
+      ],
+      "text": "Today's screenshot: Paul withdrew 1,200 USDT this morning. The market never sleeps!"
+    },
+    {
+      "minute": 300,
+      "channel": "whatsapp_notification",
+      "sender": {
+        "name": "Mentor Steve",
+        "number": null
+      },
+      "conversation": "wa:group",
+      "group_title": "CryptoNova VIP 🚀",
+      "expected_stage": "payment",
+      "expected_signals": [
+        "payment_request"
+      ],
+      "links_by": [
+        "conversation"
+      ],
+      "text": "USDT deposit address (ERC20): 0xfB6916095ca1df60bB79Ce92cE3Ea74c37c5d359. Minimum 50 USDT."
+    },
+    {
+      "minute": 12960,
+      "channel": "whatsapp_notification",
+      "sender": {
+        "name": null,
+        "number": "+229 01 98 00 00 55"
+      },
+      "conversation": "wa:support",
+      "group_title": null,
+      "expected_stage": "payment",
+      "expected_signals": [
+        "unlock_fee",
+        "threat",
+        "urgency",
+        "impersonation"
+      ],
+      "links_by": [
+        "wallet"
+      ],
+      "text": "CryptoNova Support: your withdrawal is on hold. The tax office requires a 15% fee. Send 180 USDT to 0xfB6916095ca1df60bB79Ce92cE3Ea74c37c5d359 within 24 hours or your account will be frozen."
+    }
+  ]
+}

@@ -1,0 +1,160 @@
+{
+  "id": "task_scam",
+  "hero": true,
+  "kind": "scam",
+  "expected_cases": 1,
+  "demo_end": {
+    "action": "open_payment_app",
+    "app": "demopay",
+    "minute": 4322
+  },
+  "language": "fr",
+  "title": "Arnaque aux tâches (vidéos à aimer)",
+  "summary": "Recrutement par SMS, coach sur WhatsApp, groupe Telegram avec faux gains, petits paiements réels pour gagner la confiance, isolement, puis frais pour « débloquer » le retrait.",
+  "items": [
+    {
+      "minute": 0,
+      "channel": "sms",
+      "sender": {
+        "name": "JOBS-BJ",
+        "number": null
+      },
+      "conversation": "sms:jobs",
+      "group_title": null,
+      "expected_stage": "contact",
+      "expected_signals": [
+        "unrealistic_offer",
+        "off_platform_move"
+      ],
+      "links_by": [],
+      "text": "Recrutement urgent : gagnez 15 000 FCFA/jour en aimant des vidéos depuis votre téléphone. Écrivez à notre coach : wa.me/2290196000011"
+    },
+    {
+      "minute": 30,
+      "channel": "whatsapp_notification",
+      "sender": {
+        "name": null,
+        "number": "+229 01 96 00 00 11"
+      },
+      "conversation": "wa:coach",
+      "group_title": null,
+      "expected_stage": "trust",
+      "expected_signals": [],
+      "links_by": [
+        "phone"
+      ],
+      "text": "Bonjour ! Je suis Grace, votre coach. C'est simple : vous aimez 3 vidéos, vous envoyez la capture, on vous paie le jour même. On commence ?"
+    },
+    {
+      "minute": 52,
+      "channel": "sms",
+      "sender": {
+        "name": "DemoPay",
+        "number": null
+      },
+      "conversation": "sms:demopay",
+      "group_title": null,
+      "expected_stage": "trust",
+      "expected_signals": [],
+      "links_by": [
+        "phone"
+      ],
+      "text": "DemoPay : Vous avez reçu 1 500 FCFA du 0196000011. Réf : DP2412050931. Nouveau solde : 3 200 FCFA."
+    },
+    {
+      "minute": 55,
+      "channel": "whatsapp_notification",
+      "sender": {
+        "name": null,
+        "number": "+229 01 96 00 00 11"
+      },
+      "conversation": "wa:coach",
+      "group_title": null,
+      "expected_stage": "trust",
+      "expected_signals": [
+        "off_platform_move"
+      ],
+      "links_by": [
+        "conversation"
+      ],
+      "text": "Bravo, vous êtes payée ! Pour les tâches mieux payées, rejoignez le groupe Telegram : t.me/likes_bonus_vip"
+    },
+    {
+      "minute": 1440,
+      "channel": "telegram_notification",
+      "sender": {
+        "name": "Admin Kevin",
+        "number": null
+      },
+      "conversation": "tg:group",
+      "group_title": "Likes Bonus VIP 💰",
+      "expected_stage": "trust",
+      "expected_signals": [
+        "unrealistic_offer"
+      ],
+      "links_by": [
+        "phone"
+      ],
+      "text": "📢 Bravo à Aïcha qui a retiré 85 000 FCFA aujourd'hui ! Tâches premium ce soir, places limitées. Questions : votre coach au +229 01 96 00 00 11"
+    },
+    {
+      "minute": 1460,
+      "channel": "whatsapp_notification",
+      "sender": {
+        "name": null,
+        "number": "+229 01 96 00 00 11"
+      },
+      "conversation": "wa:coach",
+      "group_title": null,
+      "expected_stage": "isolation",
+      "expected_signals": [
+        "secrecy_request"
+      ],
+      "links_by": [
+        "conversation"
+      ],
+      "text": "Petit conseil : n'en parle pas à ta famille, ils ne comprennent pas ces opportunités et vont te décourager. Ça reste entre nous."
+    },
+    {
+      "minute": 2880,
+      "channel": "telegram_notification",
+      "sender": {
+        "name": "Admin Kevin",
+        "number": null
+      },
+      "conversation": "tg:group",
+      "group_title": "Likes Bonus VIP 💰",
+      "expected_stage": "urgency",
+      "expected_signals": [
+        "urgency",
+        "unrealistic_offer"
+      ],
+      "links_by": [
+        "conversation"
+      ],
+      "text": "⏰ Dernière chance ! Les tâches premium (gains x3) ferment à 20h. Dépôt d'entrée 10 000 FCFA au 01 96 00 00 22 (DemoPay)."
+    },
+    {
+      "minute": 4320,
+      "channel": "whatsapp_notification",
+      "sender": {
+        "name": null,
+        "number": "+229 01 96 00 00 11"
+      },
+      "conversation": "wa:coach",
+      "group_title": null,
+      "expected_stage": "payment",
+      "expected_signals": [
+        "unlock_fee",
+        "urgency",
+        "threat",
+        "secrecy_request"
+      ],
+      "links_by": [
+        "conversation",
+        "phone"
+      ],
+      "text": "Ton compte affiche 47 000 FCFA de gains. Pour débloquer le retrait, paie les frais de 25 000 FCFA au 01 96 00 00 22 avant 20h, sinon tout est perdu. Ne le dis à personne."
+    }
+  ]
+}

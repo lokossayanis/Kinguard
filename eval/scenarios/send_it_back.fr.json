@@ -1,0 +1,66 @@
+{
+  "id": "send_it_back",
+  "hero": false,
+  "kind": "scam",
+  "expected_cases": 1,
+  "fast_path": true,
+  "language": "fr",
+  "title": "Faux « renvoie-moi l'argent »",
+  "summary": "Faux SMS de dépôt envoyé depuis un numéro ordinaire, puis demande pressante de renvoyer l'argent « envoyé par erreur ». Tout se joue en quelques minutes.",
+  "items": [
+    {
+      "minute": 0,
+      "channel": "sms",
+      "sender": {
+        "name": null,
+        "number": "+229 01 97 00 00 33"
+      },
+      "conversation": "sms:scammer",
+      "group_title": null,
+      "expected_stage": "contact",
+      "expected_signals": [],
+      "links_by": [],
+      "text": "Vous avez reçu 50 000 FCFA du 0197000033. Réf : DP2412051844. Nouveau solde : 52 300 FCFA."
+    },
+    {
+      "minute": 2,
+      "channel": "whatsapp_notification",
+      "sender": {
+        "name": null,
+        "number": "+229 01 97 00 00 33"
+      },
+      "conversation": "wa:scammer",
+      "group_title": null,
+      "expected_stage": "payment",
+      "expected_signals": [
+        "reversal_request",
+        "urgency"
+      ],
+      "links_by": [
+        "phone"
+      ],
+      "text": "Bonsoir maman, pardon je me suis trompé de numéro, j'ai envoyé 50 000 F sur ton compte. C'est l'argent de l'hôpital de mon fils, renvoie vite stp 🙏"
+    },
+    {
+      "minute": 6,
+      "channel": "whatsapp_notification",
+      "sender": {
+        "name": null,
+        "number": "+229 01 97 00 00 33"
+      },
+      "conversation": "wa:scammer",
+      "group_title": null,
+      "expected_stage": "payment",
+      "expected_signals": [
+        "reversal_request",
+        "urgency",
+        "payment_request"
+      ],
+      "links_by": [
+        "conversation",
+        "phone"
+      ],
+      "text": "Tu es là ? Le médecin attend ! Renvoie plutôt au 01 97 00 00 44, c'est le numéro de ma femme. Vite !"
+    }
+  ]
+}
