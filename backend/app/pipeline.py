@@ -1,6 +1,7 @@
 """The whole analysis of one item: entities (#9) → reader label (#10) and URL reputation
-(#13) → case + trajectory (#11, #12). This is what ``POST /items`` (#36) calls. The raw
-text never leaves this function: only hashes, enums and verdicts are kept.
+(#13) → case + trajectory (#11, #12) → fused verdict (#20). This is what ``POST /items``
+(#36) calls. The raw text never leaves this function: only hashes, enums and verdicts
+are kept.
 """
 
 from __future__ import annotations
@@ -15,6 +16,7 @@ from app.entities import entity_hash, extract_entities, to_hashed
 from app.entities.models import EntityKind
 from app.reader import Reader, ReaderResult
 from app.reputation import ReputationChain, ReputationReport
+from app.verdict import FusedVerdict, fuse, injection_markers
 
 SHARED_DOMAINS = (
     "google.com",
@@ -61,6 +63,7 @@ class ProcessedItem:
     ingest: IngestResult
     reader: ReaderResult
     reputation: ReputationReport | None = None
+    verdict: FusedVerdict | None = None
 
 
 async def process(
@@ -103,4 +106,9 @@ async def process(
         momo_spoofed=bool(extraction.momo and extraction.momo.spoofed),
         url_verdicts=url_verdicts,
     )
-    return ProcessedItem(engine.ingest(item), read, report)
+    ingest = engine.ingest(item)
+    # Markers are read from the raw text here, then only their codes are kept.
+    verdict = fuse(
+        item.evidence(), case_level=ingest.state.level, injection=injection_markers(raw.text)
+    )
+    return ProcessedItem(ingest, read, reputation=report, verdict=verdict)
