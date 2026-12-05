@@ -60,14 +60,15 @@ class ProcessedItem:
     reader: ReaderResult
 
 
-async def process(
+async def prepare(
     raw: RawItem,
     *,
     reader: Reader,
-    engine: CaseEngine,
     secret: bytes,
     url_verdicts: frozenset[str] = frozenset(),
-) -> ProcessedItem:
+) -> tuple[IncomingItem, ReaderResult]:
+    """Everything before the case engine: entities, reader label, hashing. After this
+    the raw text is no longer needed."""
     extraction = extract_entities(
         raw.text,
         channel=raw.channel,
@@ -92,4 +93,16 @@ async def process(
         momo_spoofed=bool(extraction.momo and extraction.momo.spoofed),
         url_verdicts=url_verdicts,
     )
+    return item, read
+
+
+async def process(
+    raw: RawItem,
+    *,
+    reader: Reader,
+    engine: CaseEngine,
+    secret: bytes,
+    url_verdicts: frozenset[str] = frozenset(),
+) -> ProcessedItem:
+    item, read = await prepare(raw, reader=reader, secret=secret, url_verdicts=url_verdicts)
     return ProcessedItem(engine.ingest(item), read)

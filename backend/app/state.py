@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 
 from app.cases.engine import CaseEngine
 from app.cases.labels import ItemLabel, Stage
+from app.cases.repository import CaseRepository
 from app.core.config import Settings
 from app.core.ratelimit import SlidingWindow
 from app.pipeline import shared_domain_hashes
@@ -32,34 +33,42 @@ class AppState:
     settings: Settings
     store: Store
     reader: Reader | OfflineReader
-    engine: CaseEngine
     secret: bytes
+    shared_domains: frozenset[str]
     item_limiter: SlidingWindow
     pair_failures: SlidingWindow
     # One lock per user: a user's items go through the case engine one at a time, in order.
+    # (The Postgres store also takes a per-user advisory lock, for several instances.)
     user_locks: dict[str, asyncio.Lock] = field(default_factory=dict)
 
     def user_lock(self, user_id: str) -> asyncio.Lock:
         return self.user_locks.setdefault(user_id, asyncio.Lock())
 
+    def make_engine(self, repo: CaseRepository) -> CaseEngine:
+        return CaseEngine(repo, shared_domain_hashes=self.shared_domains)
+
+
+def open_store(settings: Settings) -> Store:
+    if settings.store == "memory":
+        return MemoryStore()
+    from app.store.postgres import PostgresStore  # psycopg only needed for this store
+
+    assert settings.database_url is not None  # checked by Settings
+    return PostgresStore(settings.database_url.get_secret_value())
+
 
 def build_state(settings: Settings, store: Store | None = None, reader=None) -> AppState:
     secret = settings.entity_hash_secret.get_secret_value().encode()
-    if store is None:
-        if settings.store != "memory":
-            raise RuntimeError("KINGUARD_STORE=postgres is not implemented yet: use memory")
-        store = MemoryStore()
     if reader is None:
         reader = Reader() if settings.reader == "anthropic" else OfflineReader()
     if isinstance(reader, OfflineReader):
         logger.warning("reader offline: no LLM labels, deterministic signals only")
-    engine = CaseEngine(store.cases, shared_domain_hashes=shared_domain_hashes(secret))
     return AppState(
         settings=settings,
-        store=store,
+        store=store or open_store(settings),
         reader=reader,
-        engine=engine,
         secret=secret,
+        shared_domains=shared_domain_hashes(secret),
         item_limiter=SlidingWindow(settings.items_per_minute, 60),
         pair_failures=SlidingWindow(settings.pair_failures_per_10_min, 600),
     )

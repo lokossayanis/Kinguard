@@ -1,22 +1,27 @@
-"""The storage interface. ``MemoryStore`` implements it; a Postgres store will too.
+"""The storage interface, implemented by ``MemoryStore`` and ``PostgresStore``.
 
 Every read that returns user data takes the ``user_id`` of the caller: there is no method
-that returns another user's rows.
+that returns another user's rows. Methods are synchronous; the API calls them from worker
+threads (sync handlers, ``asyncio.to_thread``), never on the event loop.
 """
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from datetime import datetime
 from typing import Protocol
 
-from app.cases.models import Case
+from app.cases.engine import CaseEngine
+from app.cases.models import Case, CaseLogEntry, IncomingItem, IngestResult, StoredItem
 from app.cases.repository import CaseRepository
 from app.store.models import Device, ItemRecord, User, UserSettings
+
+EngineFactory = Callable[[CaseRepository], CaseEngine]
+CaseView = tuple[Case, list[StoredItem], list[CaseLogEntry]]
 
 
 class Store(Protocol):
     name: str
-    cases: CaseRepository
 
     # accounts
     def create_user(self, name: str, at: datetime) -> User: ...
@@ -44,6 +49,12 @@ class Store(Protocol):
 
     def save_item(self, record: ItemRecord) -> None: ...
 
-    # cases, as the owner sees them
-    def cases_of(self, user_id: str, limit: int, offset: int) -> tuple[list[Case], int]: ...
-    def case_of(self, user_id: str, case_id: str) -> Case | None: ...
+    # case engine: one item at a time per user, all-or-nothing
+    def ingest(self, item: IncomingItem, make_engine: EngineFactory) -> IngestResult: ...
+
+    # cases, as their owner sees them
+    def cases_of(self, user_id: str, limit: int, offset: int) -> tuple[list[tuple[Case, int]], int]:
+        """((case, item count) newest first, total). Merged cases are left out."""
+        ...
+
+    def case_view(self, user_id: str, case_id: str) -> CaseView | None: ...

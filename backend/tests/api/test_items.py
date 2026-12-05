@@ -66,7 +66,8 @@ def test_items_are_rate_limited_per_device():
     assert client.post("/items", json=item("Bonjour"), headers=other).status_code == 202
 
 
-def test_no_message_text_is_kept_anywhere(client):
+def test_no_message_text_is_kept_anywhere():
+    client = make_client()
     headers = pair(client)
     client.post("/items", json=item(REVERSAL), headers=headers)
     store = client.app.state.kinguard.store

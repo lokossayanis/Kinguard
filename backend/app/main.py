@@ -36,6 +36,9 @@ def create_app(settings: Settings | None = None, state: AppState | None = None) 
         if settings.dev_pairing_code:
             _log_dev_code(state)
         yield
+        close = getattr(state.store, "close", None)
+        if close:
+            close()
 
     docs = settings.is_dev  # OpenAPI and Swagger UI in dev only
     app = FastAPI(

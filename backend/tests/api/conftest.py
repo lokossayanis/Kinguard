@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import uuid
 from datetime import UTC, datetime, timedelta
 
@@ -40,15 +41,43 @@ def make_settings(**overrides) -> Settings:
     return Settings(_env_file=None, **values)
 
 
-def make_client(**overrides) -> TestClient:
+def make_client(store=None, **overrides) -> TestClient:
     settings = make_settings(**overrides)
-    app = create_app(settings, build_state(settings, reader=KeywordReader()))
+    app = create_app(settings, build_state(settings, store=store, reader=KeywordReader()))
     return TestClient(app, raise_server_exceptions=False)
 
 
-@pytest.fixture
-def client() -> TestClient:
-    return make_client()
+# Postgres tests run when this points at a database with backend/migrations applied
+# (CI does it; locally see backend/README.md). The tables are emptied before each test.
+PG_URL = os.environ.get("KINGUARD_TEST_DATABASE_URL")
+TABLES = (
+    "users, pairing_codes, devices, cases, items, item_entities, item_links, case_events, "
+    "drills, drill_attempts"
+)
+
+
+def pg_store():
+    from app.store.postgres import PostgresStore
+
+    store = PostgresStore(PG_URL, max_size=4)
+    with store.pool.connection() as conn:
+        conn.execute(f"truncate {TABLES} restart identity cascade")
+    return store
+
+
+@pytest.fixture(
+    params=[
+        "memory",
+        pytest.param("postgres", marks=pytest.mark.skipif(not PG_URL, reason="no test database")),
+    ]
+)
+def client(request):
+    if request.param == "memory":
+        yield make_client()
+        return
+    store = pg_store()
+    yield make_client(store=store)
+    store.close()
 
 
 def issue_code(client: TestClient, name: str = "Awa", user_id: str | None = None) -> dict:

@@ -30,7 +30,8 @@ type the code. This replaces `android/tools/mock_backend.py`.
 ## Tests
 
 ```bash
-uv run pytest -q                 # unit + API tests (no network, no database)
+uv run pytest -q                 # unit + API tests, in-memory store
+KINGUARD_TEST_DATABASE_URL=$DATABASE_URL uv run pytest -q   # same API tests on Postgres too
 uv run ruff check . && uv run ruff format --check .
 ```
 
@@ -53,7 +54,7 @@ app/main.py        composition: settings → state → routers
 app/core/          settings, error envelope, tokens, rate limiter
 app/api/           HTTP only. public.py (no token) · device.py (CurrentDevice) · admin.py (RequireAdmin)
 app/ingest/        pairing, settings, items (accept then analyze), case views
-app/store/         storage interface + in-memory store (Postgres store: next step)
+app/store/         storage interface; memory.py, postgres.py + pg_cases.py (Supabase)
 app/entities/ app/reader/ app/cases/ app/pipeline.py   analysis (#9–#12)
 migrations/        SQL, applied in name order, never edited after merge
 ```
@@ -73,9 +74,9 @@ migrations/        SQL, applied in name order, never edited after merge
 
 ## Known limits (honest list)
 
-- `KINGUARD_STORE=memory` only: data is lost on restart. The Postgres store (schema in
-  `migrations/`) is the next step of #5/#36.
-- Rate limits and the per-user processing lock are process-local: one instance only.
+- `KINGUARD_STORE=memory` loses everything on restart; use `postgres` for anything real.
+- Rate limits are process-local (one instance). The case engine is safe across instances
+  (one transaction and one advisory lock per user and item).
 - `KINGUARD_READER=offline` makes no LLM call: only deterministic facts count
   (entities, mobile money SMS checks). Use `anthropic` with an API key for real labels.
 - Alerts to the user and the trusted person are #23; `GET /devices/me/armed-cases` is #47.

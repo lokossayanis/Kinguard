@@ -14,19 +14,19 @@ router = APIRouter(tags=["device"])
 
 
 @router.delete("/devices/me", status_code=status.HTTP_204_NO_CONTENT)
-async def revoke(device: CurrentDevice, state: State) -> Response:
+def revoke(device: CurrentDevice, state: State) -> Response:
     devices.revoke(state, device)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.put("/devices/me/settings")
-async def put_settings(body: SettingsIn, device: CurrentDevice, state: State) -> SettingsOut:
+def put_settings(body: SettingsIn, device: CurrentDevice, state: State) -> SettingsOut:
     devices.save_settings(state, device, body)
     return SettingsOut()
 
 
 @router.post("/items", status_code=status.HTTP_202_ACCEPTED)
-async def post_item(
+def post_item(
     body: ItemIn,
     device: CurrentDevice,
     state: State,
@@ -40,7 +40,7 @@ async def post_item(
 
 
 @router.get("/cases")
-async def list_cases(
+def list_cases(
     device: CurrentDevice,
     state: State,
     page: Annotated[int, Query(ge=1, le=10_000)] = 1,
@@ -50,5 +50,5 @@ async def list_cases(
 
 
 @router.get("/cases/{case_id}")
-async def get_case(case_id: str, device: CurrentDevice, state: State) -> cases.CaseDetail:
+def get_case(case_id: str, device: CurrentDevice, state: State) -> cases.CaseDetail:
     return cases.case_detail(state, device.user_id, case_id)

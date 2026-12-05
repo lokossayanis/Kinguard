@@ -17,5 +17,5 @@ router = APIRouter(prefix="/admin", tags=["admin"], dependencies=[RequireAdmin])
 
 
 @router.post("/pairing-codes", status_code=status.HTTP_201_CREATED)
-async def create_pairing_code(body: PairingCodeRequest, state: State) -> PairingCodeOut:
+def create_pairing_code(body: PairingCodeRequest, state: State) -> PairingCodeOut:
     return pairing.issue_code(state, body.name, body.user_id)

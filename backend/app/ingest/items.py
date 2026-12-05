@@ -7,6 +7,7 @@ text, the sender and the group title exist only in memory while it runs.
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
@@ -14,7 +15,7 @@ from datetime import UTC, datetime
 from app.core.errors import InvalidPayload, PayloadTooLarge, RateLimited
 from app.core.security import new_id
 from app.ingest.schemas import MAX_TEXT_CHARS, ItemAccepted, ItemIn
-from app.pipeline import RawItem, process
+from app.pipeline import RawItem, prepare
 from app.state import AppState
 from app.store import Device, ItemRecord
 
@@ -72,10 +73,10 @@ def accept(
 
 
 async def analyze(state: AppState, record: ItemRecord, item: ItemIn) -> None:
-    user = state.store.get_user(record.user_id)
+    user = await asyncio.to_thread(state.store.get_user, record.user_id)
     if user is None or user.settings.paused:
         record.status = "skipped"
-        state.store.save_item(record)
+        await asyncio.to_thread(state.store.save_item, record)
         return
     raw = RawItem(
         item_id=record.id,
@@ -90,20 +91,19 @@ async def analyze(state: AppState, record: ItemRecord, item: ItemIn) -> None:
     )
     try:
         async with state.user_lock(record.user_id):
-            result = await process(
-                raw, reader=state.reader, engine=state.engine, secret=state.secret
-            )
+            incoming, read = await prepare(raw, reader=state.reader, secret=state.secret)
+            ingest = await asyncio.to_thread(state.store.ingest, incoming, state.make_engine)
     except Exception:
         # Ids only: the exception may carry message text, so no traceback either.
         logger.error("item analysis failed item=%s device=%s", record.id, record.device_id)
         record.status = "failed"
-        state.store.save_item(record)
+        await asyncio.to_thread(state.store.save_item, record)
         return
-    record.status, record.case_id = "processed", result.ingest.case_id
-    state.store.save_item(record)
-    s = result.ingest.state
+    record.status, record.case_id = "processed", ingest.case_id
+    await asyncio.to_thread(state.store.save_item, record)
+    s = ingest.state
     logger.info(
         "item=%s case=%s stage=%s level=%s risk=%d reader=%s",
         record.id, record.case_id, s.stage.label, s.level.label, s.risk,
-        result.reader.failure or "ok",
+        read.failure or "ok",
     )  # fmt: skip

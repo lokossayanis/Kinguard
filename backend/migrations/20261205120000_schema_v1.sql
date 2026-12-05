@@ -83,7 +83,7 @@ create table items (
   id                text primary key,
   user_id           text not null references users (id) on delete cascade,
   device_id         text references devices (id) on delete set null,  -- null for the bot
-  client_item_id    text not null check (char_length(client_item_id) between 8 and 64),
+  client_item_id    text not null check (char_length(client_item_id) between 1 and 64),
   channel           channel not null,
   occurred_at       timestamptz not null,
   received_at       timestamptz not null default now(),
@@ -93,6 +93,7 @@ create table items (
   stage_label       stage,
   signals           text[] not null default '{}',
   confidence        real check (confidence between 0 and 1),
+  label_language    text check (char_length(label_language) <= 8),
   reader_degraded   boolean not null default false,
   conversation_key  char(64),
   momo_spoofed      boolean not null default false,

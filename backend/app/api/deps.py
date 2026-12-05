@@ -16,16 +16,14 @@ from app.state import AppState
 from app.store import Device
 
 
-async def get_state(request: Request) -> AppState:
+def get_state(request: Request) -> AppState:
     return request.app.state.kinguard
 
 
 State = Annotated[AppState, Depends(get_state)]
 
 
-async def current_device(
-    state: State, authorization: Annotated[str | None, Header()] = None
-) -> Device:
+def current_device(state: State, authorization: Annotated[str | None, Header()] = None) -> Device:
     # One answer for every failure: never say whether the token is unknown or revoked.
     if not authorization or not authorization.startswith("Bearer "):
         raise Unauthorized("Missing or invalid device token")
@@ -38,9 +36,7 @@ async def current_device(
     return device
 
 
-async def require_admin(
-    state: State, x_admin_token: Annotated[str | None, Header()] = None
-) -> None:
+def require_admin(state: State, x_admin_token: Annotated[str | None, Header()] = None) -> None:
     expected = state.settings.admin_token
     if expected is None:
         raise NotFound("Not found")  # admin routes do not exist without a token configured

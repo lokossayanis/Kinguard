@@ -52,7 +52,8 @@ def test_wrong_codes_are_rate_limited_per_ip():
     assert client.post("/pair", json={"code": code, "device": DEVICE}).status_code == 429
 
 
-def test_only_a_hash_of_the_token_is_stored(client):
+def test_only_a_hash_of_the_token_is_stored():
+    client = make_client()
     headers = pair(client)
     token = headers["Authorization"].removeprefix("Bearer ")
     devices = client.app.state.kinguard.store._devices.values()

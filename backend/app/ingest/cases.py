@@ -56,7 +56,7 @@ class CasePage(BaseModel):
     meta: dict
 
 
-def summary(state: AppState, case: Case) -> CaseSummary:
+def summary(case: Case, items: int) -> CaseSummary:
     s = case.state
     return CaseSummary(
         case_id=case.id,
@@ -64,7 +64,7 @@ def summary(state: AppState, case: Case) -> CaseSummary:
         level=s.level.label,
         risk=s.risk,
         channels=sorted(s.channels),
-        items=len(state.store.cases.items_of(case.id)),
+        items=items,
         fast_path=s.fast_path,
         opened_at=case.created_at,
         updated_at=case.updated_at,
@@ -93,18 +93,18 @@ def list_cases(state: AppState, user_id: str, page: int, per_page: int) -> CaseP
     page, per_page = max(page, 1), min(max(per_page, 1), 100)
     cases, total = state.store.cases_of(user_id, per_page, (page - 1) * per_page)
     return CasePage(
-        data=[summary(state, c) for c in cases],
+        data=[summary(c, n) for c, n in cases],
         meta={"page": page, "per_page": per_page, "total": total},
     )
 
 
 def case_detail(state: AppState, user_id: str, case_id: str) -> CaseDetail:
-    case = state.store.case_of(user_id, case_id)
-    if case is None:
+    view = state.store.case_view(user_id, case_id)
+    if view is None:
         raise NotFound("Unknown case")
-    repo = state.store.cases
+    case, items, events = view
     return CaseDetail(
-        **summary(state, case).model_dump(),
-        timeline=[_timeline(s) for s in repo.items_of(case.id)],
-        events=[_event(e) for e in repo.events_of(case.id)],
+        **summary(case, len(items)).model_dump(),
+        timeline=[_timeline(s) for s in items],
+        events=[_event(e) for e in events],
     )
