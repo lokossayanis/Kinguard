@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
-from app.entities.phones import parse_phone
 from app.core.errors import InvalidPayload
+from app.entities.phones import parse_phone
 from app.ingest.schemas import SettingsIn
 from app.state import AppState
 from app.store import Device, TrustedPerson, UserSettings

@@ -85,7 +85,9 @@ class MemoryStore:
 
     # cases
     def cases_of(self, user_id: str, limit: int, offset: int) -> tuple[list[Case], int]:
-        own = [c for c in self.cases.cases.values() if c.user_id == user_id and c.merged_into is None]
+        own = [
+            c for c in self.cases.cases.values() if c.user_id == user_id and c.merged_into is None
+        ]
         own.sort(key=lambda c: (c.updated_at, c.id), reverse=True)
         return own[offset : offset + limit], len(own)
 

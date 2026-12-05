@@ -34,7 +34,9 @@ def test_an_unhandled_exception_returns_the_envelope_without_details(client):
 
 def test_a_too_large_body_is_refused_before_parsing():
     client = make_client(max_body_bytes=1_000)
-    r = client.post("/pair", content=b"{" + b" " * 2_000 + b"}", headers={"Content-Type": "application/json"})
+    r = client.post(
+        "/pair", content=b"{" + b" " * 2_000 + b"}", headers={"Content-Type": "application/json"}
+    )
     assert r.status_code == 413
     assert r.json()["error"]["code"] == "payload_too_large"
 

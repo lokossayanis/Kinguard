@@ -23,7 +23,9 @@ async def get_state(request: Request) -> AppState:
 State = Annotated[AppState, Depends(get_state)]
 
 
-async def current_device(state: State, authorization: Annotated[str | None, Header()] = None) -> Device:
+async def current_device(
+    state: State, authorization: Annotated[str | None, Header()] = None
+) -> Device:
     # One answer for every failure: never say whether the token is unknown or revoked.
     if not authorization or not authorization.startswith("Bearer "):
         raise Unauthorized("Missing or invalid device token")
@@ -36,7 +38,9 @@ async def current_device(state: State, authorization: Annotated[str | None, Head
     return device
 
 
-async def require_admin(state: State, x_admin_token: Annotated[str | None, Header()] = None) -> None:
+async def require_admin(
+    state: State, x_admin_token: Annotated[str | None, Header()] = None
+) -> None:
     expected = state.settings.admin_token
     if expected is None:
         raise NotFound("Not found")  # admin routes do not exist without a token configured

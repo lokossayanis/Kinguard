@@ -37,8 +37,7 @@ def test_every_route_is_public_or_guarded():
     unguarded = [
         f"{sorted(methods)} {path}"
         for path, methods, dependant in routes
-        if path not in PUBLIC_PATHS
-        and not set(_calls(dependant)) & {current_device, require_admin}
+        if path not in PUBLIC_PATHS and not set(_calls(dependant)) & {current_device, require_admin}
     ]
     assert unguarded == []
 
@@ -46,7 +45,7 @@ def test_every_route_is_public_or_guarded():
 def test_public_paths_are_exactly_the_mounted_public_routes():
     app = make_client().app
     paths = {path for path, _, _ in mounted(app)}
-    assert PUBLIC_PATHS <= paths
+    assert paths >= PUBLIC_PATHS
 
 
 def test_openapi_is_hidden_outside_dev():

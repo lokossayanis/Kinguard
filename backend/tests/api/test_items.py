@@ -27,7 +27,9 @@ def test_an_item_creates_a_case_with_a_stage(client):
 def test_the_same_item_twice_is_stored_once(client):
     headers = pair(client)
     body = item("Bonjour")
-    first = client.post("/items", json=body, headers=headers | {"Idempotency-Key": body["client_item_id"]})
+    first = client.post(
+        "/items", json=body, headers=headers | {"Idempotency-Key": body["client_item_id"]}
+    )
     again = client.post("/items", json=body, headers=headers)
     assert again.status_code == 202
     assert again.json() == {"item_id": first.json()["item_id"], "duplicate": True}
@@ -36,7 +38,9 @@ def test_the_same_item_twice_is_stored_once(client):
 
 def test_idempotency_key_must_match_the_item(client):
     headers = pair(client)
-    r = client.post("/items", json=item("Bonjour"), headers=headers | {"Idempotency-Key": "other-key-1"})
+    r = client.post(
+        "/items", json=item("Bonjour"), headers=headers | {"Idempotency-Key": "other-key-1"}
+    )
     assert r.status_code == 422
 
 
@@ -54,7 +58,9 @@ def test_too_long_text_is_413_and_bad_fields_are_422_without_echo(client):
 def test_items_are_rate_limited_per_device():
     client = make_client(items_per_minute=2)
     headers = pair(client)
-    codes = [client.post("/items", json=item("Bonjour"), headers=headers).status_code for _ in range(3)]
+    codes = [
+        client.post("/items", json=item("Bonjour"), headers=headers).status_code for _ in range(3)
+    ]
     assert codes == [202, 202, 429]
     other = pair(client, "Koffi")  # another device has its own budget
     assert client.post("/items", json=item("Bonjour"), headers=other).status_code == 202
@@ -106,7 +112,12 @@ def test_settings_are_validated_and_pause_skips_analysis(client):
     assert client.put("/devices/me/settings", json=good, headers=headers).status_code == 200
     bad_phone = good | {"trusted_person": {"name": "Awa", "phone": "+2290000"}}
     assert client.put("/devices/me/settings", json=bad_phone, headers=headers).status_code == 422
-    assert client.put("/devices/me/settings", json=good | {"language": "de"}, headers=headers).status_code == 422
+    assert (
+        client.put(
+            "/devices/me/settings", json=good | {"language": "de"}, headers=headers
+        ).status_code
+        == 422
+    )
     client.post("/items", json=item(REVERSAL), headers=headers)
     assert client.get("/cases", headers=headers).json()["meta"]["total"] == 0
 

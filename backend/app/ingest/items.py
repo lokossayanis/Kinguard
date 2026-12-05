@@ -90,7 +90,9 @@ async def analyze(state: AppState, record: ItemRecord, item: ItemIn) -> None:
     )
     try:
         async with state.user_lock(record.user_id):
-            result = await process(raw, reader=state.reader, engine=state.engine, secret=state.secret)
+            result = await process(
+                raw, reader=state.reader, engine=state.engine, secret=state.secret
+            )
     except Exception:
         # Ids only: the exception may carry message text, so no traceback either.
         logger.error("item analysis failed item=%s device=%s", record.id, record.device_id)
