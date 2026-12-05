@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <!-- targetSdk 36 is what Google Play requires since Aug 31, 2026. Moving to 37 means testing
+         Android 17 behavior changes: do it after the hackathon, not during the feature freeze. -->
+    <issue id="OldTargetApi" severity="ignore" />
+    <!-- aapt2 only accepts <adaptive-icon> in a -v26 folder, even with minSdk 26. -->
+    <issue id="ObsoleteSdkInt">
+        <ignore path="src/main/res/mipmap-anydpi-v26" />
+    </issue>
+</lint>

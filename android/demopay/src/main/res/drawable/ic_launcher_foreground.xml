@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A plain wallet shape, inside the 72dp safe zone of the 108dp adaptive icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M34,38 L70,38 C73.3,38 76,40.7 76,44 L76,70 C76,73.3 73.3,76 70,76 L38,76 C34.7,76 32,73.3 32,70 L32,40 C32,38.9 32.9,38 34,38 Z" />
+    <path
+        android:fillColor="#3E2F9B"
+        android:pathData="M60,51 L76,51 L76,63 L60,63 C58.3,63 57,61.7 57,60 L57,54 C57,52.3 58.3,51 60,51 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M63,57 m-2.5,0 a2.5,2.5 0,1 0,5 0 a2.5,2.5 0,1 0,-5 0" />
+</vector>

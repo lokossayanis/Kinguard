@@ -22,3 +22,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "KinGuard"
 include(":app")
+include(":demopay")

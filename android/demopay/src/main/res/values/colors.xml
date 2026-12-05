@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Deep violet: matches no real mobile money brand (yellow, orange, light blue, red, green). -->
+    <color name="launcher_background">#3E2F9B</color>
+    <color name="window_background">#F6F5FB</color>
+</resources>

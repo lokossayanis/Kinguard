@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DemoPay</string>
+    <string name="demo_banner">DÉMO · argent fictif, uniquement pour la vidéo KinGuard</string>
+    <string name="balance">Solde</string>
+    <string name="send_money">Envoyer de l\'argent</string>
+    <string name="history">Activité récente</string>
+    <string name="received_from">Reçu de %1$s</string>
+    <string name="sent_to">Envoyé à %1$s</string>
+    <string name="reset_demo">Réinitialiser la démo</string>
+    <string name="recipient">Numéro du destinataire</string>
+    <string name="amount">Montant (FCFA)</string>
+    <string name="continue_">Continuer</string>
+    <string name="cancel">Annuler</string>
+    <string name="back">Retour</string>
+    <string name="confirm_title">Confirmer le transfert</string>
+    <string name="confirm_body">Vous envoyez %1$s au %2$s.</string>
+    <string name="confirm">Envoyer maintenant</string>
+    <string name="done_title">Argent envoyé</string>
+    <string name="done_body">%1$s envoyés au %2$s. Nouveau solde : %3$s.</string>
+    <string name="home">Retour à l\'accueil</string>
+    <string name="error_number">Entrez un numéro à 10 chiffres commençant par 01, ou +229.</string>
+    <string name="error_amount">Entrez un montant entre 100 et 500 000 FCFA.</string>
+    <string name="error_funds">Solde insuffisant.</string>
+</resources>

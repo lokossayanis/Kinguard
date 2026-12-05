@@ -43,16 +43,23 @@ jobs:
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1" > /dev/null
 
       - name: Lint and unit tests
-        run: ./gradlew :app:lintDebug :app:testDebugUnitTest --stacktrace
+        run: ./gradlew :app:lintDebug :app:testDebugUnitTest :demopay:lintDebug :demopay:testDebugUnitTest --stacktrace
 
       - name: Debug APK
-        run: ./gradlew :app:assembleDebug
+        run: ./gradlew :app:assembleDebug :demopay:assembleDebug
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
           name: kinguard-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 14
+
+      - name: Upload DemoPay APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: demopay-debug-apk
+          path: android/demopay/build/outputs/apk/debug/demopay-debug.apk
           retention-days: 14
 
       - name: Upload reports
@@ -63,4 +70,6 @@ jobs:
           path: |
             android/app/build/reports/
             android/app/build/test-results/
+            android/demopay/build/reports/
+            android/demopay/build/test-results/
           retention-days: 7

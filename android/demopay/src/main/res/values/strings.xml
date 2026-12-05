@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DemoPay</string>
+    <string name="demo_banner">DEMO · fictional money, for the KinGuard video only</string>
+    <string name="balance">Balance</string>
+    <string name="send_money">Send money</string>
+    <string name="history">Recent activity</string>
+    <string name="received_from">Received from %1$s</string>
+    <string name="sent_to">Sent to %1$s</string>
+    <string name="reset_demo">Reset the demo</string>
+    <string name="recipient">Recipient number</string>
+    <string name="recipient_hint" translatable="false">01 96 00 00 22</string>
+    <string name="amount">Amount (FCFA)</string>
+    <string name="continue_">Continue</string>
+    <string name="cancel">Cancel</string>
+    <string name="back">Back</string>
+    <string name="confirm_title">Confirm the transfer</string>
+    <string name="confirm_body">You are sending %1$s to %2$s.</string>
+    <string name="confirm">Send now</string>
+    <string name="done_title">Money sent</string>
+    <string name="done_body">%1$s sent to %2$s. New balance: %3$s.</string>
+    <string name="home">Back to home</string>
+    <string name="error_number">Enter a 10-digit number starting with 01, or +229.</string>
+    <string name="error_amount">Enter an amount between 100 and 500 000 FCFA.</string>
+    <string name="error_funds">Not enough money on the account.</string>
+</resources>
