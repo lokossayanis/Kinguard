@@ -1,10 +1,11 @@
-"""The whole analysis of one item: entities (#9) → reader label (#10) → case + trajectory
-(#11, #12). This is what ``POST /items`` (#36) calls. The raw text never leaves this
-function: only hashes, enums and verdicts are kept.
+"""The whole analysis of one item: entities (#9) → reader label (#10) and URL reputation
+(#13) → case + trajectory (#11, #12). This is what ``POST /items`` (#36) calls. The raw
+text never leaves this function: only hashes, enums and verdicts are kept.
 """
 
 from __future__ import annotations
 
+import asyncio
 from dataclasses import dataclass
 from datetime import datetime
 
@@ -13,6 +14,7 @@ from app.cases.models import IncomingItem, IngestResult
 from app.entities import entity_hash, extract_entities, to_hashed
 from app.entities.models import EntityKind
 from app.reader import Reader, ReaderResult
+from app.reputation import ReputationChain, ReputationReport
 
 SHARED_DOMAINS = (
     "google.com",
@@ -58,6 +60,7 @@ class RawItem:
 class ProcessedItem:
     ingest: IngestResult
     reader: ReaderResult
+    reputation: ReputationReport | None = None
 
 
 async def process(
@@ -67,6 +70,7 @@ async def process(
     engine: CaseEngine,
     secret: bytes,
     url_verdicts: frozenset[str] = frozenset(),
+    reputation: ReputationChain | None = None,
 ) -> ProcessedItem:
     extraction = extract_entities(
         raw.text,
@@ -75,7 +79,14 @@ async def process(
         sender_number=raw.sender_number,
         default_region=raw.default_region,
     )
-    read = await reader.label(raw.text, raw.channel)
+    # The reader and the reputation chain are independent: run them side by side.
+    if reputation is not None:
+        read, report = await asyncio.gather(
+            reader.label(raw.text, raw.channel), reputation.check_entities(extraction.entities)
+        )
+        url_verdicts = url_verdicts | report.verdicts
+    else:
+        read, report = await reader.label(raw.text, raw.channel), None
     conversation_key = (
         entity_hash("conversation", f"{raw.channel}:{raw.conversation_id}", secret)
         if raw.conversation_id
@@ -92,4 +103,4 @@ async def process(
         momo_spoofed=bool(extraction.momo and extraction.momo.spoofed),
         url_verdicts=url_verdicts,
     )
-    return ProcessedItem(engine.ingest(item), read)
+    return ProcessedItem(engine.ingest(item), read, report)
