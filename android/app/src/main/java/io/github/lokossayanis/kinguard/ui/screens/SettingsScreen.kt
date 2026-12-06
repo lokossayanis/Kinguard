@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -22,7 +21,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -38,7 +36,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import io.github.lokossayanis.kinguard.R
-import io.github.lokossayanis.kinguard.capture.MonitoredApp
 import io.github.lokossayanis.kinguard.data.settings.Country
 import io.github.lokossayanis.kinguard.data.settings.PhoneNumbers
 import io.github.lokossayanis.kinguard.data.settings.TrustedPerson
@@ -52,16 +49,12 @@ fun SettingsScreen(
     french: Boolean,
     versionName: String,
     serverUrl: String,
-    installedApps: Set<MonitoredApp>,
     pickedContact: PickedContact?,
     onPickContact: () -> Unit,
     onPickedContactConsumed: () -> Unit,
     onCountry: (String) -> Unit,
     onLanguage: (String) -> Unit,
     onTrustedPerson: (TrustedPerson?) -> Unit,
-    onPaused: (Boolean) -> Unit,
-    onAppEnabled: (MonitoredApp, Boolean) -> Unit,
-    onOpenAccess: () -> Unit,
     onUnpair: () -> Unit,
     onBack: () -> Unit,
 ) {
@@ -98,29 +91,6 @@ fun SettingsScreen(
                     onPickedContactConsumed = onPickedContactConsumed,
                     onSave = onTrustedPerson,
                 )
-
-                HorizontalDivider(Modifier.padding(vertical = 8.dp))
-                SectionHeader(stringResource(R.string.settings_section_protection))
-                SwitchRow(
-                    label = stringResource(R.string.settings_pause),
-                    description = stringResource(R.string.settings_pause_desc),
-                    checked = settings.paused,
-                    onChange = onPaused,
-                )
-                ValueRow(
-                    label = stringResource(R.string.settings_notification_access),
-                    value = stringResource(if (state.notificationAccess) R.string.settings_access_on else R.string.settings_access_off),
-                    onClick = onOpenAccess,
-                )
-                Text(stringResource(R.string.settings_apps), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
-                MonitoredApp.entries.forEach { app ->
-                    SwitchRow(
-                        label = app.displayName,
-                        description = if (app != MonitoredApp.SMS && app !in installedApps) stringResource(R.string.settings_app_not_installed) else null,
-                        checked = settings.isEnabled(app),
-                        onChange = { onAppEnabled(app, it) },
-                    )
-                }
 
                 HorizontalDivider(Modifier.padding(vertical = 8.dp))
                 SectionHeader(stringResource(R.string.settings_section_device))
@@ -270,22 +240,6 @@ private fun ValueRow(label: String, value: String, onClick: () -> Unit) {
     ) {
         Text(label, style = MaterialTheme.typography.bodyLarge)
         Text(value, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
-    }
-}
-
-@Composable
-private fun SwitchRow(label: String, description: String?, checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().heightIn(min = 56.dp)
-            .toggleable(value = checked, role = Role.Switch, onValueChange = onChange)
-            .padding(vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(label, style = MaterialTheme.typography.bodyLarge)
-            description?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-        }
-        Switch(checked = checked, onCheckedChange = null)
     }
 }
 

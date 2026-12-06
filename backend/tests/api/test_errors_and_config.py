@@ -44,11 +44,10 @@ def test_a_too_large_body_is_refused_before_parsing():
 @pytest.mark.parametrize(
     "overrides",
     [
-        {"entity_hash_secret": "too-short"},
+        {"secret_key": "too-short"},
         {"admin_token": "short"},
         {"store": "postgres"},
-        {"env": "prod", "reader": "offline"},
-        {"env": "prod", "reader": "anthropic", "dev_pairing_code": True},
+        {"env": "prod", "dev_pairing_code": True},
     ],
 )
 def test_unsafe_settings_refuse_to_start(overrides):
@@ -56,9 +55,9 @@ def test_unsafe_settings_refuse_to_start(overrides):
         make_settings(**overrides)
 
 
-def test_the_hash_secret_has_no_default(monkeypatch):
+def test_the_secret_key_has_no_default(monkeypatch):
     from app.core.config import Settings
 
-    monkeypatch.delenv("KINGUARD_ENTITY_HASH_SECRET", raising=False)
+    monkeypatch.delenv("KINGUARD_SECRET_KEY", raising=False)
     with pytest.raises(ValidationError):
         Settings(_env_file=None)

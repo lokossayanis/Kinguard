@@ -1,1 +1,1 @@
-"""Ingestion domain (#36): pairing, device settings, items from the Android app."""
+"""Device domain: pairing and device settings. Reports and incidents come in #62."""

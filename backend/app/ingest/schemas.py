@@ -1,5 +1,5 @@
-"""Request and response bodies of docs/api/android-api.md. Validation happens here,
-before any service code runs."""
+"""Request and response bodies (pairing, settings, admin). Validation happens here,
+before any service code runs. Report bodies come with #62 (docs/api/incidents-api.md)."""
 
 from __future__ import annotations
 
@@ -9,13 +9,6 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 E164 = r"^\+[1-9]\d{6,14}$"
-MAX_TEXT_CHARS = 4_000
-
-Channel = Literal[
-    "whatsapp_notification", "telegram_notification", "messenger_notification", "sms",
-    "manual_share",
-]  # fmt: skip
-MonitoredApp = Literal["whatsapp", "telegram", "messenger", "sms"]
 
 
 class Body(BaseModel):
@@ -51,44 +44,12 @@ class TrustedPersonIn(Body):
 class SettingsIn(Body):
     country: str = Field(pattern=r"^[A-Z]{2}$")
     language: Literal["en", "fr"]
+    # The relative who receives the alert link when this person is the victim.
     trusted_person: TrustedPersonIn | None = None
-    paused: bool = False
-    monitored_apps: list[MonitoredApp] = Field(default_factory=list, max_length=4)
 
 
 class SettingsOut(BaseModel):
     ok: bool = True
-
-
-# items -----------------------------------------------------------------------------------
-class Conversation(Body):
-    key: str = Field(pattern=r"^[0-9a-f]{64}$")
-    is_group: bool = False
-    title: str | None = Field(default=None, max_length=200)
-
-
-class Sender(Body):
-    name: str | None = Field(default=None, max_length=200)
-    number: str | None = Field(default=None, max_length=40)
-
-
-class ItemIn(Body):
-    client_item_id: str = Field(min_length=8, max_length=64, pattern=r"^[A-Za-z0-9-]+$")
-    channel: Channel
-    source_app: str = Field(max_length=120)
-    conversation: Conversation | None = None
-    sender: Sender = Field(default_factory=Sender)
-    # Length is checked by the service: the contract answers 413, not 422, when too long.
-    text: str = Field(max_length=MAX_TEXT_CHARS * 4)
-    occurred_at: datetime
-    captured_at: datetime | None = None
-    country: str | None = Field(default=None, pattern=r"^[A-Z]{2}$")
-    language: str | None = Field(default=None, max_length=8)
-
-
-class ItemAccepted(BaseModel):
-    item_id: str
-    duplicate: bool
 
 
 # admin -----------------------------------------------------------------------------------

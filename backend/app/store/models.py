@@ -1,8 +1,4 @@
-"""Rows of the store. They mirror the tables in ``backend/migrations`` (#5).
-
-No raw message content anywhere: an item keeps ids, its channel, timestamps and the case
-it went to. The text, sender and group title are dropped after analysis.
-"""
+"""Rows of the store. They mirror the tables in ``backend/migrations``."""
 
 from __future__ import annotations
 
@@ -20,9 +16,7 @@ class TrustedPerson:
 class UserSettings:
     country: str = "BJ"
     language: str = "fr"
-    trusted_person: TrustedPerson | None = None
-    paused: bool = False
-    monitored_apps: tuple[str, ...] = ("whatsapp", "telegram", "messenger", "sms")
+    trusted_person: TrustedPerson | None = None  # the relative alerted for this person
 
 
 @dataclass(slots=True)
@@ -48,16 +42,3 @@ class Device:
     @property
     def active(self) -> bool:
         return self.revoked_at is None
-
-
-@dataclass(slots=True)
-class ItemRecord:
-    id: str
-    device_id: str
-    user_id: str
-    client_item_id: str
-    channel: str
-    occurred_at: datetime
-    received_at: datetime
-    status: str = "pending"  # pending → processed | skipped | failed
-    case_id: str | None = None

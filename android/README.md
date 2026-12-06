@@ -1,8 +1,8 @@
 # KinGuard Android app
 
-Native Android app (Kotlin, Jetpack Compose). It reads the notifications of allow-listed messaging apps (WhatsApp, Telegram, Messenger, the SMS app), keeps the new incoming messages in an offline queue and sends them to the backend, where the case engine links them into one scam case file.
+Native Android app (Kotlin, Jetpack Compose) for partner drivers and people at known risk: SOS and "I'm a witness" buttons, saved places, SMS fallback and position updates during an incident (see the [root README](../README.md)).
 
-Issues: #34 (scaffold, pairing, settings, CI, Play internal testing) and #35 (capture). Next: #25 onboarding and #37 warning screen (Raoul with Victor).
+Today it holds the base kept from the anti-scam version: pairing with a 6-digit code, the device token in the Android Keystore, settings (country, language, the relative to alert) synced to the backend, the API client and the theme. Next: #69 screens (Victor), #71 position, saved places and the report queue (Raoul), #76 SMS fallback (Shalom).
 
 ## Requirements
 
@@ -22,7 +22,7 @@ Issues: #34 (scaffold, pairing, settings, CI, Play internal testing) and #35 (ca
 
 ```bash
 cd android
-./gradlew :app:testDebugUnitTest     # 41 unit tests (parser, filters, queue, API client)
+./gradlew :app:testDebugUnitTest     # unit tests (API client, settings sync, phone numbers)
 ./gradlew :app:lintDebug             # Android lint, fails the build on errors
 ./gradlew :app:assembleDebug         # app/build/outputs/apk/debug/app-debug.apk
 ./gradlew :app:installDebug          # install on a connected phone (USB debugging on)
@@ -30,57 +30,20 @@ cd android
 
 CI (`.github/workflows/android.yml`) runs lint, unit tests and the debug build on every PR touching `android/`, and attaches the debug APK to the run.
 
-## Try it end to end without the real backend
+## Try it with the backend
 
-`tools/mock_backend.py` implements [docs/api/android-api.md](../docs/api/android-api.md) in memory (test only).
+Run the backend with `KINGUARD_DEV_PAIRING_CODE=true` (see [backend/README.md](../backend/README.md)): its log prints a pairing code. On the pairing screen of a debug build, set the server address (emulator: `http://10.0.2.2:8000`; real phone on the same Wi-Fi: `http://<laptop IP>:8000`), type the code, tap **Connect**.
 
-```bash
-python3 android/tools/mock_backend.py          # prints a 6-digit pairing code
-```
+## Privacy rules for what comes next
 
-1. Install the debug APK. On the pairing screen, set the server address:
-   - emulator: `http://10.0.2.2:8000` (default)
-   - real phone on the same Wi-Fi as the laptop: `http://<laptop IP>:8000` (`ip addr` / `ipconfig`)
-2. Type the code printed by the mock, tap **Connect**.
-3. Grant notification access when asked.
-4. Send the phone a WhatsApp message or an SMS from another phone. The mock prints `[item] … <sender> 'text'` within a few seconds.
-   On the emulator, SMS can be faked: `adb emu sms send +22997000000 "Je vous ai envoyé 50000 F par erreur, renvoyez svp"`.
-5. Without notification access: share any text to KinGuard (Share → KinGuard) or use **Check a message**.
-
-> Debug builds installed outside Google Play: Android 13+ greys out the notification access switch ("restricted setting"). Open **App info → ⋮ → Allow restricted settings**, then try again. Builds from the Play internal testing track do not have this problem.
-
-## How capture works
-
-```
-Notification posted
-  → KinGuardNotificationListener      allow-list check on the package name only (MonitoredApp)
-  → NotificationReader                copies title/text/MessagingStyle into a plain snapshot
-  → MessageParser                     incoming messages only, ≤ 24 h old, ≤ 4,000 chars
-  → MessageFilter                     drops SMS one-time codes and noise, masks codes in mobile money SMS
-  → ItemRepository.enqueue            Room queue, deduplicated by fingerprint
-  → ItemRepository.flush              POST /items now; on failure UploadWorker retries (WorkManager)
-```
-
-- **Allow-list** (`capture/MonitoredApp.kt`): WhatsApp, WhatsApp Business, Telegram, Messenger, the phone's default SMS app plus Google/Samsung/AOSP Messages. Every other notification is dropped on the package name before anything is read. Each app can be turned off in Settings.
-- **Never read or sent:** the user's own messages, contacts, media, calls, other apps' notifications. Notifications of KinGuard itself are ignored.
-- **One-time codes:** an SMS with a code keyword ("code", "OTP", "mot de passe"…) and a 4 to 8 digit token is dropped, unless it is about money: then only the code is masked (`••••`), because a fake "you received 50 000 FCFA" SMS triggers the fast path. Android 15+ already hides most OTPs from notification listeners. A WhatsApp message *asking* for a code is kept: it is the scam.
-- **Duplicates:** messaging apps re-post the whole unread history on every new message; the SHA-256 fingerprint (package, chat, sender, time, text) keeps each message once.
-- **Conversation key:** HMAC-SHA256 of the chat id with a random per-install salt. The backend can group a chat's messages without learning who it is with.
-- **Offline:** items wait in the Room queue; the listener tries to send immediately, `UploadWorker` retries with exponential backoff once the network is back. Unsent items older than 3 days are dropped. After sending, the text and sender are wiped from the phone (only "WhatsApp, 2 min ago, checked" stays for the activity list).
-- **Device token:** AES-256-GCM, key in the Android Keystore (`data/auth/DeviceCredentials.kt`). Backups and device transfer are disabled for app data.
-
-### SMS: no `READ_SMS` permission (decision for #35)
-
-Google Play only lets the **default SMS app** request SMS permissions. The exceptions ("Anti-SMS phishing", "Caller ID, spam detection", "SMS-based money management"…) require a Permissions Declaration Form, Play review, and for anti-phishing "a track record of significant protection for users", which a hackathon app does not have. They are also refused when there is an alternative ([Play policy](https://support.google.com/googleplay/android-developer/answer/10208820)).
-
-So KinGuard reads SMS **through the notifications of the SMS app**, like WhatsApp and Telegram. Consequences:
-- no SMS permission to justify, no declaration form, no rejection risk;
-- SMS that arrive while the SMS app is open (no notification) are not seen;
-- a muted conversation still posts a silent notification, which is read.
+- Location: `ACCESS_FINE_LOCATION` only, read when the person sends an alert; a foreground service sends updates only while an incident is open. Never background location outside an incident.
+- Saved places stay on the phone (local storage) and leave it only inside a report.
+- Room and WorkManager stay in the build for the offline report queue (#71).
+- Device token: AES-256-GCM, key in the Android Keystore (`data/auth/DeviceCredentials.kt`). Backups and device transfer are disabled for app data.
 
 ## Release build and Google Play internal testing (#34)
 
-Play Protect blocks sideloaded apps that ask for notification access in several African countries, so testers install from the **internal testing** track.
+Testers install from the **internal testing** track: no sideloading warnings, and updates arrive through the Play Store.
 
 ### One-time setup (Victor)
 
@@ -108,13 +71,11 @@ Play Protect blocks sideloaded apps that ask for notification access in several 
 
 | Data | Collected | Shared | Purpose | Notes |
 |---|---|---|---|---|
-| Messages (other in-app messages) | Yes | No | App functionality, fraud prevention and security | Text of incoming messages from allow-listed apps; deleted after analysis |
-| Phone number (trusted person's) | Yes | No | App functionality | Used to send alerts |
+| Precise location | Yes | Yes, with responders | App functionality | Only when the person sends an alert, and during an open incident |
+| Phone number (relative's) | Yes | No | App functionality | Used to send the alert link |
 | Device or other IDs | Yes | No | App functionality | Device id from pairing |
 
-Encrypted in transit: yes (HTTPS). Users can request deletion: yes (disconnect the phone; deletion on request).
-
-Notification access is not a Play "permission" to declare, but the store listing and the in-app explanation must say clearly what is read; the in-app screen (`AccessScreen`) does.
+Encrypted in transit: yes (HTTPS). Users can request deletion: yes (disconnect the phone; deletion on request). Update this table when #71 lands.
 
 ## Configuration
 
@@ -131,15 +92,12 @@ Put personal values in `android/local.properties` (git-ignored), never in `build
 ```
 app/src/main/java/io/github/lokossayanis/kinguard/
   KinGuardApp.kt, AppContainer.kt       app entry point, manual dependency injection
-  capture/                               allow-list, notification reading, parsing, filtering (pure Kotlin, tested)
-  data/api/                              HTTP client + wire models (docs/api/android-api.md)
+  data/api/                              HTTP client + wire models
   data/auth/                             device token in the Android Keystore
-  data/queue/                            Room offline queue
   data/settings/                         DataStore settings, countries, phone normalization
-  data/ItemRepository.kt                 enqueue + flush logic (tested with a fake DAO and MockWebServer)
-  sync/UploadWorker.kt                   WorkManager retry path
-  ui/                                    Compose screens: pairing, home/status, access explanation, manual check, settings
-tools/mock_backend.py                    test-only backend
+  data/SettingsSync.kt                   pushes changed settings (tested with MockWebServer)
+  sync/SyncWorker.kt                     WorkManager retry path
+  ui/                                    Compose screens: pairing, home, settings
 ```
 
 ## Libraries

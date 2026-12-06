@@ -41,7 +41,7 @@ sealed interface ApiResult<out T> {
 }
 
 /**
- * Minimal HTTP client for the KinGuard backend. No Retrofit: four endpoints do not need it.
+ * Minimal HTTP client for the KinGuard backend. No Retrofit: a few endpoints do not need it.
  * [baseUrl] is read on every call so a debug tester can change the server address at runtime.
  */
 class ApiClient(
@@ -52,14 +52,6 @@ class ApiClient(
 
     suspend fun pair(request: PairRequest): ApiResult<PairResponse> =
         call("pair", "POST", token = null, body = encode(PairRequest.serializer(), request), out = PairResponse.serializer())
-
-    suspend fun sendItem(token: String, item: ItemPayload): ApiResult<ItemAccepted> =
-        call(
-            "items", "POST", token,
-            body = encode(ItemPayload.serializer(), item),
-            out = ItemAccepted.serializer(),
-            idempotencyKey = item.clientItemId,
-        )
 
     suspend fun updateSettings(token: String, settings: DeviceSettingsPayload): ApiResult<Unit> =
         call("devices/me/settings", "PUT", token, body = encode(DeviceSettingsPayload.serializer(), settings), out = null)

@@ -3,7 +3,7 @@ package io.github.lokossayanis.kinguard.data.api
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-// Wire format of the Android <-> backend API. Source of truth: docs/api/android-api.md (#36).
+// Wire format of the Android <-> backend API. Reports come with #62/#71: docs/api/incidents-api.md.
 
 @Serializable
 data class PairRequest(
@@ -27,46 +27,11 @@ data class PairResponse(
 )
 
 @Serializable
-data class ItemPayload(
-    @SerialName("client_item_id") val clientItemId: String,
-    val channel: String,
-    @SerialName("source_app") val sourceApp: String,
-    val conversation: ConversationPayload,
-    val sender: SenderPayload,
-    val text: String,
-    @SerialName("occurred_at") val occurredAt: String,
-    @SerialName("captured_at") val capturedAt: String,
-    val country: String,
-    val language: String,
-)
-
-@Serializable
-data class ConversationPayload(
-    val key: String,
-    @SerialName("is_group") val isGroup: Boolean,
-    /** Group chats only. */
-    val title: String? = null,
-)
-
-@Serializable
-data class SenderPayload(
-    val name: String? = null,
-    val number: String? = null,
-)
-
-@Serializable
-data class ItemAccepted(
-    @SerialName("item_id") val itemId: String,
-    val duplicate: Boolean = false,
-)
-
-@Serializable
 data class DeviceSettingsPayload(
     val country: String,
     val language: String,
+    /** The relative who receives the alert link when this person is the victim. */
     @SerialName("trusted_person") val trustedPerson: TrustedPersonPayload?,
-    val paused: Boolean,
-    @SerialName("monitored_apps") val monitoredApps: List<String>,
 )
 
 @Serializable

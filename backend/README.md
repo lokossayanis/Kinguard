@@ -1,8 +1,9 @@
 # KinGuard backend
 
-FastAPI service: receives the messages captured by the Android app, runs the pipeline
-(entities → reader LLM → case engine → trajectory) and serves the cases to their owner.
-Contract with the app: [docs/api/android-api.md](../docs/api/android-api.md).
+FastAPI service for emergency reports. Today it holds the base kept from the anti-scam
+version: settings, error envelope, device pairing and tokens, rate limits and signed links.
+Reports, incident fusion and the dispatcher routes come next (#62–#64); the draft contract
+is [docs/api/incidents-api.md](../docs/api/incidents-api.md).
 
 ## Run it
 
@@ -10,7 +11,7 @@ Needs Python 3.12 and [uv](https://docs.astral.sh/uv/).
 
 ```bash
 cd backend
-cp .env.example .env        # then set KINGUARD_ENTITY_HASH_SECRET (see the comment in the file)
+cp .env.example .env        # then set KINGUARD_SECRET_KEY (see the comment in the file)
 uv sync
 uv run uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
@@ -51,34 +52,28 @@ CI (`.github/workflows/backend.yml`) runs both on every pull request touching `b
 
 ```
 app/main.py        composition: settings → state → routers
-app/core/          settings, error envelope, tokens, rate limiter
+app/core/          settings, error envelope, tokens, rate limiter, signed links, phone numbers
 app/api/           HTTP only. public.py (no token) · device.py (CurrentDevice) · admin.py (RequireAdmin)
-app/ingest/        pairing, settings, items (accept then analyze), case views
-app/store/         storage interface; memory.py, postgres.py + pg_cases.py (Supabase)
-app/entities/ app/reader/ app/cases/ app/pipeline.py   analysis (#9–#12)
-migrations/        SQL, applied in name order, never edited after merge
+app/ingest/        pairing and device settings
+app/store/         storage interface; memory.py, postgres.py (Supabase)
+migrations/        SQL, applied in name order, never edited after the first deployment
 ```
 
 ## Rules this code keeps
 
-- **No message content is stored.** Text, sender and group title live only in memory while
-  an item is analyzed; we keep ids, enum labels and entity hashes. Logs carry ids only.
+- **Positions only at alert time.** Saved places never stored outside a report; logs
+  carry ids only.
 - **Authorization is in the handler signature** (`CurrentDevice`, `RequireAdmin`). A test
   lists every mounted route and fails if one is neither public nor guarded.
-- **Another account's case is a 404**, never a 403.
+- **Another account's resource is a 404**, never a 403.
 - Device tokens are stored as SHA-256 hashes; pairing codes are single-use, expire after
   10 minutes, and wrong guesses are rate-limited per IP.
 - Every error uses `{"error": {"code", "message"}}`; internal details go to the logs only.
-- The service refuses to start without `KINGUARD_ENTITY_HASH_SECRET`, and in prod without
-  the real reader.
+- The service refuses to start without `KINGUARD_SECRET_KEY` (32+ characters).
 
 ## Known limits (honest list)
 
 - `KINGUARD_STORE=memory` loses everything on restart; use `postgres` for anything real.
-- Rate limits are process-local (one instance). The case engine is safe across instances
-  (one transaction and one advisory lock per user and item).
-- `KINGUARD_READER=offline` makes no LLM call: only deterministic facts count
-  (entities, mobile money SMS checks). Use `anthropic` with an API key for real labels.
-- Case links (`POST /cases/{id}/share`, `GET /share/{token}`) are stateless signed
-  tokens: they cannot be revoked before their 72 h expiry. A table is the fix if needed.
-- Alerts to the user and the trusted person are #23; `GET /devices/me/armed-cases` is #47.
+- Rate limits are process-local (one instance).
+- Signed links (`app/core/sharelinks.py`) are stateless: they cannot be revoked before
+  their 72 h expiry. A table is the fix if needed.

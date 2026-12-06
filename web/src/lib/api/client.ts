@@ -1,6 +1,6 @@
 /**
- * The only door to the KinGuard API. Server-side only: the case page renders on the
- * server, so the token never goes through client JavaScript and the API origin never
+ * The only door to the KinGuard API. Server-side only: pages render on the
+ * server, so tokens never go through client JavaScript and the API origin never
  * needs CORS for this site.
  */
 import type { ApiErrorBody } from "./types";
@@ -30,7 +30,7 @@ export async function apiGet<T>(path: string): Promise<T> {
   try {
     response = await fetch(`${base}${path}`, {
       headers: { Accept: "application/json" },
-      // A case changes while the scam goes on; a cached copy would show a stale stage.
+      // An incident changes by the minute; a cached copy would show a stale state.
       cache: "no-store",
       // On a slow link a hung request would keep the page blank: fail and say so.
       signal: AbortSignal.timeout(TIMEOUT_MS),

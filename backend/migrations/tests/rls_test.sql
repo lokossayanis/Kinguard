@@ -1,4 +1,4 @@
--- RLS and constraint checks for schema v1 (#5). Runs in a transaction and rolls back.
+-- RLS and constraint checks for schema v1. Runs in a transaction and rolls back.
 --   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/tests/rls_test.sql
 -- Needs the Supabase roles and auth.uid() (Supabase project or the supabase/postgres image).
 begin;
@@ -8,8 +8,6 @@ insert into users (id, auth_user_id, name) values
   ('usr_b', '00000000-0000-0000-0000-00000000000b', 'Koffi');
 insert into devices (id, user_id, token_hash, model, os_version, app_version)
   values ('dev_a', 'usr_a', repeat('a', 64), 'TECNO', 34, '0.1.0');
-insert into cases (id, user_id, stage) values ('case_a', 'usr_a', 'payment'), ('case_b', 'usr_b', 'contact');
-insert into case_events (case_id, at, kind) values ('case_a', now(), 'opened'), ('case_b', now(), 'opened');
 
 -- Signed in as A.
 set local role authenticated;
@@ -18,10 +16,9 @@ select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-000000
        set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', true);
 do $$
 begin
-  assert (select count(*) from cases) = 1, 'A must see exactly one case';
-  assert (select id from cases) = 'case_a', 'A must see only case_a';
-  assert (select count(*) from case_events) = 1, 'A must see only the events of case_a';
   assert (select count(*) from users) = 1, 'A must see only their account';
+  assert (select id from users) = 'usr_a', 'A must see only usr_a';
+  assert (select count(*) from pairing_codes) = 0, 'pairing codes are never visible to clients';
   assert (select count(*) from devices) = 0, 'token hashes are never visible to clients';
 end $$;
 
@@ -32,7 +29,6 @@ select set_config('request.jwt.claims', '{"role": "anon"}', true),
        set_config('request.jwt.claim.sub', '', true);
 do $$
 begin
-  assert (select count(*) from cases) = 0, 'anon must see no case';
   assert (select count(*) from users) = 0, 'anon must see no account';
 end $$;
 reset role;

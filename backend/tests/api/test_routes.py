@@ -33,7 +33,7 @@ def _calls(dependant):
 def test_every_route_is_public_or_guarded():
     app = make_client().app
     routes = list(mounted(app))
-    assert len(routes) >= 8  # never pass on an empty list
+    assert len(routes) >= 5  # never pass on an empty list
     unguarded = [
         f"{sorted(methods)} {path}"
         for path, methods, dependant in routes

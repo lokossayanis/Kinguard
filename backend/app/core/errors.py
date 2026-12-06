@@ -50,7 +50,7 @@ class PayloadTooLarge(AppError):
 
 
 class Gone(AppError):
-    """A genuine link past its expiry: the case page tells the reader to ask for a new one."""
+    """A genuine link past its expiry: the page tells the reader to ask for a new one."""
 
     status, code = 410, "link_expired"
 

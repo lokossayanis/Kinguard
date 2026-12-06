@@ -1,25 +1,21 @@
 package io.github.lokossayanis.kinguard.ui
 
 import android.app.Application
-import android.content.Context
 import android.os.Build
 import androidx.appcompat.app.AppCompatDelegate
-import androidx.core.app.NotificationManagerCompat
 import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.lokossayanis.kinguard.BuildConfig
 import io.github.lokossayanis.kinguard.KinGuardApp
-import io.github.lokossayanis.kinguard.capture.MonitoredApp
-import io.github.lokossayanis.kinguard.data.ItemRepository.FlushOutcome
+import io.github.lokossayanis.kinguard.data.SettingsSync.FlushOutcome
 import io.github.lokossayanis.kinguard.data.api.ApiResult
 import io.github.lokossayanis.kinguard.data.api.DeviceInfo
 import io.github.lokossayanis.kinguard.data.api.PairRequest
 import io.github.lokossayanis.kinguard.data.auth.Pairing
-import io.github.lokossayanis.kinguard.data.queue.ActivityRow
 import io.github.lokossayanis.kinguard.data.settings.AppSettings
 import io.github.lokossayanis.kinguard.data.settings.TrustedPerson
-import io.github.lokossayanis.kinguard.sync.UploadWorker
+import io.github.lokossayanis.kinguard.sync.SyncWorker
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -33,9 +29,6 @@ data class UiState(
     val loaded: Boolean = false,
     val pairing: Pairing? = null,
     val settings: AppSettings = AppSettings(),
-    val notificationAccess: Boolean = false,
-    val pendingCount: Int = 0,
-    val recent: List<ActivityRow> = emptyList(),
     /** Set when the backend revoked this device, to explain why the pairing screen is back. */
     val revoked: Boolean = false,
 )
@@ -46,14 +39,10 @@ sealed interface PairState {
     data class Failed(val kind: ApiResult.Kind, val httpStatus: Int?) : PairState
 }
 
-enum class ManualResult { SENT, QUEUED_OFFLINE, DUPLICATE }
-
 class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val container = (application as KinGuardApp).container
-    private val dao = container.database.items()
 
-    private val accessFlow = MutableStateFlow(hasNotificationAccess(application))
     private val revokedFlow = MutableStateFlow(false)
     private var unpairing = false
 
@@ -61,24 +50,18 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val pairState: StateFlow<PairState> = _pairState.asStateFlow()
 
     val state: StateFlow<UiState> = combine(
-        combine(container.credentials.state, accessFlow, revokedFlow, ::Triple),
+        container.credentials.state,
         container.settings.settings,
-        dao.pendingCount(),
-        dao.recent(RECENT_LIMIT),
-    ) { (pairing, access, revoked), settings, pending, recent ->
-        UiState(true, pairing, settings, access, pending, recent, revoked)
+        revokedFlow,
+    ) { pairing, settings, revoked ->
+        UiState(loaded = true, pairing = pairing, settings = settings, revoked = revoked)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), UiState())
 
     val defaultServerUrl: String = BuildConfig.DEFAULT_API_BASE_URL
     val isDebugBuild: Boolean = BuildConfig.DEBUG
 
-    /** Called on every resume: the user may come back from the system settings. */
-    fun refresh() {
-        accessFlow.value = hasNotificationAccess(getApplication())
-    }
-
     init {
-        // The backend answered 401/403 during an upload: explain why the pairing screen is back.
+        // The backend answered 401/403 during a sync: explain why the pairing screen is back.
         viewModelScope.launch {
             var wasPaired = container.credentials.state.value != null
             container.credentials.state.collect { pairing ->
@@ -125,7 +108,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             // Best effort: the device is forgotten locally even if the server cannot be reached.
             container.api.unpair(pairing.token)
             container.credentials.clear()
-            dao.deleteAll()
             container.settings.clearDeviceState()
             unpairing = false
         }
@@ -141,23 +123,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setTrustedPerson(person: TrustedPerson?) = update { container.settings.setTrustedPerson(person) }
 
-    fun setPaused(paused: Boolean) = update { container.settings.setPaused(paused) }
-
-    fun setAppEnabled(app: MonitoredApp, enabled: Boolean) = update { container.settings.setAppEnabled(app, enabled) }
-
-    fun sendManual(text: String, fromApp: String, onResult: (ManualResult) -> Unit) {
-        viewModelScope.launch {
-            if (!container.items.enqueueManual(text, fromApp)) {
-                onResult(ManualResult.DUPLICATE)
-                return@launch
-            }
-            val outcome = container.items.flush()
-            if (outcome == FlushOutcome.RETRY_LATER) UploadWorker.schedule(getApplication())
-            onResult(if (outcome == FlushOutcome.DONE) ManualResult.SENT else ManualResult.QUEUED_OFFLINE)
-            refresh()
-        }
-    }
-
     private fun update(block: suspend () -> Unit) {
         viewModelScope.launch {
             block()
@@ -165,17 +130,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    /** Pushes changed settings (and anything queued) to the backend. */
+    /** Pushes changed settings to the backend; retried by WorkManager when offline. */
     private fun flushInBackground() {
         container.appScope.launch {
-            if (container.items.flush() == FlushOutcome.RETRY_LATER) UploadWorker.schedule(getApplication())
+            if (container.sync.flush() == FlushOutcome.RETRY_LATER) SyncWorker.schedule(getApplication())
         }
-    }
-
-    companion object {
-        private const val RECENT_LIMIT = 20
-
-        fun hasNotificationAccess(context: Context): Boolean =
-            NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.packageName)
     }
 }

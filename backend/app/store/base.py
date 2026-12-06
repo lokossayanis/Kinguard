@@ -7,17 +7,10 @@ threads (sync handlers, ``asyncio.to_thread``), never on the event loop.
 
 from __future__ import annotations
 
-from collections.abc import Callable
 from datetime import datetime
 from typing import Protocol
 
-from app.cases.engine import CaseEngine
-from app.cases.models import Case, CaseLogEntry, IncomingItem, IngestResult, StoredItem
-from app.cases.repository import CaseRepository
-from app.store.models import Device, ItemRecord, User, UserSettings
-
-EngineFactory = Callable[[CaseRepository], CaseEngine]
-CaseView = tuple[Case, list[StoredItem], list[CaseLogEntry]]
+from app.store.models import Device, User, UserSettings
 
 
 class Store(Protocol):
@@ -41,20 +34,3 @@ class Store(Protocol):
     def add_device(self, device: Device) -> None: ...
     def active_device_by_token_hash(self, token_hash: str) -> Device | None: ...
     def revoke_device(self, device_id: str, at: datetime) -> None: ...
-
-    # items
-    def claim_item(self, record: ItemRecord) -> tuple[ItemRecord, bool]:
-        """Insert unless (device, client_item_id) exists. Returns (stored record, duplicate)."""
-        ...
-
-    def save_item(self, record: ItemRecord) -> None: ...
-
-    # case engine: one item at a time per user, all-or-nothing
-    def ingest(self, item: IncomingItem, make_engine: EngineFactory) -> IngestResult: ...
-
-    # cases, as their owner sees them
-    def cases_of(self, user_id: str, limit: int, offset: int) -> tuple[list[tuple[Case, int]], int]:
-        """((case, item count) newest first, total). Merged cases are left out."""
-        ...
-
-    def case_view(self, user_id: str, case_id: str) -> CaseView | None: ...
