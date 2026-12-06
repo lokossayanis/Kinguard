@@ -7,7 +7,7 @@ from typing import Annotated
 from fastapi import APIRouter, BackgroundTasks, Header, Query, Response, status
 
 from app.api.deps import CurrentDevice, State
-from app.ingest import cases, devices, items
+from app.ingest import cases, devices, items, sharing
 from app.ingest.schemas import ItemAccepted, ItemIn, SettingsIn, SettingsOut
 
 router = APIRouter(tags=["device"])
@@ -52,3 +52,9 @@ def list_cases(
 @router.get("/cases/{case_id}")
 def get_case(case_id: str, device: CurrentDevice, state: State) -> cases.CaseDetail:
     return cases.case_detail(state, device.user_id, case_id)
+
+
+@router.post("/cases/{case_id}/share", status_code=status.HTTP_201_CREATED)
+def share_case(case_id: str, device: CurrentDevice, state: State) -> sharing.ShareOut:
+    """A 72 h link for the trusted person. The alert flow (#23) will issue the same."""
+    return sharing.issue(state, device.user_id, case_id)

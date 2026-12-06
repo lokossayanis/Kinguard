@@ -32,6 +32,8 @@ class Settings(BaseSettings):
     cors_origins: list[str] = Field(default_factory=list)
     items_per_minute: int = Field(default=60, ge=1, le=1000)
     pair_failures_per_10_min: int = Field(default=5, ge=1, le=100)
+    # Wrong case links per IP: high enough for a family on one Wi-Fi, low against guessing.
+    share_failures_per_10_min: int = Field(default=20, ge=1, le=1000)
     pairing_code_minutes: int = Field(default=10, ge=1, le=60)
     max_body_bytes: int = Field(default=64_000, ge=1_000, le=1_000_000)
     # Dev only: create a demo account and log a pairing code at startup.
