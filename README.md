@@ -136,7 +136,7 @@ Project owner: Jean-Victor Brun ("Vinksmark"). How to contribute: [docs/contribu
 The hackathon requires declaring AI tools, APIs and libraries. Keep this list up to date with every addition.
 
 - **AI / LLM:** none in the product.
-- **APIs:** SMS provider *(to be chosen)*, map tiles *(to be chosen)*.
+- **APIs:** SMS through [SMS Gateway for Android (SMSGate)](https://sms-gate.app/), Apache 2.0, on an Android phone with a local SIM (see [SMS provider decision](docs/sms-provider.md)); map tiles *(to be chosen)*.
 - **Libraries:** Android: AndroidX, Jetpack Compose (Material 3), Room, WorkManager, DataStore, OkHttp, kotlinx.serialization, kotlinx.coroutines, Google Play services location. Backend and web: see `backend/pyproject.toml` and `web/package.json`.
 - **Coding assistance:** Claude Code.
 
