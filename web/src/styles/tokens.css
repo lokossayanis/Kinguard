@@ -1,0 +1,75 @@
+/* Design tokens of the case page. Every color, size, radius and duration lives here;
+   components and the other style files only reference these variables.
+
+   Palette: the green family of the Android app (android/.../ui/theme), so the trusted
+   person sees the same product as the user. Ratios are WCAG 2 contrast ratios, measured
+   (not estimated) against the background they are used on. */
+:root {
+  /* Backgrounds: page, raised card, sunken/neutral chip. */
+  --c-bg: #f7faf8;
+  --c-surface: #ffffff;
+  --c-surface-sunken: #dce5df;
+
+  --c-text: #171d1a;        /* 16.3:1 on bg, 17.1:1 on surface, 13.3:1 on sunken */
+  --c-text-muted: #3f4944;  /* 8.9:1 on bg, 9.3:1 on surface, 7.3:1 on sunken */
+  --c-outline: #6f7973;     /* borders only: 4.3:1 on bg (non-text needs 3:1) */
+
+  /* Primary green. Used both as text and as button fill: it passes in both roles. */
+  --c-primary: #0f6b4f;         /* 6.2:1 on bg, 6.5:1 on surface */
+  --c-on-primary: #ffffff;      /* 6.5:1 on primary */
+  --c-primary-soft: #cdefe0;
+  --c-on-primary-soft: #00281b; /* 12.9:1 on primary-soft */
+
+  /* Danger and warning leave the green family on purpose: an alert told apart from
+     "all good" by a shade of green would be invisible to part of the readers. The
+     amber is the app's tertiary color. Text labels always repeat the meaning. */
+  --c-danger: #b3261e;          /* 6.2:1 on bg, 6.5:1 on surface */
+  --c-on-danger: #ffffff;       /* 6.5:1 on danger */
+  --c-danger-soft: #f9dedc;
+  --c-on-danger-soft: #410e0b;  /* 12.8:1 on danger-soft */
+  --c-warn: #7a4f00;            /* 7.1:1 on surface */
+  --c-warn-soft: #ffddb0;
+  --c-on-warn-soft: #281800;    /* 13.3:1 on warn-soft */
+
+  --c-focus: #0f6b4f;
+
+  /* System fonts: nothing to download on a slow 3G link, and no font CDN that would
+     learn which IP opened a case link. */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  --fs-xs: 0.8125rem;
+  --fs-sm: 0.9375rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.25rem;
+  --fs-xl: 1.625rem;
+  --lh-tight: 1.25;
+  --lh-body: 1.5;
+  --fw-regular: 400;
+  --fw-bold: 650;
+
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.5rem;
+  --sp-6: 2rem;
+  --sp-7: 3rem;
+
+  --radius-sm: 0.375rem;
+  --radius-md: 0.75rem;
+  --radius-pill: 999px;
+  --border-w: 1px;
+  --border-w-strong: 3px;
+  --focus-w: 3px;
+  --dot-size: 0.75rem;
+  --tap-min: 2.75rem;      /* 44 px: the smallest comfortable touch target */
+  --page-max: 40rem;       /* one readable column, even on a laptop */
+
+  --elev-1: 0 1px 2px rgb(23 29 26 / 0.08), 0 1px 3px rgb(23 29 26 / 0.06);
+  --dur-fast: 120ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+  }
+}

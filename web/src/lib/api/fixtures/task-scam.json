@@ -1,0 +1,260 @@
+{
+  "case_id": "case_demo",
+  "stage": "payment",
+  "level": "alert_trusted",
+  "risk": 100,
+  "channels": [
+    "sms",
+    "telegram_notification",
+    "whatsapp_notification"
+  ],
+  "items": 8,
+  "fast_path": false,
+  "opened_at": "2026-12-08T09:00:00Z",
+  "updated_at": "2026-12-11T09:00:00Z",
+  "merged_into": null,
+  "timeline": [
+    {
+      "item_id": "itm_01",
+      "channel": "sms",
+      "at": "2026-12-08T09:00:00Z",
+      "stage": "contact",
+      "signals": [
+        "off_platform_move",
+        "unrealistic_offer"
+      ],
+      "linked_by": [
+        "new_case"
+      ]
+    },
+    {
+      "item_id": "itm_02",
+      "channel": "whatsapp_notification",
+      "at": "2026-12-08T09:30:00Z",
+      "stage": "trust",
+      "signals": [],
+      "linked_by": [
+        "phone"
+      ]
+    },
+    {
+      "item_id": "itm_03",
+      "channel": "sms",
+      "at": "2026-12-08T09:52:00Z",
+      "stage": "trust",
+      "signals": [],
+      "linked_by": [
+        "phone"
+      ]
+    },
+    {
+      "item_id": "itm_04",
+      "channel": "whatsapp_notification",
+      "at": "2026-12-08T09:55:00Z",
+      "stage": "trust",
+      "signals": [
+        "off_platform_move"
+      ],
+      "linked_by": [
+        "phone",
+        "sender",
+        "conversation"
+      ]
+    },
+    {
+      "item_id": "itm_05",
+      "channel": "telegram_notification",
+      "at": "2026-12-09T09:00:00Z",
+      "stage": "trust",
+      "signals": [
+        "unrealistic_offer"
+      ],
+      "linked_by": [
+        "phone"
+      ]
+    },
+    {
+      "item_id": "itm_06",
+      "channel": "whatsapp_notification",
+      "at": "2026-12-09T09:20:00Z",
+      "stage": "isolation",
+      "signals": [
+        "secrecy_request"
+      ],
+      "linked_by": [
+        "phone",
+        "sender",
+        "conversation"
+      ]
+    },
+    {
+      "item_id": "itm_07",
+      "channel": "telegram_notification",
+      "at": "2026-12-10T09:00:00Z",
+      "stage": "urgency",
+      "signals": [
+        "unrealistic_offer",
+        "urgency"
+      ],
+      "linked_by": [
+        "sender",
+        "conversation"
+      ]
+    },
+    {
+      "item_id": "itm_08",
+      "channel": "whatsapp_notification",
+      "at": "2026-12-11T09:00:00Z",
+      "stage": "payment",
+      "signals": [
+        "secrecy_request",
+        "threat",
+        "unlock_fee",
+        "urgency"
+      ],
+      "linked_by": [
+        "phone",
+        "phone",
+        "sender",
+        "conversation"
+      ]
+    }
+  ],
+  "events": [
+    {
+      "at": "2026-12-08T09:00:00Z",
+      "item_id": "itm_01",
+      "kind": "opened",
+      "data": {}
+    },
+    {
+      "at": "2026-12-08T09:00:00Z",
+      "item_id": "itm_01",
+      "kind": "item_attached",
+      "data": {}
+    },
+    {
+      "at": "2026-12-08T09:00:00Z",
+      "item_id": "itm_01",
+      "kind": "stage",
+      "data": {
+        "before": "contact",
+        "after": "isolation",
+        "risk": 35,
+        "reasons": [
+          "signal:off_platform_move",
+          "signal:unrealistic_offer"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-08T09:00:00Z",
+      "item_id": "itm_01",
+      "kind": "level",
+      "data": {
+        "before": "none",
+        "after": "watch",
+        "risk": 35,
+        "reasons": [
+          "score:35>=20"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-08T09:30:00Z",
+      "item_id": "itm_02",
+      "kind": "item_attached",
+      "data": {}
+    },
+    {
+      "at": "2026-12-08T09:30:00Z",
+      "item_id": "itm_02",
+      "kind": "level",
+      "data": {
+        "before": "watch",
+        "after": "warn_user",
+        "risk": 45,
+        "reasons": [
+          "score:45>=45"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-08T09:52:00Z",
+      "item_id": "itm_03",
+      "kind": "item_attached",
+      "data": {}
+    },
+    {
+      "at": "2026-12-08T09:55:00Z",
+      "item_id": "itm_04",
+      "kind": "item_attached",
+      "data": {}
+    },
+    {
+      "at": "2026-12-09T09:00:00Z",
+      "item_id": "itm_05",
+      "kind": "item_attached",
+      "data": {}
+    },
+    {
+      "at": "2026-12-09T09:20:00Z",
+      "item_id": "itm_06",
+      "kind": "item_attached",
+      "data": {}
+    },
+    {
+      "at": "2026-12-10T09:00:00Z",
+      "item_id": "itm_07",
+      "kind": "item_attached",
+      "data": {}
+    },
+    {
+      "at": "2026-12-10T09:00:00Z",
+      "item_id": "itm_07",
+      "kind": "stage",
+      "data": {
+        "before": "isolation",
+        "after": "urgency",
+        "risk": 80,
+        "reasons": [
+          "label:urgency",
+          "signal:urgency"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-10T09:00:00Z",
+      "item_id": "itm_07",
+      "kind": "level",
+      "data": {
+        "before": "warn_user",
+        "after": "alert_trusted",
+        "risk": 80,
+        "reasons": [
+          "score:80>=70"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-11T09:00:00Z",
+      "item_id": "itm_08",
+      "kind": "item_attached",
+      "data": {}
+    },
+    {
+      "at": "2026-12-11T09:00:00Z",
+      "item_id": "itm_08",
+      "kind": "stage",
+      "data": {
+        "before": "urgency",
+        "after": "payment",
+        "risk": 100,
+        "reasons": [
+          "label:payment",
+          "signal:unlock_fee"
+        ]
+      }
+    }
+  ]
+}
