@@ -8,25 +8,25 @@
 4. **No secrets in Git** (API keys, device tokens, keystores, `.env`). Use a git-ignored local `.env` plus a `.env.example`.
 5. **No real third-party data** without written consent.
 6. **Respect the [scope](scope.md).** Propose out-of-scope ideas to the project owner first.
-7. **The reader LLM never gets tools or secrets** (see [architecture](architecture.md)).
+7. **Positions only at alert time**: never continuous tracking, saved places stay on the phone (see [architecture](architecture.md)).
 
 ## Git workflow
 
 - `main` branch: always demo-ready.
 - One branch per task: `feat/<topic>`, `fix/<topic>`, `docs/<topic>`.
 - Short pull requests, reviewed by at least one person before merging.
-- Clear commit messages in English, imperative mood: `feat: add IBAN extraction`.
+- Clear commit messages in English, imperative mood: `feat: fuse reports into incidents`.
 - End-to-end demo every **Friday** from W3.
 
 ## Who works on what
 
 | Role | Member | Main folders |
 |---|---|---|
-| P1: product, Android app | Victor | `android/` |
-| P2: backend | Shalom | `backend/` (API, WhatsApp, alerts), deployment |
-| P3: AI, trajectory | Darel | `backend/` (pipeline), `eval/` |
-| P4: security + Android support | Raoul | `backend/` (reputation, verdict), `android/` (onboarding, warning screen, payment guard), red team |
-| P5: data, evaluation, drills, web, video | Yanis | `eval/`, `web/` (case page), `docs/`, drills content |
+| P1: product, Android screens, web, PWA | Victor | `android/` (screens), `web/` (dispatch map, pre-alert sheet, PWA) |
+| P2: alert delivery, SMS fallback | Shalom | `backend/` (alerts, SMS webhook) |
+| P3: backend, incident fusion | Darel | `backend/` (API, database, fusion) |
+| P4: security, anti-hoax, privacy + Android location | Raoul | `backend/` (rate limits, reputation), `android/` (position, saved places) |
+| P5: deployment, demo, evaluation, docs, video | Yanis | deployment, `docs/`, demo scenarios, Devpost |
 
 Each person's issues: [Victor](https://github.com/lokossayanis/Kinguard/issues?q=is%3Aopen+assignee%3AJean-Victor-vinksmark) · [Darel](https://github.com/lokossayanis/Kinguard/issues?q=is%3Aopen+assignee%3Adarel07) · [Raoul](https://github.com/lokossayanis/Kinguard/issues?q=is%3Aopen+assignee%3ARaoul-07) · [Yanis](https://github.com/lokossayanis/Kinguard/issues?q=is%3Aopen+assignee%3Alokossayanis) · Shalom: issues marked "Owner: Shalom" until the GitHub invitation is accepted.
 
@@ -44,5 +44,6 @@ Each person's issues: [Victor](https://github.com/lokossayanis/Kinguard/issues?q
 - [ ] Devpost page and video in English
 - [ ] Video figures sourced or measured
 - [ ] Honest competition table
-- [ ] Injection test passed (the model cannot be hijacked)
+- [ ] Hoax test passed (a single device cannot confirm an incident)
+- [ ] Privacy check: no continuous tracking, saved places not stored server-side
 - [ ] Deployed on Deployxa (bonus prize)
