@@ -1,42 +1,50 @@
 # Architecture
 
-Short version. Gmail and the Chrome extension were dropped on Nov 30.
+Short version, written at the Dec 6 pivot. Endpoints are a draft until the backend lands: see [api/incidents-api.md](api/incidents-api.md).
 
 ## Flow
 
-1. **Collection**:
-   - Android app: `NotificationListenerService` for allow-listed messaging apps (WhatsApp, Telegram, Messenger, SMS app), SMS including mobile money confirmations. Items go to `POST /items` with a device token.
-   - WhatsApp bot: forwarded messages, screenshots (≤ 5 MB), OGG/Opus audio (≤ 16 MB), `.txt` exports.
-2. **Entity extraction**: URLs, domains, phone numbers (E.164), crypto wallets, mobile money numbers, IBANs, amounts, senders. OCR for images, transcription for voice notes.
-3. **URL reputation**: Safe Browsing → URLhaus → VirusTotal (500 req/day, 4/min: last resort).
-4. **Case engine**: each item is attached to a `case`, first by exact entity match, then by vector similarity (pgvector).
-5. **Trajectory state machine**: `contact → trust → isolation → urgency → payment`. The LLM **labels** the stage of each message; **deterministic rules** decide escalation. Risk accumulates per case. A **fast path** lets a case jump straight to `payment` (fake "send it back" transfer, request for a PIN or code).
-6. **Intervention**: full-screen warning on the phone ("linked to case #3"), alert to the trusted person by SMS/WhatsApp with a link to a read-only web case page, concrete advice.
-6b. **Payment guard**: a case at `urgency`/`payment` above the risk threshold arms a guard for 24 h (deterministic rule). The stage is monotonic: an LLM label can never lower it. The phone fetches armed cases (`GET /devices/me/armed-cases`), checks locally with `UsageStatsManager` whether an allow-listed mobile money app comes to the foreground, and shows a pause screen (overlay if granted, heads-up notification otherwise). Only the event goes back to the server, never app usage.
-7. **Drill engine**: picks the next scam drill for a user from (a) prevalence of scam types in their country, (b) their past drill answers, (c) anonymized patterns from detected cases (scam type + stage sequence, never raw content). Deterministic code and team-written templates; no LLM at runtime.
+1. **Report** (PWA or Android). A report carries a position modelled on AML: latitude, longitude, accuracy in metres, source (`gps`, `network`, `saved_place`, `manual`), fix time, incident type, optional landmark text, optional saved-place label, device id. Sent to `POST /reports` over HTTPS.
+   - Android: Fused Location Provider; offline queue; **SMS fallback** with a Plus Code (computed offline) and a short incident code when there is no data.
+   - PWA: browser geolocation (HTTPS only, page must be open); no SMS fallback.
+   - If GPS is off or weak, the person taps a **saved place** ("Home", "Work", "Chosen maternity"). Saved places live on the phone only.
+2. **Fusion.** A new report joins an open incident when it is within a radius (default 150 m, widened by the report's accuracy) and a time window (default 15 min) of it; otherwise it opens a new incident. Reports from the same device never count twice.
+3. **Confirmation.** States are monotonic: `reported → confirmed → assigned → en_route → arrived → closed`, plus `dismissed` by a dispatcher. An incident is `confirmed` at the second report from a distinct device, or at once when a trusted responder (partner driver, first responder) validates it. Deterministic rules; a device that sends many dismissed reports loses weight (anti-hoax).
+4. **Dispatch.** The web map shows unconfirmed (grey) and confirmed (red) incidents, simulated units around Cotonou, and the timers report → confirmation → assignment → arrival (the indicators of the Malawi 118 pilot). The dispatcher assigns a unit.
+5. **Alerts** on confirmation or assignment:
+   - **pre-alert sheet** for the receiving facility: a signed web link valid 72 h (what, where, when, ETA, pre-registered sheet if the victim has one);
+   - **relative alert** by SMS with a signed link;
+   - **nearby partner drivers** notified to help or guide the ambulance.
+6. **Buyer view.** Incidents involving the buyer's fleet, median delays, CSV export for the insurer.
 
-## Starting schema (Supabase)
+## Starting schema (Supabase, Postgres + PostGIS)
 
-Migration: [`backend/migrations/20261205120000_schema_v1.sql`](../backend/migrations/20261205120000_schema_v1.sql). Tables: `users` (settings, trusted person), `pairing_codes`, `devices` (token **hash**), `cases` (stage, level, risk, `guard_armed_until`), `items` (enum labels, no text), `item_entities` (entity **hashes**), `item_links` (why an item joined its case), `case_events`, `drills`, `drill_attempts`. Row Level Security on every table: a signed-in user reads only their own account, cases, items and events; `devices`, `pairing_codes`, `item_entities` and `item_links` are backend-only. Checked by `backend/migrations/tests/rls_test.sql` in CI.
+The anti-scam schema v1 (`backend/migrations/20261205120000_schema_v1.sql`, RLS checked in CI) is replaced by a v2 migration in #62; keep its patterns: hashed device tokens, Row Level Security on every table, backend-only tables.
 
-## Anti-injection architecture
+`devices` (role: public, partner, responder, dispatcher; reputation), `reports` (position, accuracy, source, type, landmark, device), `incidents` (centroid, radius, state, confidence, type), `incident_events` (state changes with timestamps, for the timers), `units` (simulated ambulances, position), `facilities`, `share_links` are stateless signed tokens (no table).
 
-A strict form of the "Dual LLM" pattern. It is simpler than CaMeL (Google DeepMind, 2025), which adds a custom interpreter and capability tracking; do not claim we implement CaMeL.
+## What we reuse from the anti-scam version
 
-| Component | Can | Cannot |
-|---|---|---|
-| **Reader LLM** | Read content, return typed JSON (enums only) | Call tools, access secrets, act |
-| **Deterministic code** | Validate the JSON, check reputation, update cases, send alerts, pick drills | — |
+| Before | After |
+|---|---|
+| Case engine linking items across channels | Incident fusion linking reports across devices |
+| Monotonic stage machine (stage never goes down) | Monotonic incident states |
+| Alert to the trusted person | Alert to the relative and nearby drivers |
+| Signed 72 h case link + read-only web page | Pre-alert sheet for the facility |
+| Device pairing and token, offline queue on Android | Same |
+| Web design system, FR/EN, API layer | Same, plus the map |
 
-- Verdict = merge of rules + reputation + LLM; on conflict ⇒ "suspicious".
-- Residual risk to measure: injected text flipping the reader's verdict (no public benchmark measures this; we will).
-- No model-generated link or markdown is ever displayed.
-- We store verdicts and entity hashes, not raw content.
-- References: OWASP LLM Top 10 2025 (LLM01, LLM06), EchoLeak (CVE-2025-32711), CaMeL (arXiv 2503.18813), design patterns for securing LLM agents (arXiv 2506.08837).
+## Security and privacy
+
+- Position only at alert time, plus updates while the incident is open; never continuous tracking.
+- Saved places never stored on the server outside an alert.
+- Every position shown with its source and accuracy; when a saved place and the live GPS are far apart, both are shown with the gap.
+- Rate limits per device and per IP on `POST /reports`; signed links give read-only access to one incident and expire after 72 h.
+- Retention: raw reports deleted after 30 days; only aggregate delays kept.
+- No secrets in Git, no LLM, no real third-party data.
 
 ## Technical constraints to know
 
-- **Android**: distribute through Google Play testing tracks, not a sideloaded APK (Play Protect blocks sideloaded apps that request notification or SMS access in Kenya, Nigeria and South Africa). Android 15 hides OTP notifications from third-party apps. Payment guard: usage access and "display over other apps" are user-granted special permissions; never use the Accessibility API; declare packages in `<queries>`, no `QUERY_ALL_PACKAGES`. Play policy restricts SMS permissions to approved use cases: check before relying on `READ_SMS`.
-- **WhatsApp**: test number, 5 verified recipients, manual forwarding. Plan B: Telegram bot.
-- **Safe Browsing / VirusTotal**: non-commercial use only (fine for the hackathon, not for a product).
-- **LLM**: use a **paid** tier (Gemini's free tier may be used to train Google models). Estimated cost ≈ $0.12 per 1,000 messages.
+- **Android**: background location needs a foreground service during an active incident; ship through Google Play testing tracks. `ACCESS_FINE_LOCATION` only; no background location permission outside an incident. Sending SMS from the app needs `SEND_SMS`: check Play policy, otherwise open the SMS app pre-filled.
+- **PWA**: geolocation only over HTTPS and while the page is open; installable on Android Chrome.
+- **Maps**: choose tiles with a licence that allows the demo (OpenStreetMap-based providers); no key in Git.
