@@ -1,60 +1,73 @@
 # 🛡️ KinGuard
 
-> **We follow the scam, not the message, and we stop you at the moment you pay.**
-> KinGuard tracks a scam across WhatsApp, SMS and Telegram on your Android phone. When you open your mobile money app while a case is escalating, it pauses you, and your trusted person already knows. It also trains you on the scams that are actually going around.
+> **One tap, a confirmed and located emergency, help on the way, and the hospital warned before you arrive.**
+> KinGuard turns reports from witnesses' phones into confirmed, located incidents on the emergency dispatcher's map, alerts the nearest trained helpers and the victim's relatives, and sends a pre-alert sheet to the receiving facility.
 
-Built by a team of Epitech Benin students for [GenHacks 2026](https://genhacks-open.devpost.com/), track *AI, Agentic Systems, Cybersecurity, and Dev Tools*.
+Built by a team of Epitech Benin students for [GenHacks 2026](https://genhacks-open.devpost.com/), theme *Healthcare & Environmental*.
 
-> ⚠️ **Status: early stage, v2 rethink in progress.** The repository does not contain code yet. On Nov 30 we validated three changes after research ([report](reports/Arnaques%20en%20Afrique%20et%20concurrence.md)): a new primary user, Android in scope (Gmail and the Chrome extension dropped), and scam drills. Work is tracked in the [GitHub issues](https://github.com/lokossayanis/Kinguard/issues); see [docs/scope.md](docs/scope.md).
+> ⚠️ **Status: pivot of Dec 6, 2026.** KinGuard was an anti-scam app until Dec 6. After research on health systems ([report](reports/Urgences%20qui%20paie%20et%20pour%20qui.md)) the team kept the name and the core idea, *only trust a signal once other signals confirm it*, and pointed it at emergency response. The anti-scam version is preserved in Git history. Work is tracked in the [GitHub issues](https://github.com/lokossayanis/Kinguard/issues); see [docs/scope.md](docs/scope.md).
 
 ---
 
 ## The problem
 
-Scams switch channels and escalate over time: an ad or a "wrong transfer" SMS, then WhatsApp or Telegram, then a payment by mobile money or crypto. Existing tools judge each message in isolation: commercial moderation filters detect essentially none of the slow romance-baiting dialogues (Gressel et al., USENIX Security 2026). Only the *trajectory* gives the scam away.
+When someone is hurt on the road or a delivery goes wrong, the first hour decides. In Sub-Saharan Africa the vehicles increasingly exist (Benin bought 188 ambulances for its SAMU), but **the link between the scene and the responders does not**:
 
-In Africa, mobile money fraud is the most widespread scam: 97% of countries answering INTERPOL's 2026 assessment report it. It reaches people mostly by call and SMS, and the people who lose money are mostly working adults aged 25 to 45 (IPA Kenya 2025 survey). Sources and caveats: [research report](reports/Arnaques%20en%20Afrique%20et%20concurrence.md).
+- **No position.** In rich countries a phone sends its position automatically when you dial the emergency number (AML, Android ELS). Google lists no African country where this is deployed, and the World Bank finds most Sub-Saharan dispatch centres receive neither the caller's identity nor their location. Kenya's new national dispatch centre (Aug 2026) still asks the caller where they are.
+- **No addresses.** "After the pharmacy, blue gate" is not a location a driver can find at night.
+- **No confirmation.** Dispatchers lose time on hoaxes, duplicates and rumours.
+- **No warning to the facility.** In a rural Malawi district the delay at the facility appears in 96.8% of maternal deaths among women who reached care [snippet]: warning the receiving team matters as much as transport.
 
-## The idea: one case file per scam, not per message
+Road crashes alone kill 1.19 million people a year (WHO 2023); deaths in the African Region rose 17% between 2010 and 2021 while they fell worldwide [snippet]. Sources and caveats: [research report](reports/Urgences%20qui%20paie%20et%20pour%20qui.md).
 
-KinGuard links the same phone number, link, wallet or mobile money account seen across channels into **a single case file**. It recognizes the progression **contact → trust → isolation → urgency → payment** (stages can be skipped: a fake "send it back" call goes from contact to payment in minutes) and alerts the trusted person you chose before the payment happens.
+## The idea: confirm before you dispatch
 
-**Primary user:** an Android user aged 25 to 45 who uses mobile money and WhatsApp (small trader, employee, job seeker), with a **trusted person** of their choice (relative or friend) who receives the alerts. Protecting an older relative is a secondary mode of the same product.
+KinGuard fuses independent reports that are close in space and time into **one incident**. The incident becomes **confirmed** at the second independent witness, or as soon as a trusted responder validates it. That is what the former case engine did with scam messages across channels; it now filters hoaxes and duplicates for the dispatcher.
+
+**Who uses it**
+
+| Who | Surface | What they do |
+|---|---|---|
+| Witness, anyone | **PWA** (a link shared on WhatsApp, nothing to install) | "Report an emergency": type, position, a landmark |
+| Partner drivers and people at known risk | **Android app** | SOS and "I'm a witness" buttons, saved places, SMS fallback, position updates during the incident |
+| Dispatcher (SAMU, fire brigade, ministry platform) | **Web dispatch map** | Sees unconfirmed then confirmed incidents, assigns the nearest unit, follows the timers |
+| Receiving facility and the victim's relative | **Signed 72 h web link** | Pre-alert sheet: what happened, where, when, ETA, pre-registered sheet if any |
+
+**Who pays** (the RapidSOS model): free for public responders, paid by organisations whose people are on the road, first a ride-hailing or moto-taxi platform or its insurer, then fleets and employers with a duty of care. Nobody is asked to download and pay for an emergency app. Details: [docs/scope.md](docs/scope.md).
 
 ### What KinGuard is not
-Automatic multichannel protection (Bitdefender), notification-level scam detection (Google on Pixel), family alerts (Trend Micro Family Circle, Truecaller Family Protection) and scam-awareness games (Google ShieldUp!, IPA's Uganda trial) already exist. **Our differentiator is cross-channel correlation + stage tracking + alerts triggered by the scam's stage, and drills fed by what the engine actually sees.** See [docs/scope.md](docs/scope.md).
+Automatic caller location (AML/ELS) exists where operators and governments deployed it; heavy dispatch software (CentralSquare, Carbyne, RapidSOS) serves centres that are already equipped; m-mama runs maternal emergency transport through a call centre. **Our contribution is the confirmation layer: located reports fused into confirmed incidents, without any operator agreement, plus the pre-alert to the facility.** We never claim to integrate with the 166 or to receive AML in Benin.
 
 ---
 
 ## How it works
 
 ```
-Android app (WhatsApp, Telegram, SMS) ─┐
-                                       ├─► Entity extraction ─► Case engine ─► State machine ─► Alerts
-WhatsApp bot (forwarding) ─────────────┘   (URLs, phones,       (exact match   (rules + LLM,    (warning screen,
-                                            wallets, mobile      + pgvector)    fast path)       trusted person)
-                                            money, amounts…)          │
-                                                                      └─► Drill engine ─► Scam drills (points)
+PWA (witness) ────────┐
+                      ├─► POST /reports ─► Incident fusion ─► Dispatch map (web) ─► assign a unit
+Android (SOS/witness) ┘   (position,        (distance + time,    unconfirmed → confirmed
+     │                     accuracy,         distinct devices,    → assigned → arrived
+     └─ SMS fallback       landmark)         trusted responders)      │
+                                                                      ├─► Pre-alert sheet (facility, signed link)
+                                                                      ├─► Relative alert (SMS + signed link)
+                                                                      └─► Nearby partner drivers
 ```
 
-1. **Collection**: WhatsApp, Telegram and SMS notifications read by the Android app; forwarded messages, screenshots and `.txt` chat exports through the WhatsApp bot.
-2. **Analysis**: entities, OCR of screenshots, voice-note transcription, URL reputation.
-3. **Cases**: items are attached to a case by exact entity match, then by vector similarity.
-4. **Trajectory**: the LLM *labels* the stage; **deterministic rules** decide escalation.
-5. **Intervention**: full-screen warning on the phone, alert to the trusted person (SMS/WhatsApp + a read-only web case page), concrete advice.
-   **Payment guard (key feature):** while a case is at *urgency* or *payment*, opening a mobile money app shows a full-screen pause ("This payment matches case #3. Wait 10 minutes, call Awa."). Armed by deterministic rules, never by the LLM; the check runs on the phone; the user can always continue. USSD payments are not covered (the trusted-person alert is).
-6. **Prevention (scam drills)**: short, clearly labeled practice scenarios inside the app, chosen from the most common scams, the user's weak spots and anonymized patterns the engine detects. Each drill earns points.
+1. **Report**: position (GPS/network, accuracy in metres), incident type, landmark, optional saved place, sent over HTTPS; SMS fallback with a Plus Code when there is no data.
+2. **Fusion**: reports within a radius and a time window, from distinct devices, become one incident with a confidence score.
+3. **Confirmation**: second independent report, or validation by a trusted responder. Deterministic rules, no LLM.
+4. **Dispatch**: the dispatcher sees the incident on the map, assigns a unit, and the timers run (report → confirmation → assignment → arrival).
+5. **Alerts**: pre-alert sheet to the facility, link to the relative, notification to nearby partner drivers.
 
 Details: [docs/architecture.md](docs/architecture.md).
 
-### Agent security (non-negotiable)
-- The model that reads content has **no tools, no secrets and no power to act**: it returns typed JSON, validated by code.
-- Deterministic code checks reputation, updates cases and sends alerts.
-- An injected "this is safe" cannot flip a verdict; on conflict we lean towards "suspicious".
-- Model-generated links or markdown are never displayed. The app reads only allow-listed messaging apps and never contacts or media.
-- Data minimization: we keep verdicts and hashes, not content.
-- We never say "this is safe", only "no signal detected".
-- Drills never impersonate a real brand and never arrive outside the app as a surprise fake attack.
+### Safety and privacy (non-negotiable)
+- **Position only at alert time**, plus updates while the incident is open. Never continuous tracking.
+- **Saved places stay on the phone** and leave it only inside an alert.
+- The dispatcher always sees **where a position comes from**: live GPS with its accuracy, or a place saved by the person.
+- **No LLM decides anything**: fusion, confirmation and alerts are deterministic code.
+- Health data minimised, explicit consent, declaration planned with Benin's data protection authority (APDP).
+- We promise **minutes saved**, never "lives saved": no controlled trial supports that claim yet.
 
 ---
 
@@ -62,26 +75,21 @@ Details: [docs/architecture.md](docs/architecture.md).
 
 | Layer | Choice |
 |---|---|
-| Backend | FastAPI (async webhooks) |
-| Data | Supabase (Postgres, Auth, pgvector) |
-| Mobile | Native Android app (Kotlin): notification listener, SMS, alerts, drills |
-| Web | Next.js (read-only case page for the trusted person) |
-| AI | Lightweight multimodal LLM (Gemini 2.5 Flash-Lite or Claude Haiku 5.5, paid tier) |
-| URL reputation | Safe Browsing → URLhaus → VirusTotal (last resort) |
+| Backend | FastAPI, Supabase (Postgres + PostGIS) |
+| Mobile | Native Android app (Kotlin, Jetpack Compose), Fused Location Provider |
+| Web | Next.js: dispatch map, pre-alert sheet, PWA for witnesses |
+| Alerts | SMS provider *(to be chosen)* |
 | Hosting | Deployxa |
 
-## Planned repository layout
+## Repository layout
 
 ```
-backend/      FastAPI API: webhooks, entities, cases, trajectory, alerts, drills
-android/      Native Android app
-web/          Next.js case page
-eval/         Scenario datasets and evaluation scripts
-docs/         Lightweight documentation (architecture, scope, contributing)
-research_notes/, reports/   Background research (Nov 30, 2026)
+backend/      FastAPI: reports, incident fusion, dispatch, alerts, signed links
+android/      Native Android app: SOS, witness report, saved places, SMS fallback
+web/          Next.js: dispatch map, pre-alert sheet, witness PWA
+docs/         Scope, architecture, API, contributing
+reports/, research_notes/   Background research (Dec 6, 2026)
 ```
-
-*(Folders will be created as we go.)*
 
 ---
 
@@ -89,14 +97,14 @@ research_notes/, reports/   Background research (Nov 30, 2026)
 
 | ✅ In | ❌ Out |
 |---|---|
-| Android app: WhatsApp/Telegram/SMS notifications, warning screen, **payment guard**, drills | Gmail, Chrome extension (dropped Nov 30) |
-| WhatsApp Cloud API (manual forwarding) | iOS, Outlook |
-| Case engine + trajectory (with fast path) | Fon audio, calls, deepfakes |
-| Trusted-person alert + read-only web case page | Automatic actions (block, report), mobile money API, fine-tuning |
-| Scam drills with points (displayed only) | Converting points to airtime or a subscription |
-| EN + FR | Surprise simulated attacks, fake APKs, real brand impersonation, more than 2 languages |
+| Witness PWA and Android app (SOS, witness, saved places, SMS fallback) | Integration with the 166 or AML reception |
+| Incident fusion and confirmation | iOS app |
+| Dispatch map with simulated units around Cotonou, timers | Real ambulance fleet tracking |
+| Pre-alert sheet for the facility, relative alert | Medical triage or advice |
+| Buyer view: fleet incidents, median delays, export | Pre-registration map of pregnant women (sensitive data) |
+| EN + FR | Real third-party data |
 
-Any scope extension needs an explicit decision from Jean-Victor. Details: [docs/scope.md](docs/scope.md).
+Any scope change needs an explicit decision from Jean-Victor. Details: [docs/scope.md](docs/scope.md).
 
 ---
 
@@ -104,24 +112,21 @@ Any scope extension needs an explicit decision from Jean-Victor. Details: [docs/
 
 | Role | Member | Responsibility |
 |---|---|---|
-| P1 | Victor | Product lead, Android app |
-| P2 | Shalom | Backend: ingestion API, WhatsApp, alerts, deployment |
-| P3 | Darel | AI pipeline: entities, reader LLM, case engine, trajectory |
-| P4 | Raoul | Security: reputation, verdict fusion, red team; Android onboarding, warning screen and payment guard with Victor |
-| P5 | Yanis | Scenarios, evaluation, drills content, web case page, video, Devpost |
+| P1 | Victor | Product lead; Android screens, web (dispatch map, pre-alert sheet), PWA |
+| P2 | Shalom | Alert delivery (relatives, nearby drivers, facility), SMS fallback |
+| P3 | Darel | Backend: API, database, incident fusion |
+| P4 | Raoul | Security, anti-hoax, privacy (APDP); Android position capture and saved places |
+| P5 | Yanis | Deployment, demo scenarios, evaluation, docs, video, Devpost |
 
 Project owner: Jean-Victor Brun ("Vinksmark"). How to contribute: [docs/contributing.md](docs/contributing.md).
 
 ## Timeline
 
-W1 and W2 produced no code: W3 catches up. Details per issue in the [milestones](https://github.com/lokossayanis/Kinguard/milestones).
-
 | Week | Goal |
 |---|---|
-| W3 (Nov 30–Dec 6) | Scaffold, schema, ingestion API, Android capture, entities, reader LLM, case engine, trajectory, scenarios; first end-to-end demo Friday Dec 4 |
-| W3 checkpoint | **Dec 3: payment guard go/no-go** (plan B: community radar) |
-| W4 (Dec 7–13) | Payment guard, warning screen, trusted-person alerts, drills, verdict fusion, injection red team, evaluation, user tests |
-| W5 | **Feature freeze Dec 18**, deployment, measurements, **filming Dec 19–20** |
+| W3 end (Dec 6–7) | Pivot: docs, issues, report format, fusion design |
+| W4 (Dec 7–13) | Report API and fusion, Android SOS/witness, PWA, dispatch map |
+| W5 | Pre-alert sheet, alerts, buyer view, tests on real phones, **feature freeze Dec 18**, **filming Dec 19–20** |
 | W6 | Devpost page, editing, **submission Dec 25 before noon** (official deadline: Dec 26, 5:00 PM Eastern = 23:00 Benin time) |
 
 ---
@@ -130,12 +135,10 @@ W1 and W2 produced no code: W3 catches up. Details per issue in the [milestones]
 
 The hackathon requires declaring AI tools, APIs and libraries. Keep this list up to date with every addition.
 
-- **AI / LLM:** Claude Haiku 5.5 (`claude-haiku-5-5`, Anthropic API, paid tier) as the reader LLM: labels each message with enums only, no tools (#10)
-- **APIs:** WhatsApp Cloud API, Google Safe Browsing, URLhaus, VirusTotal *(non-commercial use only)*, SMS provider *(to be chosen)*
-- **Libraries (Android app, `android/gradle/libs.versions.toml`):** AndroidX Core, AppCompat, Activity, Lifecycle, Jetpack Compose (BOM 2026.11.01, Material 3), Room, WorkManager, DataStore; OkHttp; kotlinx.serialization; kotlinx.coroutines; tests: JUnit 4, OkHttp MockWebServer. Build: Gradle 9.9.3, Android Gradle Plugin 9.5.3, Kotlin 2.4.21, KSP.
-- **Evaluation data:** Gressel et al. scam moderation benchmark (CC BY 4.0) + synthetic scenarios written by the team; optionally ScamBench (`shaw/scambench-training`, CC-BY-SA-4.0)
-- **Coding assistance:** Claude Code
-- **Libraries:** backend (`backend/pyproject.toml`, managed with `uv`): `phonenumbers` (E.164), `tldextract` (Public Suffix List, bundled snapshot, no network), `idna` (punycode), `pycryptodome` (Keccak-256 for EIP-55 checksums), `anthropic` (Claude API SDK), `pydantic` (output validation), `fastapi` + `uvicorn` (HTTP API), `pydantic-settings` (configuration); dev: `pytest`, `httpx` (API tests), `ruff`. Database: Supabase Postgres with `pgvector` (`backend/migrations/`). *Web and Android to be completed from `package.json` / `build.gradle`.*
+- **AI / LLM:** none in the product.
+- **APIs:** SMS provider *(to be chosen)*, map tiles *(to be chosen)*.
+- **Libraries:** Android: AndroidX, Jetpack Compose (Material 3), Room, WorkManager, DataStore, OkHttp, kotlinx.serialization, kotlinx.coroutines, Google Play services location. Backend and web: see `backend/pyproject.toml` and `web/package.json`.
+- **Coding assistance:** Claude Code.
 
 > This project was started **after** the hackathon began (Nov 1, 2026). No prior code is reused.
 
