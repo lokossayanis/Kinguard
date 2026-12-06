@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from app.core.config import Settings
 from app.core.ratelimit import SlidingWindow
 from app.core.sharelinks import share_key
+from app.sms.sender import FakeSender, SmsGateSender, SmsSender
 from app.store import MemoryStore, Store
 
 
@@ -17,6 +18,7 @@ class AppState:
     pair_failures: SlidingWindow
     share_failures: SlidingWindow
     share_key: bytes
+    sms: SmsSender
 
 
 def open_store(settings: Settings) -> Store:
@@ -28,7 +30,21 @@ def open_store(settings: Settings) -> Store:
     return PostgresStore(settings.database_url.get_secret_value())
 
 
-def build_state(settings: Settings, store: Store | None = None) -> AppState:
+def open_sms(settings: Settings) -> SmsSender:
+    if settings.sms_provider == "fake":
+        return FakeSender()
+    assert settings.smsgate_username and settings.smsgate_password  # checked by Settings
+    return SmsGateSender(
+        base_url=settings.smsgate_url,
+        username=settings.smsgate_username,
+        password=settings.smsgate_password.get_secret_value(),
+        sim_number=settings.smsgate_sim_number,
+    )
+
+
+def build_state(
+    settings: Settings, store: Store | None = None, sms: SmsSender | None = None
+) -> AppState:
     secret = settings.secret_key.get_secret_value().encode()
     return AppState(
         settings=settings,
@@ -36,4 +52,5 @@ def build_state(settings: Settings, store: Store | None = None) -> AppState:
         pair_failures=SlidingWindow(settings.pair_failures_per_10_min, 600),
         share_failures=SlidingWindow(settings.share_failures_per_10_min, 600),
         share_key=share_key(secret),
+        sms=sms or open_sms(settings),
     )
