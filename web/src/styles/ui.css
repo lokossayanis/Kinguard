@@ -1,0 +1,67 @@
+/* Primitives of components/ui: badge, callout, link button, card, empty state.
+   No case-specific layout here (see case.css). */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-tight);
+}
+.badge--neutral { background: var(--c-surface-sunken); color: var(--c-text); }
+.badge--primary { background: var(--c-primary-soft); color: var(--c-on-primary-soft); }
+.badge--warn { background: var(--c-warn-soft); color: var(--c-on-warn-soft); }
+.badge--danger { background: var(--c-danger-soft); color: var(--c-on-danger-soft); }
+
+.callout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-4);
+  border-radius: var(--radius-md);
+  border-left: var(--border-w-strong) solid;
+}
+.callout__title { font-size: var(--fs-lg); }
+.callout--info { background: var(--c-primary-soft); color: var(--c-on-primary-soft); border-color: var(--c-primary); }
+.callout--warn { background: var(--c-warn-soft); color: var(--c-on-warn-soft); border-color: var(--c-warn); }
+.callout--danger { background: var(--c-danger-soft); color: var(--c-on-danger-soft); border-color: var(--c-danger); }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap-min);
+  padding: var(--sp-2) var(--sp-4);
+  border-radius: var(--radius-sm);
+  border: var(--border-w) solid transparent;
+  font: inherit;
+  font-weight: var(--fw-bold);
+  text-decoration: none;
+  transition: background-color var(--dur-fast) ease-out;
+}
+.btn--primary { background: var(--c-primary); color: var(--c-on-primary); }
+.btn--secondary { background: var(--c-surface); color: var(--c-primary); border-color: var(--c-outline); }
+.btn--secondary[aria-current="true"] { background: var(--c-primary-soft); color: var(--c-on-primary-soft); }
+.btn--small { min-height: var(--tap-min); padding: var(--sp-1) var(--sp-3); font-size: var(--fs-sm); }
+
+.card {
+  background: var(--c-surface);
+  border-radius: var(--radius-md);
+  box-shadow: var(--elev-1);
+  padding: var(--sp-4);
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-6) var(--sp-4);
+  text-align: center;
+  align-items: center;
+}
+.empty__title { font-size: var(--fs-xl); }
+
+/* A soft badge on a callout of the same tone would vanish: lift it onto the surface. */
+.callout .badge { background: var(--c-surface); }

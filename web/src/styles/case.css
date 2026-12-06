@@ -1,0 +1,82 @@
+/* The case page: stage bar, timeline, advice list. Built from the primitives of ui.css;
+   no colors of its own beyond the tokens. */
+.stages {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--sp-1);
+}
+.stages__step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  font-size: var(--fs-xs);
+  color: var(--c-text-muted);
+}
+.stages__bar {
+  height: var(--sp-2);
+  border-radius: var(--radius-pill);
+  background: var(--c-surface-sunken);
+}
+.stages__step--done .stages__bar { background: var(--c-warn); }
+.stages__step--current .stages__bar { background: var(--c-danger); }
+.stages__step--current { color: var(--c-text); font-weight: var(--fw-bold); }
+
+.timeline {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.entry {
+  display: grid;
+  grid-template-columns: var(--dot-size) minmax(0, 1fr);
+  gap: var(--sp-3);
+}
+.entry__dot {
+  width: var(--dot-size);
+  height: var(--dot-size);
+  margin-top: var(--sp-2);
+  border-radius: var(--radius-pill);
+  background: var(--c-outline);
+}
+.entry--alarm .entry__dot { background: var(--c-danger); }
+.entry__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+.entry__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-2);
+}
+.entry__channel { font-weight: var(--fw-bold); }
+.entry__signals {
+  padding-left: var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+.entry__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+}
+
+.advice {
+  padding-left: var(--sp-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.advice__item strong { display: block; }
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
