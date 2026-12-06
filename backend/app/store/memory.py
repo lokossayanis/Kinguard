@@ -1,7 +1,7 @@
 """In-memory store: tests, local dev and the demo fallback. Lost on restart.
 
-One re-entrant lock guards everything, including the case engine's repository, because
-the API calls the store from several worker threads.
+One re-entrant lock guards everything, because the API calls the store from several
+worker threads.
 """
 
 from __future__ import annotations
@@ -11,21 +11,16 @@ import threading
 from dataclasses import replace
 from datetime import datetime
 
-from app.cases.models import Case, IncomingItem, IngestResult
-from app.cases.repository import InMemoryCaseRepository
-from app.store.base import CaseView, EngineFactory
-from app.store.models import Device, ItemRecord, User, UserSettings
+from app.store.models import Device, User, UserSettings
 
 
 class MemoryStore:
     name = "memory"
 
     def __init__(self) -> None:
-        self.cases = InMemoryCaseRepository()
         self._users: dict[str, User] = {}
         self._codes: dict[str, tuple[str, datetime]] = {}
         self._devices: dict[str, Device] = {}
-        self._items: dict[tuple[str, str], ItemRecord] = {}
         self._user_ids = itertools.count(1)
         self._lock = threading.RLock()
 
@@ -76,41 +71,3 @@ class MemoryStore:
             device = self._devices.get(device_id)
             if device and device.active:
                 self._devices[device_id] = replace(device, revoked_at=at)
-
-    # items
-    def claim_item(self, record: ItemRecord) -> tuple[ItemRecord, bool]:
-        key = (record.device_id, record.client_item_id)
-        with self._lock:
-            existing = self._items.get(key)
-            if existing is not None:
-                return existing, True
-            self._items[key] = record
-            return record, False
-
-    def save_item(self, record: ItemRecord) -> None:
-        with self._lock:
-            self._items[(record.device_id, record.client_item_id)] = record
-
-    # case engine
-    def ingest(self, item: IncomingItem, make_engine: EngineFactory) -> IngestResult:
-        with self._lock:
-            return make_engine(self.cases).ingest(item)
-
-    # cases
-    def cases_of(self, user_id: str, limit: int, offset: int) -> tuple[list[tuple[Case, int]], int]:
-        with self._lock:
-            own = [
-                c
-                for c in self.cases.cases.values()
-                if c.user_id == user_id and c.merged_into is None
-            ]
-            own.sort(key=lambda c: (c.updated_at, c.id), reverse=True)
-            page = [(c, len(self.cases.items_of(c.id))) for c in own[offset : offset + limit]]
-            return page, len(own)
-
-    def case_view(self, user_id: str, case_id: str) -> CaseView | None:
-        with self._lock:
-            case = self.cases.cases.get(case_id)
-            if case is None or case.user_id != user_id:
-                return None
-            return case, self.cases.items_of(case_id), self.cases.events_of(case_id)

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from tests.api.conftest import ADMIN, DEVICE, issue_code, make_client, pair
+from tests.api.conftest import ADMIN, DEVICE, SETTINGS, issue_code, make_client, pair
 
 
 def test_admin_routes_do_not_exist_without_an_admin_token():
@@ -62,16 +62,16 @@ def test_only_a_hash_of_the_token_is_stored():
 
 def test_a_revoked_token_stops_working(client):
     headers = pair(client)
-    assert client.get("/cases", headers=headers).status_code == 200
+    assert client.put("/devices/me/settings", json=SETTINGS, headers=headers).status_code == 200
     assert client.delete("/devices/me", headers=headers).status_code == 204
-    r = client.get("/cases", headers=headers)
+    r = client.put("/devices/me/settings", json=SETTINGS, headers=headers)
     assert r.status_code == 401
     assert r.json()["error"]["code"] == "unauthorized"
 
 
 def test_bad_tokens_get_the_same_answer(client):
     answers = {
-        client.get("/cases", headers=h).json()["error"]["message"]
+        client.put("/devices/me/settings", json=SETTINGS, headers=h).json()["error"]["message"]
         for h in (
             {},
             {"Authorization": "Basic abc"},

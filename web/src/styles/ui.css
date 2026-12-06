@@ -1,5 +1,5 @@
 /* Primitives of components/ui: badge, callout, link button, card, empty state.
-   No case-specific layout here (see case.css). */
+   No screen-specific layout here: each screen gets its own file in styles/. */
 .badge {
   display: inline-flex;
   align-items: center;
@@ -65,3 +65,10 @@
 
 /* A soft badge on a callout of the same tone would vanish: lift it onto the surface. */
 .callout .badge { background: var(--c-surface); }
+
+/* A row of badges or buttons that wraps on narrow screens. */
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}

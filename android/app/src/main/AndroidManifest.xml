@@ -2,18 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- The only runtime access KinGuard needs. No SMS, contacts, call log or storage permission:
-         SMS are read from the SMS app's notifications (Google Play SMS policy, see android/README.md). -->
+    <!-- Network only for now. Location (ACCESS_FINE_LOCATION, never background) comes with #71. -->
     <uses-permission android:name="android.permission.INTERNET" />
-
-    <!-- Package visibility: only to show whether each supported messaging app is installed. -->
-    <queries>
-        <package android:name="com.whatsapp" />
-        <package android:name="com.whatsapp.w4b" />
-        <package android:name="org.telegram.messenger" />
-        <package android:name="org.telegram.messenger.web" />
-        <package android:name="com.facebook.orca" />
-    </queries>
 
     <application
         android:name=".KinGuardApp"
@@ -37,26 +27,7 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- Manual check: share a suspicious text to KinGuard from any app. -->
-            <intent-filter android:label="@string/share_target_label">
-                <action android:name="android.intent.action.SEND" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <data android:mimeType="text/plain" />
-            </intent-filter>
         </activity>
-
-        <service
-            android:name=".capture.KinGuardNotificationListener"
-            android:exported="true"
-            android:label="@string/app_name"
-            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
-            <intent-filter>
-                <action android:name="android.service.notification.NotificationListenerService" />
-            </intent-filter>
-            <meta-data
-                android:name="android.service.notification.default_filter_types"
-                android:value="conversations|alerting|silent" />
-        </service>
 
         <!-- Per-app language on Android 7 to 12 (Android 13+ uses the system per-app language). -->
         <service

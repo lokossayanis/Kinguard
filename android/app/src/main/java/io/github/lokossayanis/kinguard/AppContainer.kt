@@ -1,10 +1,9 @@
 package io.github.lokossayanis.kinguard
 
 import android.content.Context
-import io.github.lokossayanis.kinguard.data.ItemRepository
+import io.github.lokossayanis.kinguard.data.SettingsSync
 import io.github.lokossayanis.kinguard.data.api.ApiClient
 import io.github.lokossayanis.kinguard.data.auth.DeviceCredentials
-import io.github.lokossayanis.kinguard.data.queue.KinGuardDatabase
 import io.github.lokossayanis.kinguard.data.settings.SettingsRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -18,12 +17,11 @@ import kotlinx.coroutines.flow.stateIn
 class AppContainer(context: Context) {
     private val appContext = context.applicationContext
 
-    /** Lives as long as the process; used by the listener and for fire-and-forget writes. */
+    /** Lives as long as the process; used for fire-and-forget writes. */
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     val settings = SettingsRepository(appContext)
     val credentials = DeviceCredentials(appContext)
-    val database = KinGuardDatabase.create(appContext)
 
     /** Server address: the debug override if a tester set one, else the build's default. */
     private val apiBaseUrl: StateFlow<String> = settings.settings
@@ -32,5 +30,5 @@ class AppContainer(context: Context) {
 
     val api = ApiClient(baseUrl = { apiBaseUrl.value })
 
-    val items = ItemRepository(database.items(), api, credentials, settings)
+    val sync = SettingsSync(api, credentials, settings)
 }

@@ -3,16 +3,12 @@ name = "kinguard-backend"
 version = "0.1.0"
 requires-python = ">=3.12"
 dependencies = [
-    "anthropic>=2.15.0",
     "fastapi>=0.165.0",
-    "idna>=3.20",
     "phonenumbers>=9.0.44",
     "psycopg-pool>=3.2",
     "psycopg[binary]>=3.2",
-    "pycryptodome>=4.7.0",
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.0",
-    "tldextract>=5.4.0",
     "uvicorn>=0.55.0",
 ]
 

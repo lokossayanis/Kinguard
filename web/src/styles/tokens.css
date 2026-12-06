@@ -1,4 +1,4 @@
-/* Design tokens of the case page. Every color, size, radius and duration lives here;
+/* Design tokens of the web app. Every color, size, radius and duration lives here;
    components and the other style files only reference these variables.
 
    Palette: the green family of the Android app (android/.../ui/theme), so the trusted
@@ -34,7 +34,7 @@
   --c-focus: #0f6b4f;
 
   /* System fonts: nothing to download on a slow 3G link, and no font CDN that would
-     learn which IP opened a case link. */
+     learn which IP opened a shared link. */
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
   --fs-xs: 0.8125rem;
   --fs-sm: 0.9375rem;

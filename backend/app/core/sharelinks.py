@@ -1,11 +1,12 @@
-"""Signed, expiring links to one case, for the trusted person (#24, #36).
+"""Signed, expiring read-only links to one resource: the pre-alert sheet for the
+receiving facility and the link sent to the victim's relative (#68, #75).
 
 A token is ``v1.<payload>.<mac>`` (URL-safe base64, no padding), payload being the JSON
-``[case_id, user_id, expires_unix]``. Stateless: nothing is stored, so a link cannot be
-revoked before it expires (72 h). Acceptable for v1; a table is the fix if needed.
+``[resource_id, owner_id, expires_unix]``. Stateless: nothing is stored, so a link cannot
+be revoked before it expires (72 h). Acceptable for v1; a table is the fix if needed.
 
-The key is derived from the entity-hash secret under a fixed label: no new secret to
-deploy, and a share MAC can never collide with an entity hash made with the same secret.
+The key is derived from the service secret under a fixed label, so no new secret has to
+be deployed and the MAC cannot collide with another use of the same secret.
 """
 
 from __future__ import annotations
@@ -24,7 +25,7 @@ MAX_TOKEN_CHARS = 512
 
 
 class BadShareToken(Exception):
-    """Malformed or forged: the caller answers 404, like an unknown case."""
+    """Malformed or forged: the caller answers 404, like an unknown resource."""
 
 
 class ExpiredShareToken(Exception):
@@ -33,8 +34,8 @@ class ExpiredShareToken(Exception):
 
 @dataclass(frozen=True, slots=True)
 class ShareClaim:
-    case_id: str
-    user_id: str
+    resource_id: str
+    owner_id: str
     expires_at: datetime
 
 
@@ -54,8 +55,8 @@ def _mac(key: bytes, payload: str) -> str:
     return _b64(hmac.new(key, f"{_VERSION}.{payload}".encode(), hashlib.sha256).digest())
 
 
-def sign(key: bytes, case_id: str, user_id: str, expires_at: datetime) -> str:
-    payload = _b64(json.dumps([case_id, user_id, int(expires_at.timestamp())]).encode())
+def sign(key: bytes, resource_id: str, owner_id: str, expires_at: datetime) -> str:
+    payload = _b64(json.dumps([resource_id, owner_id, int(expires_at.timestamp())]).encode())
     return f"{_VERSION}.{payload}.{_mac(key, payload)}"
 
 
@@ -68,10 +69,10 @@ def verify(key: bytes, token: str, now: datetime) -> ShareClaim:
     if not hmac.compare_digest(mac.encode(), _mac(key, payload).encode()):
         raise BadShareToken
     try:
-        case_id, user_id, expires = json.loads(_unb64(payload))
+        resource_id, owner_id, expires = json.loads(_unb64(payload))
         expires_at = datetime.fromtimestamp(int(expires), UTC)
     except (ValueError, TypeError) as exc:  # cannot happen with our own signature
         raise BadShareToken from exc
     if expires_at <= now:
         raise ExpiredShareToken
-    return ShareClaim(str(case_id), str(user_id), expires_at)
+    return ShareClaim(str(resource_id), str(owner_id), expires_at)

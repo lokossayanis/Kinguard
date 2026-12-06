@@ -6,7 +6,6 @@ import android.security.keystore.KeyGenParameterSpec
 import androidx.core.content.edit
 import android.security.keystore.KeyProperties
 import java.security.KeyStore
-import java.security.SecureRandom
 import java.util.Base64
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -63,22 +62,17 @@ class KeystoreSecretBox(private val alias: String = "kinguard_device_token_v1") 
 
 data class Pairing(val deviceId: String, val token: String, val accountName: String?)
 
-/** What the upload pipeline needs from the device identity. */
+/** What the sync code needs from the device identity. */
 interface DeviceSession {
     fun pairing(): Pairing?
-    fun conversationSalt(): ByteArray
     /** The backend answered 401/403: forget the token so the app asks to pair again. */
     fun onTokenRejected()
 }
 
-/**
- * Device token from pairing (encrypted at rest) and the random salt used to hash
- * conversation ids. Excluded from backups (see data_extraction_rules.xml).
- */
+/** Device token from pairing, encrypted at rest. Excluded from backups (see data_extraction_rules.xml). */
 class DeviceCredentials(
     private val prefs: SharedPreferences,
     private val box: SecretBox,
-    private val random: SecureRandom = SecureRandom(),
 ) : DeviceSession {
     constructor(context: Context) : this(
         context.getSharedPreferences("kinguard_device", Context.MODE_PRIVATE),
@@ -127,18 +121,9 @@ class DeviceCredentials(
         _state.value = null
     }
 
-    /** 32 random bytes, created once per install, never sent. */
-    override fun conversationSalt(): ByteArray {
-        prefs.getString(K_SALT, null)?.let { return Base64.getDecoder().decode(it) }
-        val salt = ByteArray(32).also(random::nextBytes)
-        prefs.edit { putString(K_SALT, Base64.getEncoder().encodeToString(salt)) }
-        return salt
-    }
-
     private companion object {
         const val K_DEVICE_ID = "device_id"
         const val K_TOKEN = "device_token_sealed"
         const val K_ACCOUNT = "account_name"
-        const val K_SALT = "conversation_salt"
     }
 }

@@ -4,8 +4,8 @@ import "@/styles/globals.css";
 
 export const metadata: Metadata = {
   title: "KinGuard",
-  description: "KinGuard case link for trusted people.",
-  // Case pages are private by construction; nothing on this site should be indexed.
+  description: "KinGuard: confirmed and located emergencies.",
+  // Dispatch and shared pages are private by construction; nothing here should be indexed.
   robots: { index: false, follow: false },
   referrer: "no-referrer",
 };
