@@ -79,4 +79,6 @@ migrations/        SQL, applied in name order, never edited after merge
   (one transaction and one advisory lock per user and item).
 - `KINGUARD_READER=offline` makes no LLM call: only deterministic facts count
   (entities, mobile money SMS checks). Use `anthropic` with an API key for real labels.
+- Case links (`POST /cases/{id}/share`, `GET /share/{token}`) are stateless signed
+  tokens: they cannot be revoked before their 72 h expiry. A table is the fix if needed.
 - Alerts to the user and the trusted person are #23; `GET /devices/me/armed-cases` is #47.

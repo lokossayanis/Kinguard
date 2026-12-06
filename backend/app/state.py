@@ -11,6 +11,7 @@ from app.cases.labels import ItemLabel, Stage
 from app.cases.repository import CaseRepository
 from app.core.config import Settings
 from app.core.ratelimit import SlidingWindow
+from app.core.sharelinks import share_key
 from app.pipeline import shared_domain_hashes
 from app.reader import Reader, ReaderResult
 from app.store import MemoryStore, Store
@@ -37,6 +38,8 @@ class AppState:
     shared_domains: frozenset[str]
     item_limiter: SlidingWindow
     pair_failures: SlidingWindow
+    share_failures: SlidingWindow
+    share_key: bytes
     # One lock per user: a user's items go through the case engine one at a time, in order.
     # (The Postgres store also takes a per-user advisory lock, for several instances.)
     user_locks: dict[str, asyncio.Lock] = field(default_factory=dict)
@@ -71,4 +74,6 @@ def build_state(settings: Settings, store: Store | None = None, reader=None) -> 
         shared_domains=shared_domain_hashes(secret),
         item_limiter=SlidingWindow(settings.items_per_minute, 60),
         pair_failures=SlidingWindow(settings.pair_failures_per_10_min, 600),
+        share_failures=SlidingWindow(settings.share_failures_per_10_min, 600),
+        share_key=share_key(secret),
     )

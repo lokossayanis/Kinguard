@@ -117,6 +117,7 @@ Privacy rule (#14, #36): store hashes and verdicts; drop `text`, `sender` and `c
 ### Later (W4, not implemented in the app yet)
 
 - `GET /cases`, `GET /cases/{id}`: the app's case timeline (#37).
+- `POST /cases/{id}/share` → `201 {"token", "path", "expires_at"}`: a 72 h link for the trusted person. The web origin + `path` opens the case page (`web/`, #24). Same `404` as `GET /cases/{id}` for an unknown or foreign case. The page reads it through the public `GET /share/{token}` (`404` bad link, `410 link_expired`, `429` after repeated wrong links from one IP).
 - Alert delivery to the phone for the full-screen warning (#23/#37): either the `POST /items` response gains an optional `alert` object, or FCM. To decide with Raoul and Shalom.
 
 ## What the app never sends
