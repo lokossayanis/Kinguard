@@ -1,0 +1,26 @@
+# Secrets: never committed (see docs/contributing.md)
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+keystore.properties
+local.properties
+google-services.json
+
+# Python
+__pycache__/
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+
+# Builds and editors
+build/
+.gradle/
+.idea/
+.DS_Store

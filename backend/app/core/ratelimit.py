@@ -1,0 +1,52 @@
+"""Sliding-window rate limiter.
+
+Process-local: counters are wrong with several replicas. Fine for the hackathon (one
+instance on Deployxa); move to Postgres or Redis before scaling out.
+"""
+
+from __future__ import annotations
+
+import math
+import threading
+import time
+from collections import deque
+from collections.abc import Callable
+
+
+class SlidingWindow:
+    def __init__(self, limit: int, window_s: float, clock: Callable[[], float] = time.monotonic):
+        self.limit = limit
+        self.window_s = window_s
+        self._clock = clock
+        self._hits: dict[str, deque[float]] = {}
+        self._lock = threading.Lock()
+
+    def _prune(self, key: str, now: float) -> deque[float]:
+        hits = self._hits.setdefault(key, deque())
+        while hits and hits[0] <= now - self.window_s:
+            hits.popleft()
+        return hits
+
+    def retry_after(self, key: str) -> int | None:
+        """Seconds to wait if ``key`` is over the limit, else None. Does not count a hit."""
+        with self._lock:
+            now = self._clock()
+            hits = self._prune(key, now)
+            if len(hits) < self.limit:
+                return None
+            return max(1, math.ceil(hits[0] + self.window_s - now))
+
+    def hit(self, key: str) -> None:
+        with self._lock:
+            now = self._clock()
+            self._prune(key, now).append(now)
+
+    def take(self, key: str) -> int | None:
+        """Count a hit if allowed; otherwise return the seconds to wait."""
+        with self._lock:
+            now = self._clock()
+            hits = self._prune(key, now)
+            if len(hits) >= self.limit:
+                return max(1, math.ceil(hits[0] + self.window_s - now))
+            hits.append(now)
+            return None

@@ -1,0 +1,62 @@
+"""Settings, read once from the environment at startup (#6).
+
+Secrets have no default: the service refuses to start without them. Only non-sensitive
+values (limits, mode switches) have defaults.
+"""
+
+from __future__ import annotations
+
+from functools import lru_cache
+from typing import Literal
+
+from pydantic import Field, SecretStr, model_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_prefix="KINGUARD_", env_file=".env", env_file_encoding="utf-8", extra="ignore"
+    )
+
+    env: Literal["dev", "test", "prod"] = "dev"
+    # HMAC key for entity hashes. Changing it breaks every link between old and new items.
+    entity_hash_secret: SecretStr
+    # Protects /admin routes (pairing codes for the team's test accounts). Unset = routes off.
+    admin_token: SecretStr | None = None
+
+    store: Literal["memory", "postgres"] = "memory"
+    database_url: SecretStr | None = None
+    # "offline": no LLM call, only deterministic signals count (dev, demo without network).
+    reader: Literal["anthropic", "offline"] = "offline"
+
+    cors_origins: list[str] = Field(default_factory=list)
+    items_per_minute: int = Field(default=60, ge=1, le=1000)
+    pair_failures_per_10_min: int = Field(default=5, ge=1, le=100)
+    pairing_code_minutes: int = Field(default=10, ge=1, le=60)
+    max_body_bytes: int = Field(default=64_000, ge=1_000, le=1_000_000)
+    # Dev only: create a demo account and log a pairing code at startup.
+    dev_pairing_code: bool = False
+
+    @model_validator(mode="after")
+    def _check(self) -> Settings:
+        if len(self.entity_hash_secret.get_secret_value()) < 32:
+            raise ValueError("KINGUARD_ENTITY_HASH_SECRET must be at least 32 characters")
+        if self.admin_token and len(self.admin_token.get_secret_value()) < 24:
+            raise ValueError("KINGUARD_ADMIN_TOKEN must be at least 24 characters")
+        if self.store == "postgres" and not self.database_url:
+            raise ValueError("KINGUARD_STORE=postgres needs KINGUARD_DATABASE_URL")
+        if self.env == "prod":
+            if self.reader != "anthropic":
+                raise ValueError("KINGUARD_ENV=prod needs KINGUARD_READER=anthropic")
+            if self.dev_pairing_code:
+                raise ValueError("KINGUARD_DEV_PAIRING_CODE is not allowed in prod")
+        return self
+
+    @property
+    def is_dev(self) -> bool:
+        return self.env == "dev"
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()  # type: ignore[call-arg]  # values come from the environment

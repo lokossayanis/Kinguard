@@ -17,7 +17,7 @@ Short version. Gmail and the Chrome extension were dropped on Nov 30.
 
 ## Starting schema (Supabase)
 
-`users`, `devices`, `items`, `entities`, `cases`, `case_events`, plus `drills` (template, scam type, country, language), `drill_attempts` (user, drill, answer, correct, points); `cases.guard_armed_until`.
+Migration: [`backend/migrations/20261205120000_schema_v1.sql`](../backend/migrations/20261205120000_schema_v1.sql). Tables: `users` (settings, trusted person), `pairing_codes`, `devices` (token **hash**), `cases` (stage, level, risk, `guard_armed_until`), `items` (enum labels, no text), `item_entities` (entity **hashes**), `item_links` (why an item joined its case), `case_events`, `drills`, `drill_attempts`. Row Level Security on every table: a signed-in user reads only their own account, cases, items and events; `devices`, `pairing_codes`, `item_entities` and `item_links` are backend-only. Checked by `backend/migrations/tests/rls_test.sql` in CI.
 
 ## Anti-injection architecture
 
