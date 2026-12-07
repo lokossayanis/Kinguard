@@ -11,10 +11,11 @@ from typing import Annotated
 
 from fastapi import Depends, Header, Request
 
-from app.core.errors import NotFound, Unauthorized
+from app.core.errors import Forbidden, NotFound, Unauthorized
 from app.core.security import TOKEN_PREFIX, hash_token, same_secret
 from app.state import AppState
 from app.store import Device
+from app.store.models import DeviceRole
 
 
 def get_state(request: Request) -> AppState:
@@ -59,6 +60,22 @@ def require_admin(state: State, x_admin_token: Annotated[str | None, Header()] =
         raise Unauthorized("Missing or invalid admin token")
 
 
+def require_role(*roles: DeviceRole):
+    """A device token whose device has one of ``roles`` (set with PUT /admin/devices/…)."""
+
+    def check(device: Annotated[Device, Depends(current_device)]) -> Device:
+        if device.role not in roles:
+            raise Forbidden("This device cannot do that")
+        return device
+
+    return Annotated[Device, Depends(check)]
+
+
 CurrentDevice = Annotated[Device, Depends(current_device)]
 OptionalDevice = Annotated[Device | None, Depends(optional_device)]
+Dispatcher = require_role("dispatcher")
+# Manual confirmation: a dispatcher or a trusted responder on the scene.
+Confirmer = require_role("dispatcher", "responder", "partner")
+# Crew progress (en route, arrived, closed): the dispatcher or the ambulance crew.
+CrewOrDispatcher = require_role("dispatcher", "responder")
 RequireAdmin = Depends(require_admin)

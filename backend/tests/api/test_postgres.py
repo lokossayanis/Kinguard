@@ -142,3 +142,54 @@ def test_haversine_stays_within_one_percent_of_postgis(store):
                 (lon1, lat1, lon2, lat2),
             ).fetchone()
             assert distance_m(lat1, lon1, lat2, lon2) == pytest.approx(exact, rel=0.01)
+
+
+def test_fusion_never_writes_back_a_state_the_dispatcher_moved(store, monkeypatch):
+    """A witness is being fused while the dispatcher assigns the same incident: the
+    incident must end up assigned, not back to confirmed."""
+    import threading
+    import time
+    import uuid
+    from datetime import UTC, datetime
+
+    import app.store.postgres as pg
+    from app.core.security import new_id
+    from app.incidents.fusion import FusionParams
+    from app.incidents.states import Assign
+    from app.store import Incident, Position, Report
+    from app.store.models import Unit
+
+    at = datetime.now(UTC)
+    params = FusionParams()
+
+    def send(key):
+        report = Report(
+            id=new_id("rep"), reporter_key=key, client_report_id=str(uuid.uuid4()),
+            type="road_crash", role="witness", position=Position(6.3654, 2.4183, 15, "gps", at),
+            received_at=at,
+        )  # fmt: skip
+        fresh = Incident(new_id("inc"), "road_crash", "reported", 6.3654, 2.4183, 15, 0.0, at, at)
+        return store.record_report(report, fresh, params)
+
+    send("web:a")
+    inc = send("web:b").incident
+    assert inc.state == "confirmed"
+    store.upsert_unit(Unit("amb-1", "Ambulance 1"))
+
+    real_fuse = pg.fuse
+    fusing = threading.Event()
+
+    def slow_fuse(*args, **kwargs):
+        fusing.set()
+        time.sleep(0.2)  # the dispatcher acts meanwhile
+        return real_fuse(*args, **kwargs)
+
+    monkeypatch.setattr(pg, "fuse", slow_fuse)
+    witness = threading.Thread(target=send, args=("web:c",))
+    witness.start()
+    fusing.wait(2)
+    store.apply(inc.id, Assign("amb-1"), datetime.now(UTC), None)
+    witness.join()
+
+    assert store.get_incident(inc.id).state == "assigned"
+    assert [s for s, _, _ in store.events_of(inc.id)] == ["reported", "confirmed", "assigned"]

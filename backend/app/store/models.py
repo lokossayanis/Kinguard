@@ -93,6 +93,45 @@ class Incident:
     confidence: float
     opened_at: datetime
     updated_at: datetime
+    unit_id: str | None = None  # the unit assigned by the dispatcher (#64)
+
+
+@dataclass(frozen=True, slots=True)
+class Unit:
+    """A (simulated) ambulance on the dispatch map."""
+
+    id: str
+    name: str
+    lat: float | None = None
+    lon: float | None = None
+    position_at: datetime | None = None
+    available: bool = True
+
+
+@dataclass(frozen=True, slots=True)
+class IncidentEvent:
+    state: IncidentState
+    at: datetime
+    device_id: str | None = None  # who caused it: a reporter, a dispatcher, a responder
+
+
+@dataclass(frozen=True, slots=True)
+class TrackedPosition:
+    """A position update from a phone during an open incident (victim being transported)."""
+
+    position: Position
+    device_id: str | None
+    received_at: datetime
+
+
+@dataclass(frozen=True, slots=True)
+class IncidentDetail:
+    """Everything the dispatch map shows for one incident."""
+
+    incident: Incident
+    reports: list[Report]
+    events: list[IncidentEvent]
+    last_position: TrackedPosition | None = None
 
 
 @dataclass(frozen=True, slots=True)

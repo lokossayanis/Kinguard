@@ -45,15 +45,51 @@ Errors: `422 invalid_payload` (message names the fields, never their values), `4
 
 ## Dispatcher
 
-- `GET /incidents?state=open` — incidents for the map: centroid, radius, state, type, confidence, reports count, timers.
-- `POST /incidents/{id}/confirm` — manual confirmation by a dispatcher or a trusted responder.
-- `POST /incidents/{id}/dismiss` — hoax or duplicate; lowers the reporting devices' weight.
-- `POST /incidents/{id}/assign` — `{"unit_id": "…"}`.
-- `POST /incidents/{id}/state` — `en_route`, `arrived`, `closed` (states never go back).
+All with a device token. A device gets its role from the team (`PUT /admin/devices/{device_id}/role`, below); the dispatch console pairs like a phone, then is given the `dispatcher` role. Wrong role: `403 forbidden`.
+
+| Route | Roles |
+|---|---|
+| `GET /incidents?state=open` | dispatcher |
+| `GET /incidents/{id}` | dispatcher |
+| `POST /incidents/{id}/confirm` | dispatcher, responder, partner |
+| `POST /incidents/{id}/dismiss` | dispatcher |
+| `POST /incidents/{id}/assign` `{"unit_id": "amb-1"}` | dispatcher |
+| `POST /incidents/{id}/state` `{"state": "en_route" \| "arrived" \| "closed"}` | dispatcher, responder |
+| `GET /units` | dispatcher |
+
+`state` filter: `open` (default: `reported` to `arrived`), `all`, or one state. At most 200 incidents, most recent first. Response `{"incidents": [incident]}`; `GET /incidents/{id}` and every action answer one `incident`:
+
+```json
+{
+  "id": "inc_…", "type": "road_crash", "state": "assigned",
+  "lat": 6.3655, "lon": 2.4184, "radius_m": 34, "confidence": 1.0,
+  "confirmations": 2, "reports_count": 3, "victim_reported": false, "unit_id": "amb-1",
+  "opened_at": "…", "updated_at": "…",
+  "timers": { "reported_at": "…", "confirmed_at": "…", "assigned_at": "…",
+              "en_route_at": null, "arrived_at": null, "closed_at": null, "dismissed_at": null },
+  "delays": { "to_confirm_s": 95.2, "to_assign_s": 240.0, "to_arrive_s": null },
+  "reports": [
+    { "type": "road_crash", "role": "witness",
+      "position": { "lat": 6.3654, "lon": 2.4183, "accuracy_m": 12, "source": "gps", "fixed_at": "…" },
+      "saved_place": null, "landmark": "Carrefour Étoile Rouge…", "received_at": "…" }
+  ],
+  "last_position": null
+}
+```
+
+- Timers are the first time each state was reached; delays are seconds from the first report (the Malawi 118 indicators). Reports never say who sent them.
+- **Transitions** (states never go back): `confirm` from `reported`; `assign` from `reported` (confirms it too), `confirmed` or `assigned` (changes the unit, frees the old one), only to an available unit; `state` moves forward, `en_route` and `arrived` need a unit, `closed` from any open state; `dismiss` from any open state. `closed` and `dismissed` free the unit and are final. Repeating an action already done answers `200` and changes nothing (double click, retry).
+- Errors: `404 not_found` (unknown incident or unit), `409 invalid_transition` (e.g. going back, busy unit, action on a finished incident), `422 invalid_payload`.
+- Lowering the weight of devices whose reports are dismissed is #71.
 
 ## Position updates during an incident
 
-`POST /incidents/{id}/positions` — Android only, while the incident is open (victim being transported). Same `position` object.
+`POST /incidents/{id}/positions` — device token of a phone that reported this incident, while it is open (victim being transported). Body: the same `position` object as a report. `204`. `404` if the incident is unknown or finished, or if this phone did not report it. Rate-limited per phone (60 / 10 min). The map shows the latest as `last_position`.
+
+## Team (admin token)
+
+- `PUT /admin/devices/{device_id}/role` `{"role": "public" | "partner" | "responder" | "dispatcher"}` → `204`.
+- `PUT /admin/units/{unit_id}` `{"name": "Ambulance 1", "lat": 6.37, "lon": 2.41, "available": true}` → the unit. Creates or moves a simulated ambulance; without `available` the current value is kept, so a simulator moving a busy unit does not free it. `unit_id`: `a-z 0-9 _ -`, at most 40.
 
 ## Shared links
 
