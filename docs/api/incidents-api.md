@@ -33,13 +33,13 @@ Draft contract agreed at the Dec 6 pivot, to be refined by the backend (Darel). 
 - `client_report_id` (UUID) makes retries idempotent (offline queue, SMS fallback), per sender.
 - **Who sends.** Android sends `Authorization: Bearer <device token>`, and `client_id` is ignored. A wrong or revoked token is a `401`, never an anonymous report: the app must pair again. The web (PWA) sends no token and **must** send `client_id`: a random id (16–64 characters `A-Z a-z 0-9 _ -`) drawn once and kept in local storage. The server keeps only a keyed hash of it, so the same browser never counts as two witnesses.
 
-`201` (new report) or `200` (retry of a report already received; same body, nothing stored) →
+`201` (new report) or `200` (retry of a report already received: nothing stored, the incident as it is now) →
 
 ```json
 { "report_id": "…", "incident_id": "…", "incident_state": "reported", "confirmations": 1 }
 ```
 
-`confirmations` counts the distinct senders on the incident. Until fusion (#63), each report opens its own incident.
+The report joins the nearest open incident within reach, or opens one (rules: [architecture.md](../architecture.md#flow)). `confirmations` counts the distinct senders on the incident; `incident_state` becomes `confirmed` at the second ordinary sender or at once for a trusted responder.
 
 Errors: `422 invalid_payload` (message names the fields, never their values), `401 unauthorized`, `429 rate_limited` with `Retry-After` (per sender, and per IP with a high ceiling because carriers share IPs), `413 payload_too_large`.
 

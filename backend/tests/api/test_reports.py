@@ -221,3 +221,34 @@ def test_the_pwa_origin_may_post_reports():
     )
     assert r.status_code == 200
     assert r.headers["access-control-allow-origin"] == "https://kinguard.example"
+
+
+# fusion (#63; the rules in detail: tests/incidents/test_fusion.py) -------------------------
+def test_two_web_witnesses_confirm_one_incident(client):
+    a = client.post("/reports", json=report())
+    b = client.post(
+        "/reports", json=report(client_id="pwa_second_witness", position={"lat": 6.3658})
+    )
+    assert (a.status_code, b.status_code) == (201, 201)
+    assert b.json()["incident_id"] == a.json()["incident_id"]
+    assert (b.json()["incident_state"], b.json()["confirmations"]) == ("confirmed", 2)
+    store = client.app.state.kinguard.store
+    assert [s for s, _, _ in store.events_of(b.json()["incident_id"])] == ["reported", "confirmed"]
+    incident = store.get_incident(b.json()["incident_id"])
+    assert 6.3654 < incident.lat < 6.3658  # the centroid sits between the two reports
+
+
+def test_one_phone_reporting_twice_does_not_confirm(client):
+    headers = pair(client)
+    client.post("/reports", json=report(), headers=headers)
+    r = client.post("/reports", json=report(), headers=headers)  # new client_report_id
+    assert (r.json()["incident_state"], r.json()["confirmations"]) == ("reported", 1)
+
+
+def test_a_retry_answers_the_incident_as_it_is_now(client):
+    first = report()
+    client.post("/reports", json=first)
+    client.post("/reports", json=report(client_id="pwa_second_witness"))
+    again = client.post("/reports", json=first)
+    assert again.status_code == 200
+    assert (again.json()["incident_state"], again.json()["confirmations"]) == ("confirmed", 2)

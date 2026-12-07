@@ -61,6 +61,7 @@ def test_concurrent_retries_store_one_report(store):
     from datetime import UTC, datetime
 
     from app.core.security import new_id
+    from app.incidents.fusion import FusionParams
     from app.store import Incident, Position, Report
 
     at = datetime.now(UTC)
@@ -72,7 +73,7 @@ def test_concurrent_retries_store_one_report(store):
 
     def send(_):
         return store.record_report(
-            replace(report, id=new_id("rep")), replace(incident, id=new_id("inc"))
+            replace(report, id=new_id("rep")), replace(incident, id=new_id("inc")), FusionParams()
         )
 
     with ThreadPoolExecutor(8) as pool:
@@ -86,3 +87,58 @@ def test_concurrent_retries_store_one_report(store):
             "(select count(*) from incident_events)"
         ).fetchone()
     assert counts == (1, 1, 1)  # the losers' incidents were rolled back with them
+
+
+def test_witnesses_arriving_together_open_one_incident(store, monkeypatch):
+    """Eight witnesses of one crash at the same instant: one incident, confirmed once."""
+    import time
+    from concurrent.futures import ThreadPoolExecutor
+    from datetime import UTC, datetime
+
+    import app.store.postgres as pg
+    from app.core.security import new_id
+    from app.incidents.fusion import FusionParams
+    from app.store import Incident, Position, Report
+
+    real_fuse = pg.fuse
+
+    def slow_fuse(*args, **kwargs):
+        time.sleep(0.05)  # make the transactions overlap: without the lock, this test fails
+        return real_fuse(*args, **kwargs)
+
+    monkeypatch.setattr(pg, "fuse", slow_fuse)
+
+    at = datetime.now(UTC)
+
+    def send(i):
+        lat, lon = 6.3654 + i * 0.00005, 2.4183  # spread over ~40 m
+        report = Report(
+            id=new_id("rep"), reporter_key=f"web:witness{i}",
+            client_report_id=f"33333333-3333-3333-3333-33333333333{i}", type="road_crash",
+            role="witness", position=Position(lat, lon, 15, "gps", at), received_at=at,
+        )  # fmt: skip
+        incident = Incident(new_id("inc"), "road_crash", "reported", lat, lon, 15, 0.0, at, at)
+        return store.record_report(report, incident, FusionParams())
+
+    with ThreadPoolExecutor(8) as pool:
+        outcomes = list(pool.map(send, range(8)))
+
+    assert len({o.incident.id for o in outcomes}) == 1
+    assert sorted(o.confirmations for o in outcomes) == list(range(1, 9))
+    states = [s for s, _, _ in store.events_of(outcomes[0].incident.id)]
+    assert states == ["reported", "confirmed"]
+
+
+def test_haversine_stays_within_one_percent_of_postgis(store):
+    from app.incidents.fusion import distance_m
+
+    pairs = [((6.3654, 2.4183), (6.3731, 2.4317)), ((6.3654, 2.4183), (6.3654 + 0.00135, 2.4183))]
+    with store.pool.connection() as conn:
+        for (lat1, lon1), (lat2, lon2) in pairs:
+            (exact,) = conn.execute(
+                "select extensions.st_distance("
+                "extensions.st_setsrid(extensions.st_makepoint(%s, %s), 4326)::extensions.geography, "
+                "extensions.st_setsrid(extensions.st_makepoint(%s, %s), 4326)::extensions.geography)",
+                (lon1, lat1, lon2, lat2),
+            ).fetchone()
+            assert distance_m(lat1, lon1, lat2, lon2) == pytest.approx(exact, rel=0.01)

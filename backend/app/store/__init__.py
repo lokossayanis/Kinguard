@@ -1,7 +1,11 @@
-"""Storage for accounts, pairing codes, devices, reports and incidents."""
+"""Storage for accounts, pairing codes, devices, reports and incidents.
+
+The implementations are imported from their modules (``app.store.memory``,
+``app.store.postgres``), not from here: they use ``app.incidents.fusion``, which uses the
+models of this package.
+"""
 
 from app.store.base import Store
-from app.store.memory import MemoryStore
 from app.store.models import (
     Device,
     Incident,
@@ -16,7 +20,6 @@ from app.store.models import (
 __all__ = [
     "Device",
     "Incident",
-    "MemoryStore",
     "Position",
     "Report",
     "ReportOutcome",
