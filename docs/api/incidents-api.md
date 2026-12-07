@@ -54,3 +54,8 @@ Draft contract agreed at the Dec 6 pivot, to be refined by the backend (Darel). 
 ## SMS fallback
 
 Inbound SMS `KG <type> <plus_code> [landmark]`, e.g. `KG CRASH 6FR5+4C Cotonou carrefour`, parsed by the SMS provider webhook into the same `POST /reports` flow with `source: "manual"`.
+
+- Webhook: `POST /sms/inbound`, called by the SMSGate phone ([SMS provider decision](../sms-provider.md)). No token: each call is signed (`X-Signature`, `X-Timestamp`, HMAC-SHA256). Off while `KINGUARD_SMSGATE_SIGNING_KEY` is unset.
+- Answers `200` with `{"status": "accepted" | "ignored" | "duplicate" | "rejected"}`: SMS on the personal SIM slot or not starting with `KG` are ignored; a KG message that cannot be read is rejected with a `reason` (`incomplete`, `unknown_type`, `bad_plus_code`) and the sender gets a help SMS.
+- Types: `ACCIDENT`/`CRASH`, `BLESSE`/`INJURY`, `ACCOUCHEMENT`/`BIRTH`, `FEU`/`INCENDIE`/`FIRE`, `INONDATION`/`FLOOD`, `AUTRE`/`SOS`/`OTHER` (case and accents ignored). The Android app sends full Plus Codes; short ones are recovered around Cotonou.
+- Until `POST /reports` lands (#62), accepted SMS wait in memory with `client_report_id = "sms-<message id>"`.
