@@ -46,6 +46,8 @@ class Settings(BaseSettings):
     # SIM slot of the dedicated SIM: alerts leave from it, SMS received on other slots
     # (the owner's personal line) are dropped. Unset = phone default, nothing dropped.
     smsgate_sim_number: int | None = Field(default=None, ge=1, le=3)
+    # Automatic replies (acknowledgement, help) per sender number: each one costs an SMS.
+    sms_replies_per_hour: int = Field(default=5, ge=1, le=100)
     # Short Plus Codes typed by hand are recovered around this point (Cotonou).
     sms_ref_lat: float = Field(default=6.3654, ge=-90, le=90)
     sms_ref_lon: float = Field(default=2.4183, ge=-180, le=180)

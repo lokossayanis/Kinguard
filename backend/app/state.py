@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from app.core.config import Settings
 from app.core.ratelimit import SlidingWindow
 from app.core.sharelinks import share_key
+from app.sms.intake import SmsInbox
 from app.sms.sender import FakeSender, SmsGateSender, SmsSender
 from app.store import MemoryStore, Store
 
@@ -19,6 +20,8 @@ class AppState:
     share_failures: SlidingWindow
     share_key: bytes
     sms: SmsSender
+    sms_inbox: SmsInbox
+    sms_replies: SlidingWindow  # replies per sender number (each one costs an SMS)
 
 
 def open_store(settings: Settings) -> Store:
@@ -53,4 +56,6 @@ def build_state(
         share_failures=SlidingWindow(settings.share_failures_per_10_min, 600),
         share_key=share_key(secret),
         sms=sms or open_sms(settings),
+        sms_inbox=SmsInbox(),
+        sms_replies=SlidingWindow(settings.sms_replies_per_hour, 3600),
     )
