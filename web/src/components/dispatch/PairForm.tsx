@@ -10,7 +10,7 @@ export function PairForm({ lang, t }: { lang: Lang; t: DispatchMessages }) {
   const error =
     state.error === "bad_code" ? t.badCode : state.error === "rate_limited" ? t.rateLimited : state.error ? t.unavailable : null;
   return (
-    <form action={action} className="report">
+    <form action={action} className="stack">
       <input type="hidden" name="lang" value={lang} />
       <label className="field">
         <span className="field__label">{t.codeLabel}</span>
