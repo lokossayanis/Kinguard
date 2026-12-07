@@ -171,3 +171,28 @@ export interface ShareView {
   /** IANA zone the times are shown in, e.g. "Africa/Porto-Novo". */
   time_zone: string;
 }
+
+// buyer view (#70) ----------------------------------------------------------------------------
+
+/** How the buyer's fleet took part: one of its drivers reported it, was the victim, or both. */
+export type Involvement = "witness" | "victim" | "both";
+
+/** One incident as the buyer (platform or insurer) sees it. No position, no identity. */
+export interface FleetIncident {
+  id: string;
+  type: IncidentType;
+  state: IncidentState;
+  opened_at: string;
+  involvement: Involvement;
+  /** Distinct devices of the fleet among the reporters. */
+  fleet_reporters: number;
+  delays: Delays;
+}
+
+export interface FleetReport {
+  fleet: { name: string; devices: number };
+  period: { from: string; to: string };
+  incidents: FleetIncident[];
+  /** Medians over the incidents of the period that reached each step; null if none. */
+  medians: Delays;
+}

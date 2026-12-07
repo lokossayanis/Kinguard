@@ -21,6 +21,39 @@ export interface Messages {
   dispatch: DispatchMessages;
   /** Pre-alert sheet and relative link, /i/{token} (#68). */
   share: ShareMessages;
+  /** Buyer view for a partner fleet or its insurer (#70). */
+  fleet: FleetMessages;
+}
+
+export interface FleetMessages {
+  title: string;
+  loginBody: string;
+  notBuyerTitle: string;
+  notBuyerBody: string; // "{device}"
+  demo: string;
+  devices: string; // "{n}"
+  from: string;
+  to: string;
+  apply: string;
+  export: string;
+  total: string;
+  confirmed: string;
+  victims: string;
+  medianConfirm: string;
+  medianAssign: string;
+  medianArrive: string;
+  medianNote: string;
+  tableCaption: string; // "{from}", "{to}"
+  colDate: string;
+  colType: string;
+  colInvolvement: string;
+  colState: string;
+  colConfirm: string;
+  colAssign: string;
+  colArrive: string;
+  involvement: Record<"witness" | "victim" | "both", string>;
+  empty: string;
+  privacy: string;
 }
 
 export interface ShareMessages {
