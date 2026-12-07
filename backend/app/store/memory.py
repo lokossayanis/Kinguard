@@ -11,7 +11,7 @@ import threading
 from dataclasses import replace
 from datetime import datetime
 
-from app.store.models import Device, User, UserSettings
+from app.store.models import Device, Incident, Report, ReportOutcome, User, UserSettings
 
 
 class MemoryStore:
@@ -21,6 +21,10 @@ class MemoryStore:
         self._users: dict[str, User] = {}
         self._codes: dict[str, tuple[str, datetime]] = {}
         self._devices: dict[str, Device] = {}
+        self._incidents: dict[str, Incident] = {}
+        self._reports: dict[str, Report] = {}
+        self._report_keys: dict[tuple[str, str], str] = {}  # (reporter, client id) → report
+        self._events: list[tuple[str, str, datetime]] = []  # (incident, state, at)
         self._user_ids = itertools.count(1)
         self._lock = threading.RLock()
 
@@ -71,3 +75,36 @@ class MemoryStore:
             device = self._devices.get(device_id)
             if device and device.active:
                 self._devices[device_id] = replace(device, revoked_at=at)
+
+    # reports and incidents
+    def record_report(self, report: Report, new_incident: Incident) -> ReportOutcome:
+        with self._lock:
+            known = self._report_keys.get((report.reporter_key, report.client_report_id))
+            if known is not None:
+                return self._outcome(self._reports[known], created=False)
+            incident = new_incident
+            self._incidents[incident.id] = incident
+            self._events.append((incident.id, incident.state, incident.opened_at))
+            stored = replace(report, incident_id=incident.id)
+            self._reports[stored.id] = stored
+            self._report_keys[(stored.reporter_key, stored.client_report_id)] = stored.id
+            return self._outcome(stored, created=True)
+
+    def _outcome(self, report: Report, *, created: bool) -> ReportOutcome:
+        assert report.incident_id is not None
+        reporters = {r.reporter_key for r in self.reports_of(report.incident_id)}
+        return ReportOutcome(
+            report_id=report.id,
+            incident=self._incidents[report.incident_id],
+            confirmations=len(reporters),
+            created=created,
+        )
+
+    def get_incident(self, incident_id: str) -> Incident | None:
+        with self._lock:
+            return self._incidents.get(incident_id)
+
+    def reports_of(self, incident_id: str) -> list[Report]:
+        with self._lock:
+            found = [r for r in self._reports.values() if r.incident_id == incident_id]
+            return sorted(found, key=lambda r: r.received_at)

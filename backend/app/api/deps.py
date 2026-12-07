@@ -1,4 +1,5 @@
 """Authorization lives in the handler signature: ``CurrentDevice`` or ``RequireAdmin``.
+``OptionalDevice`` is for public routes that also accept a device token (``POST /reports``).
 
 A test (tests/api/test_routes.py) lists every mounted route and fails if one is neither
 declared public nor guarded by one of these.
@@ -36,6 +37,20 @@ def current_device(state: State, authorization: Annotated[str | None, Header()] 
     return device
 
 
+def optional_device(
+    state: State, authorization: Annotated[str | None, Header()] = None
+) -> Device | None:
+    """No header: anonymous (web). A header that is wrong is a 401, never anonymous: the
+    app must learn that it has to pair again rather than lose its device identity."""
+    if authorization is None:
+        return None
+    return current_device(state, authorization)
+
+
+def client_ip(request: Request) -> str:
+    return request.client.host if request.client else "unknown"
+
+
 def require_admin(state: State, x_admin_token: Annotated[str | None, Header()] = None) -> None:
     expected = state.settings.admin_token
     if expected is None:
@@ -45,4 +60,5 @@ def require_admin(state: State, x_admin_token: Annotated[str | None, Header()] =
 
 
 CurrentDevice = Annotated[Device, Depends(current_device)]
+OptionalDevice = Annotated[Device | None, Depends(optional_device)]
 RequireAdmin = Depends(require_admin)

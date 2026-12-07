@@ -137,7 +137,7 @@ The hackathon requires declaring AI tools, APIs and libraries. Keep this list up
 
 - **AI / LLM:** none in the product.
 - **APIs:** SMS provider *(to be chosen)*, map tiles *(to be chosen)*.
-- **Libraries:** Android: AndroidX, Jetpack Compose (Material 3), Room, WorkManager, DataStore, OkHttp, kotlinx.serialization, kotlinx.coroutines, Google Play services location. Backend and web: see `backend/pyproject.toml` and `web/package.json`.
+- **Libraries:** Android: AndroidX, Jetpack Compose (Material 3), Room, WorkManager, DataStore, OkHttp, kotlinx.serialization, kotlinx.coroutines, Google Play services location. Backend and web: see `backend/pyproject.toml` and `web/package.json`. Database: Supabase Postgres with the PostGIS extension.
 - **Coding assistance:** Claude Code.
 
 > This project was started **after** the hackathon began (Nov 1, 2026). No prior code is reused.
