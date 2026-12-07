@@ -35,6 +35,10 @@ How it plugs in:
 - Inbound: SMSGate posts `sms:received` to `POST /sms/inbound`, signed with a shared secret checked by the backend, then parsed into `POST /reports` (#76).
 - Cloud mode (`api.sms-gate.app`) for the hackathon, so the phone does not need a public IP. Self-hosting the relay server is possible later.
 
+## The gateway phone
+
+Yanis's Samsung Galaxy S10 (dual SIM): his personal SIM stays in slot 1, a dedicated MTN or Moov SIM goes in slot 2, and `KINGUARD_SMSGATE_SIM_NUMBER=2`. Alerts leave from slot 2, and SMS received on slot 1 are dropped by the backend, so personal messages never reach the server.
+
 ## After the hackathon
 
 For real scale, the gateway phone is a single point of failure. Next step: a contract with a local aggregator or directly with MTN/Moov (short code, registered sender ID), behind the same `SmsSender` interface.
