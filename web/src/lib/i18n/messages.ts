@@ -1,4 +1,4 @@
-import type { IncidentType } from "@/lib/api/types";
+import type { IncidentState, IncidentType, PositionSource } from "@/lib/api/types";
 
 /** Shape of the page texts. Both languages must fill every key: TypeScript enforces it. */
 export interface Messages {
@@ -13,6 +13,75 @@ export interface Messages {
   incidentTypes: Record<IncidentType, string>;
   /** Witness PWA "Report an emergency" (#67). */
   report: ReportMessages;
+  /** Incident states, as badges. */
+  states: Record<IncidentState, string>;
+  /** Where a position comes from, as shown next to it. */
+  sources: Record<PositionSource, string>;
+  /** Dispatch console (#66). */
+  dispatch: DispatchMessages;
+}
+
+export interface DispatchMessages {
+  title: string;
+  loginTitle: string;
+  loginBody: string;
+  codeLabel: string;
+  pair: string;
+  badCode: string;
+  rateLimited: string;
+  signedOut: string;
+  notDispatcherTitle: string;
+  notDispatcherBody: string; // "{device}"
+  retry: string;
+  signOut: string;
+  unavailable: string;
+  stale: string; // "{age}"
+  updated: string; // "{age}"
+  openIncidents: string; // "{n}"
+  empty: string;
+  legendReported: string;
+  legendConfirmed: string;
+  legendUnit: string;
+  legendUnitBusy: string;
+  mapLabel: string;
+  pickIncident: string;
+  sinceReport: string;
+  witnesses: string; // "{n}"
+  victim: string;
+  timers: string;
+  toConfirm: string;
+  toAssign: string;
+  toArrive: string;
+  reports: string;
+  witness: string;
+  victimRole: string;
+  accuracy: string; // "{m}"
+  savedPlace: string; // "{label}"
+  landmark: string;
+  received: string; // "{ago}"
+  liveUpdate: string;
+  gapTitle: string;
+  gapBody: string; // "{label}", "{d}", "{source}"
+  gapUpdate: string;
+  confirm: string;
+  dismiss: string;
+  dismissConfirm: string;
+  assignTitle: string;
+  assign: string;
+  reassign: string;
+  noUnit: string;
+  eta: string; // "{d}", "{eta}"
+  etaNote: string;
+  assigned: string; // "{unit}"
+  next: Record<"en_route" | "arrived" | "closed", string>;
+  conflict: string;
+  units: string;
+  unitFree: string;
+  unitBusy: string;
+  unitNoPosition: string;
+  newIncident: string;
+  cancel: string;
+  back: string;
 }
 
 export interface ReportMessages {
