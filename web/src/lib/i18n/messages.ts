@@ -19,6 +19,45 @@ export interface Messages {
   sources: Record<PositionSource, string>;
   /** Dispatch console (#66). */
   dispatch: DispatchMessages;
+  /** Pre-alert sheet and relative link, /i/{token} (#68). */
+  share: ShareMessages;
+}
+
+export interface ShareMessages {
+  facilityKicker: string;
+  relativeKicker: string;
+  /** Headline per state: "{type}" is replaced. */
+  headline: Record<"reported" | "confirmed" | "assigned" | "en_route" | "arrived" | "closed" | "dismissed", string>;
+  etaFacility: string; // "{time}", "{in}"
+  etaRelative: string; // "{time}", "{in}"
+  etaPassed: string;
+  what: string;
+  where: string;
+  when: string;
+  victimReported: string;
+  witnesses: string; // "{n}"
+  landmark: string;
+  savedPlace: string; // "{label}"
+  accuracy: string; // "{m}", "{source}"
+  openMap: string;
+  reportedAt: string; // "{time}"
+  confirmedAt: string; // "{time}"
+  updatedAt: string; // "{time}"
+  unit: string; // "{unit}"
+  facility: string; // "{facility}"
+  sheetTitle: string;
+  sheetNote: string;
+  bloodGroup: string;
+  pregnancy: string;
+  pregnancyWeeks: string; // "{n}"
+  conditions: string;
+  allergies: string;
+  medications: string;
+  none: string;
+  relativeAdvice: string;
+  readOnly: string; // "{time}"
+  autoRefresh: string;
+  mapLabel: string;
 }
 
 export interface DispatchMessages {

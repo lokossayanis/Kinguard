@@ -20,6 +20,8 @@ interface PinMapProps {
   label: string;
   /** Zoom to the pin when it changes (a GPS fix). Off while the user places it by hand. */
   fit?: boolean;
+  /** Smallest area shown around the pin, in metres: enough streets to find the place. */
+  contextM?: number;
 }
 
 /** Zoom at which a tapped pin is precise to about 20 m. */
@@ -31,7 +33,7 @@ interface Drawn {
   group: Leaflet.LayerGroup;
 }
 
-function drawPin({ L, map, group }: Drawn, pin: Pin | null, fit: boolean) {
+function drawPin({ L, map, group }: Drawn, pin: Pin | null, fit: boolean, contextM: number) {
   group.clearLayers();
   if (!pin) return;
   const color = cssColor("--c-danger", "#b3261e");
@@ -46,19 +48,19 @@ function drawPin({ L, map, group }: Drawn, pin: Pin | null, fit: boolean) {
   }).addTo(group);
   if (!fit) return;
   // Keep the whole accuracy circle in view, without zooming in past street level.
-  map.fitBounds(L.latLng(pin.lat, pin.lon).toBounds(pin.accuracy_m * 2.5), { maxZoom: 18, animate: false });
+  map.fitBounds(L.latLng(pin.lat, pin.lon).toBounds(Math.max(pin.accuracy_m * 2.5, contextM)), { maxZoom: 18, animate: false });
 }
 
 /**
  * A small map with one pin and its accuracy circle: the witness sees what responders will
  * see. With `onPick`, tapping places the pin (the fallback when location is refused).
  */
-export function PinMap({ pin, onPick, label, fit = true }: PinMapProps) {
+export function PinMap({ pin, onPick, label, fit = true, contextM = 0 }: PinMapProps) {
   const el = useRef<HTMLDivElement>(null);
   const drawn = useRef<Drawn | null>(null);
-  const latest = useRef({ pin, onPick, fit });
+  const latest = useRef({ pin, onPick, fit, contextM });
   useEffect(() => {
-    latest.current = { pin, onPick, fit };
+    latest.current = { pin, onPick, fit, contextM };
   });
 
   // Create the map once; it reads the latest props through the ref.
@@ -78,7 +80,7 @@ export function PinMap({ pin, onPick, label, fit = true }: PinMapProps) {
         if (map.getZoom() < REFINE_ZOOM) map.setView(e.latlng, REFINE_ZOOM);
       });
       drawn.current = { L, map, group };
-      drawPin(drawn.current, latest.current.pin, latest.current.fit);
+      drawPin(drawn.current, latest.current.pin, latest.current.fit, latest.current.contextM);
     });
     return () => {
       cancelled = true;
@@ -92,7 +94,7 @@ export function PinMap({ pin, onPick, label, fit = true }: PinMapProps) {
   const lon = pin?.lon;
   const accuracy = pin?.accuracy_m;
   useEffect(() => {
-    if (drawn.current) drawPin(drawn.current, latest.current.pin, latest.current.fit);
+    if (drawn.current) drawPin(drawn.current, latest.current.pin, latest.current.fit, latest.current.contextM);
   }, [lat, lon, accuracy]);
 
   return <div ref={el} className={`pinmap${onPick ? " pinmap--pick" : ""}`} role="application" aria-label={label} />;

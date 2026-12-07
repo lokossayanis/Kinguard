@@ -51,6 +51,41 @@ Draft contract agreed at the Dec 6 pivot, to be refined by the backend (Darel). 
 - `POST /incidents/{id}/share` — `{"audience": "facility" | "relative"}` → `{"path": "/i/{token}", "expires_at": "…"}`.
 - `GET /share/{token}` — public, read-only. `404` bad link, `410` expired, `429` too many wrong links.
 
+`GET /share/{token}` answer, as the web page `/i/{token}` reads it (#68, proposal from the web side: `web/src/lib/api/types.ts`, `ShareView`):
+
+```json
+{
+  "audience": "facility",
+  "expires_at": "2026-12-15T18:06:00Z",
+  "time_zone": "Africa/Porto-Novo",
+  "incident": {
+    "type": "road_crash",
+    "state": "en_route",
+    "victim_reported": false,
+    "confirmations": 3,
+    "position": { "lat": 6.3654, "lon": 2.4183, "accuracy_m": 12, "source": "gps", "fixed_at": "2026-12-12T18:04:31Z" },
+    "landmark": "Carrefour Étoile Rouge, side of the pharmacy",
+    "saved_place": null,
+    "opened_at": "2026-12-12T18:04:35Z",
+    "confirmed_at": "2026-12-12T18:05:10Z",
+    "updated_at": "2026-12-12T18:09:02Z",
+    "unit": { "name": "Ambulance 1" },
+    "eta_at": "2026-12-12T18:31:00Z",
+    "facility": { "name": "CNHU-HKM, emergency room" },
+    "pre_registered": {
+      "blood_group": "O+", "pregnancy_weeks": null, "conditions": "Type 2 diabetes",
+      "allergies": "Penicillin", "medications": "Metformin"
+    }
+  }
+}
+```
+
+- `position`: the latest live position update if any, else the incident centroid; `fixed_at` may be null for a centroid.
+- `eta_at`: arrival at the facility for a `facility` link, on scene for a `relative` link; null when unknown.
+- `pre_registered`: **always null for a `relative` link**; the medical sheet goes to the facility only. Every field nullable.
+- No reporter identity, no device id, no other report.
+- Without `KINGUARD_API_URL` the web app serves demo sheets for the tokens `demo-facility`, `demo-relative` and `demo-expired`.
+
 ## SMS fallback
 
 Inbound SMS `KG <type> <plus_code> [landmark]`, e.g. `KG CRASH 6FR5+4C Cotonou carrefour`, parsed by the SMS provider webhook into the same `POST /reports` flow with `source: "manual"`.

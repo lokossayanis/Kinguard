@@ -34,6 +34,7 @@ Checks: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
 |---|---|---|
 | `/` | everyone | entry, big "Report an emergency" button |
 | `/report` | witnesses (#67) | installable PWA: type, position (GPS with accuracy, or a pin placed by hand), landmark, send |
+| `/i/{token}` | receiving facility, victim's relative (#68) | signed 72 h link, read-only: what, where (map + landmark), when, ETA, pre-registered sheet (facility only); expired and unknown link screens |
 | `/dispatch` | SAMU dispatcher (#66) | map, incident list and panel, assign, timers; needs a paired console with the `dispatcher` role |
 
 ### Witness PWA (#67)
@@ -58,6 +59,18 @@ Checks: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
 Test end to end: run the backend (in-memory store) and this app, open `/report` on two
 phones, or in two browser profiles, near the same place: the second report answers
 "Emergency confirmed".
+
+### Pre-alert sheet and relative link (#68)
+
+- Server-rendered: opens fast on an entry-level phone, the token never reaches client
+  code; only the map is client-side and gets coordinates. Re-rendered every 30 s while
+  visible (state, ETA).
+- The answer of `GET /share/{token}` is specified in
+  [docs/api/incidents-api.md](../docs/api/incidents-api.md#shared-links). The medical
+  sheet is shown only on a facility link; the API must leave it out of a relative's link.
+- Times in the incident's time zone (`Africa/Porto-Novo`), not the reader's phone setting.
+- Malformed tokens answer "not found" without calling the API; `410` → "expired".
+- Demo without backend: `/i/demo-facility`, `/i/demo-relative`, `/i/demo-expired`.
 
 ### Dispatch console (#66)
 
@@ -97,6 +110,7 @@ src/components/layout/    top bar and language switch
 src/components/map/       Leaflet loading, OSM tiles, PinMap (one pin + accuracy circle)
 src/components/report/    witness form (#67)
 src/components/dispatch/  console, map, incident list and panel (#66)
+src/components/share/     pre-alert sheet and relative page (#68)
 src/lib/dispatch/         console rules (logic.ts, tested) and session cookie
 src/lib/api/              the only network code: server client, browser report sender
                           (reports.ts), contract types
