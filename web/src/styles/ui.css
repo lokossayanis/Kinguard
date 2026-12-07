@@ -72,3 +72,19 @@
   flex-wrap: wrap;
   gap: var(--sp-2);
 }
+
+/* Buttons that are real <button>s, and the strongest action of a screen. */
+button.btn { cursor: pointer; }
+.btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.btn--danger { background: var(--c-danger); color: var(--c-on-danger); }
+.btn--block { width: 100%; min-height: var(--tap-big); font-size: var(--fs-lg); }
+
+/* A map inside a page (Leaflet). Its height is fixed so the page does not jump. */
+.pinmap {
+  height: var(--map-h);
+  border-radius: var(--radius-md);
+  border: var(--border-w) solid var(--c-outline);
+  overflow: hidden;
+  z-index: 0; /* Leaflet panes use z-index up to 1000: keep them under the page */
+}
+.pinmap--pick { cursor: crosshair; }

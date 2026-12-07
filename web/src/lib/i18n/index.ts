@@ -34,3 +34,8 @@ export function pickLang(query: string | string[] | undefined, acceptLanguage: s
 export function labelOf<K extends string>(dict: Record<K, string>, key: string, fallback: string): string {
   return Object.hasOwn(dict, key) ? dict[key as K] : fallback;
 }
+
+/** Fills `{name}` placeholders: `fill("{n} witnesses", { n: 2 })`. Unknown keys stay as is. */
+export function fill(template: string, vars: Record<string, string | number>): string {
+  return template.replace(/\{(\w+)\}/g, (all, key: string) => (key in vars ? String(vars[key]) : all));
+}

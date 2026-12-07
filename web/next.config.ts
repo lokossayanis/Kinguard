@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
-// The case link carries its secret token in the URL. Every header below exists to keep
-// that token, and the case behind it, from leaking out of the trusted person's browser.
+// Shared links (/i/{token}) carry their secret token in the URL. Every header below exists
+// to keep that token, and the incident behind it, from leaking out of the reader's browser.
 const securityHeaders = [
   // Without this, clicking any outbound link would send the full URL (token included)
   // to the next site in the Referer header.
@@ -12,14 +12,19 @@ const securityHeaders = [
   { key: "X-Robots-Tag", value: "noindex, nofollow" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
-  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+  // Geolocation for this site only: the witness page (#67) needs it, no embedded frame does.
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(self)" },
 ];
 
 const config: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // The service worker must always be fetched fresh, or a fix would never reach phones.
+      { source: "/sw.js", headers: [{ key: "Service-Worker-Allowed", value: "/" }] },
+    ];
   },
 };
 

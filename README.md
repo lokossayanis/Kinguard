@@ -136,8 +136,8 @@ Project owner: Jean-Victor Brun ("Vinksmark"). How to contribute: [docs/contribu
 The hackathon requires declaring AI tools, APIs and libraries. Keep this list up to date with every addition.
 
 - **AI / LLM:** none in the product.
-- **APIs:** SMS provider *(to be chosen)*, map tiles *(to be chosen)*.
-- **Libraries:** Android: AndroidX, Jetpack Compose (Material 3), Room, WorkManager, DataStore, OkHttp, kotlinx.serialization, kotlinx.coroutines, Google Play services location. Backend and web: see `backend/pyproject.toml` and `web/package.json`.
+- **APIs:** SMS provider *(to be chosen)*; map tiles: OpenStreetMap standard tile layer (© OpenStreetMap contributors, ODbL; demo use under the OSMF tile usage policy).
+- **Libraries:** Android: AndroidX, Jetpack Compose (Material 3), Room, WorkManager, DataStore, OkHttp, kotlinx.serialization, kotlinx.coroutines, Google Play services location. Web: Next.js, React, Leaflet (maps). Backend and web: see `backend/pyproject.toml` and `web/package.json`.
 - **Coding assistance:** Claude Code.
 
 > This project was started **after** the hackathon began (Nov 1, 2026). No prior code is reused.

@@ -1,7 +1,7 @@
 /**
- * The only door to the KinGuard API. Server-side only: pages render on the
- * server, so tokens never go through client JavaScript and the API origin never
- * needs CORS for this site.
+ * The door to the KinGuard API for server code: pages render on the server, so tokens
+ * never go through client JavaScript. The one exception is `POST /reports` from the
+ * witness's browser (reports.ts), which needs the API to allow this site's origin (CORS).
  */
 import type { ApiErrorBody } from "./types";
 
@@ -20,6 +20,16 @@ export class RequestError extends Error {
 
 export function apiBaseUrl(): string | null {
   const url = process.env.KINGUARD_API_URL?.trim();
+  return url ? url.replace(/\/+$/, "") : null;
+}
+
+/**
+ * The API address as the witness's browser must reach it (the PWA posts reports from the
+ * phone itself). Defaults to KINGUARD_API_URL when the server and the browsers see the API
+ * at the same address. Null: demo mode.
+ */
+export function publicApiBaseUrl(): string | null {
+  const url = process.env.KINGUARD_PUBLIC_API_URL?.trim() || process.env.KINGUARD_API_URL?.trim();
   return url ? url.replace(/\/+$/, "") : null;
 }
 

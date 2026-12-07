@@ -1,20 +1,24 @@
 import { headers } from "next/headers";
 import { TopBar } from "@/components/layout";
-import { EmptyState } from "@/components/ui";
+import { LinkButton } from "@/components/ui";
 import { messages, pickLang } from "@/lib/i18n";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
-/** Placeholder until the witness PWA (#67) and the dispatch map (#66) land. */
+/** Entry page: the big button goes to the witness form; dispatchers have their own door. */
 export default async function Home({ searchParams }: Props) {
   const lang = pickLang((await searchParams).lang, (await headers()).get("accept-language"));
   const t = messages(lang);
   return (
     <main className="page" lang={lang}>
       <TopBar lang={lang} t={t} />
-      <EmptyState title={t.home.title}>
+      <section className="empty card">
+        <h1 className="empty__title">{t.home.title}</h1>
         <p>{t.home.body}</p>
-      </EmptyState>
+        <LinkButton href={`/report?lang=${lang}`} className="btn--danger btn--block">
+          {t.home.report}
+        </LinkButton>
+      </section>
     </main>
   );
 }
