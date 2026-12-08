@@ -45,3 +45,44 @@ data class ErrorEnvelope(val error: ErrorBody)
 
 @Serializable
 data class ErrorBody(val code: String, val message: String? = null)
+
+// Reports and the reporter's own incident (#69, #71): docs/api/incidents-api.md.
+
+@Serializable
+data class PositionPayload(
+    val lat: Double,
+    val lon: Double,
+    @SerialName("accuracy_m") val accuracyM: Float,
+    val source: String,
+    /** ISO 8601 with a timezone: the server refuses a time without one. */
+    @SerialName("fixed_at") val fixedAt: String,
+)
+
+@Serializable
+data class ReportPayload(
+    val type: String,
+    val position: PositionPayload,
+    val landmark: String?,
+    /** Label only ("Home"), and only with source saved_place. */
+    @SerialName("saved_place") val savedPlace: String?,
+    val role: String,
+    /** Drawn once per report: a retry with the same id is never counted twice. */
+    @SerialName("client_report_id") val clientReportId: String,
+)
+
+@Serializable
+data class ReportResponse(
+    @SerialName("report_id") val reportId: String,
+    @SerialName("incident_id") val incidentId: String,
+    @SerialName("incident_state") val incidentState: String,
+    val confirmations: Int,
+)
+
+/** `GET /devices/me/incidents/{id}`: what the reporter may see of its incident (proposal). */
+@Serializable
+data class MyIncidentResponse(
+    val state: String,
+    val confirmations: Int = 1,
+    @SerialName("unit_name") val unitName: String? = null,
+    @SerialName("eta_at") val etaAt: String? = null,
+)

@@ -46,6 +46,22 @@ Draft contract agreed at the Dec 6 pivot, to be refined by the backend (Darel). 
 
 `POST /incidents/{id}/positions` — Android only, while the incident is open (victim being transported). Same `position` object.
 
+## The reporter's own incident (#69)
+
+Proposal from the Android side (`MyIncidentResponse` in `data/api/ApiModels.kt`): the active incident screen asks every 15 s, while it is on screen, where the response stands.
+
+`GET /devices/me/incidents/{incident_id}` with the device token →
+
+```json
+{ "state": "en_route", "confirmations": 3, "unit_name": "SAMU Cotonou 2", "eta_at": "2026-12-07T19:42:00Z" }
+```
+
+- Only for an incident this device reported (`404` otherwise, same answer as an unknown id: no probing).
+- `unit_name` and `eta_at` null until a unit is assigned. `eta_at` is the dispatcher's estimate, or the distance-based estimate the console shows.
+- No other reporter, no position, no dispatcher name.
+
+Until it exists, the screen keeps the state returned by `POST /reports`; nothing breaks.
+
 ## Shared links
 
 - `POST /incidents/{id}/share` — `{"audience": "facility" | "relative"}` → `{"path": "/i/{token}", "expires_at": "…"}`.

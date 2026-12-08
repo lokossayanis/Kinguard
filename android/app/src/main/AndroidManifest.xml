@@ -2,8 +2,13 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Network only for now. Location (ACCESS_FINE_LOCATION, never background) comes with #71. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Position read only when the person sends an alert or saves a place: never in the
+         background (no ACCESS_BACKGROUND_LOCATION). Coarse alone is accepted. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- Not required: the app works without GPS hardware (network position, saved places). -->
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
 
     <application
         android:name=".KinGuardApp"

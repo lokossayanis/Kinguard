@@ -5,6 +5,14 @@ import io.github.lokossayanis.kinguard.data.SettingsSync
 import io.github.lokossayanis.kinguard.data.api.ApiClient
 import io.github.lokossayanis.kinguard.data.auth.DeviceCredentials
 import io.github.lokossayanis.kinguard.data.settings.SettingsRepository
+import io.github.lokossayanis.kinguard.emergency.IncidentTracker
+import io.github.lokossayanis.kinguard.emergency.Locator
+import io.github.lokossayanis.kinguard.emergency.ReportSender
+import io.github.lokossayanis.kinguard.emergency.SavedPlacesStore
+import io.github.lokossayanis.kinguard.emergency.interim.ApiIncidentTracker
+import io.github.lokossayanis.kinguard.emergency.interim.DataStorePlacesStore
+import io.github.lokossayanis.kinguard.emergency.interim.DirectReportSender
+import io.github.lokossayanis.kinguard.emergency.interim.PlatformLocator
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -31,4 +39,11 @@ class AppContainer(context: Context) {
     val api = ApiClient(baseUrl = { apiBaseUrl.value })
 
     val sync = SettingsSync(api, credentials, settings)
+
+    // Emergency logic behind the screens (#69). Interim implementations until #71
+    // (Raoul): replace them here, the screens only see the interfaces.
+    val locator: Locator = PlatformLocator(appContext)
+    val places: SavedPlacesStore = DataStorePlacesStore(appContext)
+    val tracker: IncidentTracker = ApiIncidentTracker(api, credentials)
+    val reports: ReportSender = DirectReportSender(api, credentials, appScope, tracker)
 }
