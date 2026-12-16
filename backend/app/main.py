@@ -12,7 +12,7 @@ from functools import cache
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import admin, device, public
+from app.api import admin, device, dispatch, public, reports
 from app.core import errors
 from app.core.config import Settings, get_settings
 from app.ingest.pairing import issue_code
@@ -63,11 +63,13 @@ def create_app(settings: Settings | None = None, state: AppState | None = None) 
         app.add_middleware(
             CORSMiddleware,
             allow_origins=settings.cors_origins,
-            allow_methods=["GET"],
-            allow_headers=["Authorization"],
+            allow_methods=["GET", "POST"],  # POST: reports from the PWA
+            allow_headers=["Authorization", "Content-Type"],
         )
 
     app.include_router(public.router)
+    app.include_router(reports.router)
+    app.include_router(dispatch.router)
     app.include_router(device.router)
     app.include_router(admin.router)
     return app

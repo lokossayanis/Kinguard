@@ -31,6 +31,21 @@ class Settings(BaseSettings):
     pair_failures_per_10_min: int = Field(default=5, ge=1, le=100)
     # Wrong shared links per IP: high enough for a family on one Wi-Fi, low against guessing.
     share_failures_per_10_min: int = Field(default=20, ge=1, le=1000)
+    # Reports per sender (phone or browser), and per IP. The IP ceiling is high on purpose:
+    # mobile carriers put many phones behind one address, and a crash brings many witnesses.
+    reports_per_10_min_reporter: int = Field(default=20, ge=1, le=1000)
+    reports_per_10_min_ip: int = Field(default=120, ge=1, le=10_000)
+    # Incident fusion (#63, docs/architecture.md). A report joins an open incident within
+    # radius + its accuracy (accuracy counted up to max_widen) whose last report is less
+    # than window old. Confirmed when the senders' weights reach confirm_weight.
+    fusion_radius_m: float = Field(default=150, gt=0, le=5_000)
+    fusion_window_minutes: float = Field(default=15, gt=0, le=24 * 60)
+    fusion_max_widen_m: float = Field(default=350, ge=0, le=10_000)
+    # Weight of a web (PWA) witness; a paired phone weighs its reputation (1 by default).
+    fusion_web_weight: float = Field(default=1, ge=0, le=1)
+    fusion_confirm_weight: float = Field(default=2, gt=0, le=10)
+    # Position updates per phone during an incident (victim being transported).
+    positions_per_10_min_device: int = Field(default=60, ge=1, le=1000)
     pairing_code_minutes: int = Field(default=10, ge=1, le=60)
     max_body_bytes: int = Field(default=64_000, ge=1_000, le=1_000_000)
     # Dev only: create a demo account and log a pairing code at startup.

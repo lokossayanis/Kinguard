@@ -4,15 +4,16 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Request, status
 
-from app.api.deps import State
+from app.api.deps import State, client_ip
 from app.ingest import pairing
 from app.ingest.schemas import PairRequest, PairResponse
 
 router = APIRouter(tags=["public"])
 
 # Paths reachable without a token. tests/api/test_routes.py checks this list.
-# POST /reports (witness PWA) and GET /share/{token} (signed link) will join it (#62, #68).
-PUBLIC_PATHS = frozenset({"/health", "/pair"})
+# /reports also takes an optional device token (app/api/reports.py).
+# GET /share/{token} (signed link) will join it (#68).
+PUBLIC_PATHS = frozenset({"/health", "/pair", "/reports"})
 
 
 @router.get("/health")
@@ -22,8 +23,4 @@ def health(state: State) -> dict:
 
 @router.post("/pair", status_code=status.HTTP_201_CREATED)
 def pair(body: PairRequest, request: Request, state: State) -> PairResponse:
-    return pairing.pair(state, body.code, body.device, _client_ip(request))
-
-
-def _client_ip(request: Request) -> str:
-    return request.client.host if request.client else "unknown"
+    return pairing.pair(state, body.code, body.device, client_ip(request))

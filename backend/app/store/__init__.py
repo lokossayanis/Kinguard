@@ -1,7 +1,30 @@
-"""Storage for accounts, pairing codes and devices. Incidents come in #62."""
+"""Storage for accounts, pairing codes, devices, reports and incidents.
+
+The implementations are imported from their modules (``app.store.memory``,
+``app.store.postgres``), not from here: they use ``app.incidents.fusion``, which uses the
+models of this package.
+"""
 
 from app.store.base import Store
-from app.store.memory import MemoryStore
-from app.store.models import Device, TrustedPerson, User, UserSettings
+from app.store.models import (
+    Device,
+    Incident,
+    Position,
+    Report,
+    ReportOutcome,
+    TrustedPerson,
+    User,
+    UserSettings,
+)
 
-__all__ = ["Device", "MemoryStore", "Store", "TrustedPerson", "User", "UserSettings"]
+__all__ = [
+    "Device",
+    "Incident",
+    "Position",
+    "Report",
+    "ReportOutcome",
+    "Store",
+    "TrustedPerson",
+    "User",
+    "UserSettings",
+]

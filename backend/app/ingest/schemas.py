@@ -1,5 +1,5 @@
 """Request and response bodies (pairing, settings, admin). Validation happens here,
-before any service code runs. Report bodies come with #62 (docs/api/incidents-api.md)."""
+before any service code runs. Report bodies are in app/incidents/schemas.py."""
 
 from __future__ import annotations
 
