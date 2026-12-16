@@ -59,6 +59,14 @@ class ApiClient(
     suspend fun unpair(token: String): ApiResult<Unit> =
         call("devices/me", "DELETE", token, body = null, out = null)
 
+    /** `POST /reports`. 201 new, 200 a retry of a report the server already has. */
+    suspend fun report(token: String, payload: ReportPayload): ApiResult<ReportResponse> =
+        call("reports", "POST", token, body = encode(ReportPayload.serializer(), payload), out = ReportResponse.serializer())
+
+    /** State and ETA of an incident this phone reported. */
+    suspend fun myIncident(token: String, incidentId: String): ApiResult<MyIncidentResponse> =
+        call("devices/me/incidents/$incidentId", "GET", token, body = null, out = MyIncidentResponse.serializer())
+
     private fun <T> encode(serializer: KSerializer<T>, value: T): RequestBody =
         json.encodeToString(serializer, value).toRequestBody(JSON_MEDIA)
 
