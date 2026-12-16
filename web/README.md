@@ -26,7 +26,7 @@ the browser). Without `KINGUARD_API_URL` the report page runs in demo mode and s
 Add `?lang=en` or `?lang=fr` to force a language; otherwise the browser decides, French
 by default.
 
-Checks: `npm run lint`, `npm run typecheck`, `npm run build`.
+Checks: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
 
 ## Pages
 
@@ -34,6 +34,7 @@ Checks: `npm run lint`, `npm run typecheck`, `npm run build`.
 |---|---|---|
 | `/` | everyone | entry, big "Report an emergency" button |
 | `/report` | witnesses (#67) | installable PWA: type, position (GPS with accuracy, or a pin placed by hand), landmark, send |
+| `/dispatch` | SAMU dispatcher (#66) | map, incident list and panel, assign, timers; needs a paired console with the `dispatcher` role |
 
 ### Witness PWA (#67)
 
@@ -58,6 +59,35 @@ Test end to end: run the backend (in-memory store) and this app, open `/report` 
 phones, or in two browser profiles, near the same place: the second report answers
 "Emergency confirmed".
 
+### Dispatch console (#66)
+
+- **Sign in = pair the console**, like a phone: the admin issues a 6-digit code, the
+  dispatcher types it at `/dispatch/login`. The device token goes into an `httpOnly`,
+  `Secure`, `SameSite=Strict` cookie scoped to `/dispatch` for 12 h (one shift): browser
+  JavaScript never sees it; only this server sends it to the API (Server Functions in
+  `app/dispatch/actions.ts`, polling through `GET /dispatch/board`).
+- **Then give it the role** (the page shows the device id to promote):
+
+  ```bash
+  curl -X PUT $API/admin/devices/<device_id>/role -H "X-Admin-Token: $KINGUARD_ADMIN_TOKEN" \
+       -H "Content-Type: application/json" -d '{"role": "dispatcher"}'
+  curl -X PUT $API/admin/units/amb-1 -H "X-Admin-Token: $KINGUARD_ADMIN_TOKEN" \
+       -H "Content-Type: application/json" -d '{"name": "Ambulance 1", "lat": 6.3613, "lon": 2.4290}'
+  ```
+- **Map:** grey dot = reported, red = confirmed, dashed circle = fusion radius; squares =
+  units (green free, amber busy). The selected incident shows every report position with
+  its accuracy, the latest live position (red ring) and a line to its unit.
+- **List order:** confirmed without a unit first, then reported (confirm or dismiss), then
+  units on the way; oldest first. New incidents are marked "New" for a minute.
+- **Panel:** reports with role, source (GPS / network / saved place / pin), accuracy,
+  landmark; a warning when a saved place is far from a live position (distance beyond both
+  accuracies + 150 m); the 3 nearest free units with distance and an ETA *estimate*
+  (straight line × 1.3 at 30 km/h, said on screen); confirm, assign, en route, on scene,
+  close; dismiss asks for a second click. Timers count from the first report.
+- Polls every 4 s while the tab is visible; says how old the data is, in red when the API
+  does not answer. A 409 (another dispatcher acted first) refreshes and says so.
+- Rules in `lib/dispatch/logic.ts`, unit-tested: `npm test`.
+
 ## Layout
 
 ```
@@ -66,6 +96,8 @@ src/components/ui/        primitives: Badge, Callout, Card, EmptyState, LinkButt
 src/components/layout/    top bar and language switch
 src/components/map/       Leaflet loading, OSM tiles, PinMap (one pin + accuracy circle)
 src/components/report/    witness form (#67)
+src/components/dispatch/  console, map, incident list and panel (#66)
+src/lib/dispatch/         console rules (logic.ts, tested) and session cookie
 src/lib/api/              the only network code: server client, browser report sender
                           (reports.ts), contract types
 src/lib/geo.ts            distances, manual pin accuracy

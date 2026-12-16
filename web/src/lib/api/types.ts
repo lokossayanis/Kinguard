@@ -53,3 +53,76 @@ export interface ReportOut {
   incident_state: IncidentState;
   confirmations: number;
 }
+
+// dispatch map (#66) ------------------------------------------------------------------------
+
+export type PositionOut = Position;
+
+/** A report as the dispatcher sees it: what, where, how precise. Never who sent it. */
+export interface ReportView {
+  type: IncidentType;
+  role: ReporterRole;
+  position: PositionOut;
+  saved_place: string | null;
+  landmark: string | null;
+  received_at: string;
+}
+
+/** First time each state was reached (the Malawi 118 indicators). */
+export interface Timers {
+  reported_at: string | null;
+  confirmed_at: string | null;
+  assigned_at: string | null;
+  en_route_at: string | null;
+  arrived_at: string | null;
+  closed_at: string | null;
+  dismissed_at: string | null;
+}
+
+/** Seconds from the first report; null until reached. */
+export interface Delays {
+  to_confirm_s: number | null;
+  to_assign_s: number | null;
+  to_arrive_s: number | null;
+}
+
+export interface Incident {
+  id: string;
+  type: IncidentType;
+  state: IncidentState;
+  lat: number;
+  lon: number;
+  radius_m: number;
+  confidence: number;
+  /** Distinct senders. */
+  confirmations: number;
+  reports_count: number;
+  /** One report comes from the person in need. */
+  victim_reported: boolean;
+  unit_id: string | null;
+  opened_at: string;
+  updated_at: string;
+  timers: Timers;
+  delays: Delays;
+  reports: ReportView[];
+  /** Latest update from a victim being transported. */
+  last_position: PositionOut | null;
+}
+
+export interface Unit {
+  id: string;
+  name: string;
+  lat: number | null;
+  lon: number | null;
+  position_at: string | null;
+  available: boolean;
+}
+
+export interface PairOut {
+  device_id: string;
+  device_token: string;
+  account_name: string | null;
+}
+
+/** States a dispatcher (or a crew) moves an incident to with `POST /incidents/{id}/state`. */
+export type CrewState = "en_route" | "arrived" | "closed";

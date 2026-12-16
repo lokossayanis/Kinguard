@@ -21,7 +21,7 @@ permissions:
 
 jobs:
   build:
-    name: Lint, types, build
+    name: Lint, types, tests, build
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -39,5 +39,6 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
-      # No KINGUARD_API_URL: the build and the demo pages use the mock cases.
+      - run: npm test
+      # No KINGUARD_API_URL: the build runs in demo mode.
       - run: npm run build
