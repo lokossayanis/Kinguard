@@ -126,3 +126,48 @@ export interface PairOut {
 
 /** States a dispatcher (or a crew) moves an incident to with `POST /incidents/{id}/state`. */
 export type CrewState = "en_route" | "arrived" | "closed";
+
+// shared links: pre-alert sheet and relative link (#68) --------------------------------------
+
+export type ShareAudience = "facility" | "relative";
+
+/**
+ * Optional sheet the person filled in beforehand (variant B of docs/scope.md). Sent to the
+ * receiving facility only: `GET /share/{token}` returns null for a relative's link.
+ */
+export interface PreRegistered {
+  blood_group: string | null;
+  pregnancy_weeks: number | null;
+  conditions: string | null;
+  allergies: string | null;
+  medications: string | null;
+}
+
+/** What one signed link shows. Read-only, one incident, no reporter identity. */
+export interface SharedIncident {
+  type: IncidentType;
+  state: IncidentState;
+  victim_reported: boolean;
+  confirmations: number;
+  /** Best position of the incident: the latest live update if any, else the centroid. */
+  position: Omit<Position, "fixed_at"> & { fixed_at: string | null };
+  landmark: string | null;
+  saved_place: string | null;
+  opened_at: string;
+  confirmed_at: string | null;
+  updated_at: string;
+  unit: { name: string } | null;
+  /** Estimated arrival of the unit at the facility (facility) or on scene (relative). */
+  eta_at: string | null;
+  /** Where the person is being taken, when known. */
+  facility: { name: string } | null;
+  pre_registered: PreRegistered | null;
+}
+
+export interface ShareView {
+  audience: ShareAudience;
+  incident: SharedIncident;
+  expires_at: string;
+  /** IANA zone the times are shown in, e.g. "Africa/Porto-Novo". */
+  time_zone: string;
+}

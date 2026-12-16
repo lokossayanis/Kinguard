@@ -1,0 +1,8 @@
+/* Pre-alert sheet and relative page (#68): read in a hurry, often on a small phone. */
+.kicker { font-size: var(--fs-sm); font-weight: var(--fw-bold); text-transform: uppercase; letter-spacing: 0.04em; }
+.eta { font-size: var(--fs-lg); font-weight: var(--fw-bold); }
+.landmark { font-size: var(--fs-lg); }
+.plain { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--sp-1); }
+.sheet { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: var(--sp-3); margin: 0; }
+.sheet dt { font-size: var(--fs-xs); color: var(--c-text-muted); }
+.sheet dd { margin: 0; font-weight: var(--fw-bold); }
