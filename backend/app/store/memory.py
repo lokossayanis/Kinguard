@@ -11,7 +11,16 @@ import threading
 from dataclasses import replace
 from datetime import datetime
 
-from app.store.models import Device, Incident, Report, ReportOutcome, User, UserSettings
+from app.incidents.fusion import Candidate, FusionParams, Sighting, fuse, weight_of
+from app.store.models import (
+    Device,
+    Incident,
+    IncidentState,
+    Report,
+    ReportOutcome,
+    User,
+    UserSettings,
+)
 
 
 class MemoryStore:
@@ -24,7 +33,8 @@ class MemoryStore:
         self._incidents: dict[str, Incident] = {}
         self._reports: dict[str, Report] = {}
         self._report_keys: dict[tuple[str, str], str] = {}  # (reporter, client id) → report
-        self._events: list[tuple[str, str, datetime]] = []  # (incident, state, at)
+        # (incident, state, at, device): the dispatch timers come from here (#64)
+        self._events: list[tuple[str, IncidentState, datetime, str | None]] = []
         self._user_ids = itertools.count(1)
         self._lock = threading.RLock()
 
@@ -77,18 +87,48 @@ class MemoryStore:
                 self._devices[device_id] = replace(device, revoked_at=at)
 
     # reports and incidents
-    def record_report(self, report: Report, new_incident: Incident) -> ReportOutcome:
+    def record_report(
+        self, report: Report, new_incident: Incident, params: FusionParams
+    ) -> ReportOutcome:
         with self._lock:
             known = self._report_keys.get((report.reporter_key, report.client_report_id))
             if known is not None:
                 return self._outcome(self._reports[known], created=False)
-            incident = new_incident
+            by_incident: dict[str, list[Sighting]] = {}
+            for r in self._reports.values():
+                assert r.incident_id is not None
+                by_incident.setdefault(r.incident_id, []).append(self._sighting(r, params))
+            candidates = [
+                Candidate(self._incidents[i], sightings) for i, sightings in by_incident.items()
+            ]
+            decision = fuse(
+                self._sighting(report, params), report.type, candidates, new_incident, params
+            )
+            incident = decision.incident
             self._incidents[incident.id] = incident
-            self._events.append((incident.id, incident.state, incident.opened_at))
+            for state, device_id in decision.new_states:
+                self._events.append((incident.id, state, report.received_at, device_id))
             stored = replace(report, incident_id=incident.id)
             self._reports[stored.id] = stored
             self._report_keys[(stored.reporter_key, stored.client_report_id)] = stored.id
             return self._outcome(stored, created=True)
+
+    def _sighting(self, r: Report, params: FusionParams) -> Sighting:
+        device = self._devices.get(r.device_id) if r.device_id else None
+        weight, trusted = weight_of(
+            r.device_id,
+            device.role if device else None,
+            device.reputation if device else None,
+            params,
+        )
+        p = r.position
+        return Sighting(
+            r.reporter_key, p.lat, p.lon, p.accuracy_m, r.received_at, weight, trusted, r.device_id
+        )
+
+    def events_of(self, incident_id: str) -> list[tuple[IncidentState, datetime, str | None]]:
+        with self._lock:
+            return [(s, at, d) for i, s, at, d in self._events if i == incident_id]
 
     def _outcome(self, report: Report, *, created: bool) -> ReportOutcome:
         assert report.incident_id is not None

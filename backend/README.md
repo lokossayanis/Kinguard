@@ -2,8 +2,8 @@
 
 FastAPI service for emergency reports. It holds the base kept from the anti-scam version
 (settings, error envelope, device pairing and tokens, rate limits, signed links) and
-`POST /reports` (#62). Incident fusion and the dispatcher routes come next (#63, #64); the
-contract is [docs/api/incidents-api.md](../docs/api/incidents-api.md).
+`POST /reports` (#62) with incident fusion and confirmation (#63). The dispatcher routes
+come next (#64); the contract is [docs/api/incidents-api.md](../docs/api/incidents-api.md).
 
 ## Run it
 
@@ -56,7 +56,7 @@ app/core/          settings, error envelope, tokens, rate limiter, signed links,
 app/api/           HTTP only. public.py (no token) · reports.py (OptionalDevice) ·
                    device.py (CurrentDevice) · admin.py (RequireAdmin)
 app/ingest/        pairing and device settings
-app/incidents/     reports now; fusion and incident states next (#63, #64)
+app/incidents/     reports, fusion (pure rules, shared by both stores); states next (#64)
 app/store/         storage interface; memory.py, postgres.py (Supabase)
 migrations/        SQL, applied in name order, never edited after the first deployment.
                    v2 adds PostGIS (schema `extensions`, as on Supabase) and the tables
@@ -81,6 +81,10 @@ migrations/        SQL, applied in name order, never edited after the first depl
 - Rate limits are process-local (one instance). Behind a reverse proxy, start uvicorn with
   `--proxy-headers --forwarded-allow-ips=<proxy IP>`, otherwise every report shares the
   proxy's IP and the per-IP limit on `POST /reports` counts all witnesses together.
+- Fusion takes one Postgres advisory lock per report, so reports are fused one at a time
+  across the whole city. Milliseconds per report: fine far beyond the demo; a lock per
+  area is the fix if it ever matters. Incidents are never merged: a third report between
+  two nearby incidents joins the nearest one.
 - A web (PWA) witness is identified by a `client_id` it chooses: clearing the browser
   storage makes a new witness. Anti-hoax weighting (#71) must not trust web reports alone.
 - Signed links (`app/core/sharelinks.py`) are stateless: they cannot be revoked before

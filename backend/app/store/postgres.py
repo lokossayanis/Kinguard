@@ -13,9 +13,11 @@ from typing import Any
 
 from psycopg_pool import ConnectionPool
 
+from app.incidents.fusion import OPEN_STATES, Candidate, FusionParams, Sighting, fuse, weight_of
 from app.store.models import (
     Device,
     Incident,
+    IncidentState,
     Position,
     Report,
     ReportOutcome,
@@ -74,6 +76,17 @@ def _report(r: Sequence[Any]) -> Report:
         position=position, received_at=r[10], device_id=r[11], landmark=r[12],
         saved_place=r[13], incident_id=r[14],
     )  # fmt: skip
+
+
+# Reports are fused one at a time: two witnesses of the same crash arriving together must
+# not each open an incident. One transaction-level advisory lock serializes fusion; it is
+# held for a few milliseconds per report, far below what a city sends.
+FUSION_LOCK = 0x4B47_4655  # "KGFU"
+
+SIGHTING_SELECT = (
+    f"r.incident_id, r.reporter_key, {_lat_lon('r.position')}, r.accuracy_m, r.received_at, "
+    "r.device_id, d.role::text, d.reputation"
+)
 
 
 class _Duplicate(Exception):
@@ -170,13 +183,29 @@ class PostgresStore:
         )
 
     # reports and incidents
-    def record_report(self, report: Report, new_incident: Incident) -> ReportOutcome:
+    def record_report(
+        self, report: Report, new_incident: Incident, params: FusionParams
+    ) -> ReportOutcome:
         try:
             with self.pool.connection() as conn, conn.transaction():
+                conn.execute("select pg_advisory_xact_lock(%s)", (FUSION_LOCK,))
                 known = self._known_report(conn, report)
                 if known is not None:
                     return self._outcome(conn, known, created=False)
-                self._insert_incident(conn, new_incident)
+                new = self._new_sighting(conn, report, params)
+                candidates = self._candidates(conn, report, params)
+                decision = fuse(new, report.type, candidates, new_incident, params)
+                incident = decision.incident
+                if decision.is_new:
+                    self._insert_incident(conn, incident)
+                else:
+                    self._update_incident(conn, incident)
+                for state, device_id in decision.new_states:
+                    conn.execute(
+                        """insert into incident_events (incident_id, state, at, device_id)
+                           values (%s, %s, %s, %s)""",
+                        (incident.id, state, report.received_at, device_id),
+                    )
                 row = conn.execute(
                     f"""insert into reports (id, incident_id, device_id, reporter_key,
                            client_report_id, type, role, position, accuracy_m, source,
@@ -185,7 +214,7 @@ class PostgresStore:
                         on conflict (reporter_key, client_report_id) do nothing
                         returning id""",
                     (
-                        report.id, new_incident.id, report.device_id, report.reporter_key,
+                        report.id, incident.id, report.device_id, report.reporter_key,
                         report.client_report_id, report.type, report.role,
                         report.position.lon, report.position.lat, report.position.accuracy_m,
                         report.position.source, report.position.fixed_at, report.received_at,
@@ -210,6 +239,62 @@ class PostgresStore:
         return row[0] if row else None
 
     @staticmethod
+    def _new_sighting(conn, report: Report, params: FusionParams) -> Sighting:
+        role = reputation = None
+        if report.device_id is not None:
+            row = conn.execute(
+                "select role::text, reputation from devices where id = %s", (report.device_id,)
+            ).fetchone()
+            role, reputation = row if row else (None, None)
+        weight, trusted = weight_of(report.device_id, role, reputation, params)
+        p = report.position
+        return Sighting(
+            report.reporter_key, p.lat, p.lon, p.accuracy_m, report.received_at, weight,
+            trusted, report.device_id,
+        )  # fmt: skip
+
+    @staticmethod
+    def _candidates(conn, report: Report, params: FusionParams) -> list[Candidate]:
+        """Open incidents near the report with a recent report (PostGIS pre-filter);
+        ``fuse`` then applies the exact rules, the same as the memory store."""
+        p = report.position
+        rows = conn.execute(
+            f"""select {INCIDENT_SELECT} from incidents i
+                where i.state = any(%s::incident_state[])
+                  and extensions.st_dwithin(i.centroid, {POINT}, %s)
+                  and exists (select 1 from reports r
+                              where r.incident_id = i.id and r.received_at >= %s)""",
+            (
+                sorted(OPEN_STATES), p.lon, p.lat, params.search_m,
+                report.received_at - params.window,
+            ),
+        ).fetchall()  # fmt: skip
+        incidents = {r[0]: _incident(r) for r in rows}
+        if not incidents:
+            return []
+        sightings: dict[str, list[Sighting]] = {i: [] for i in incidents}
+        for r in conn.execute(
+            f"""select {SIGHTING_SELECT} from reports r left join devices d on d.id = r.device_id
+                where r.incident_id = any(%s)""",
+            (list(incidents),),
+        ).fetchall():
+            weight, trusted = weight_of(r[6], r[7], r[8], params)
+            sightings[r[0]].append(Sighting(r[1], r[2], r[3], r[4], r[5], weight, trusted, r[6]))
+        return [Candidate(incidents[i], s) for i, s in sightings.items()]
+
+    @staticmethod
+    def _update_incident(conn, incident: Incident) -> None:
+        conn.execute(
+            f"""update incidents set type = %s, state = %s, centroid = {POINT}, radius_m = %s,
+                   confidence = %s, updated_at = %s
+                where id = %s""",
+            (
+                incident.type, incident.state, incident.lon, incident.lat, incident.radius_m,
+                incident.confidence, incident.updated_at, incident.id,
+            ),
+        )  # fmt: skip
+
+    @staticmethod
     def _insert_incident(conn, incident: Incident) -> None:
         conn.execute(
             f"""insert into incidents (id, type, state, centroid, radius_m, confidence,
@@ -220,10 +305,6 @@ class PostgresStore:
                 incident.radius_m, incident.confidence, incident.opened_at, incident.updated_at,
             ),
         )  # fmt: skip
-        conn.execute(
-            "insert into incident_events (incident_id, state, at) values (%s, %s, %s)",
-            (incident.id, incident.state, incident.opened_at),
-        )
 
     @staticmethod
     def _outcome(conn, report_id: str, *, created: bool) -> ReportOutcome:
@@ -250,3 +331,12 @@ class PostgresStore:
                 (incident_id,),
             ).fetchall()
         return [_report(r) for r in rows]
+
+    def events_of(self, incident_id: str) -> list[tuple[IncidentState, datetime, str | None]]:
+        with self.pool.connection() as conn:
+            rows = conn.execute(
+                "select state::text, at, device_id from incident_events "
+                "where incident_id = %s order by at, id",
+                (incident_id,),
+            ).fetchall()
+        return [(r[0], r[1], r[2]) for r in rows]

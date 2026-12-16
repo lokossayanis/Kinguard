@@ -1,1 +1,2 @@
-"""Emergency domain: reports now (#62); fusion, states and dispatch next (#63, #64)."""
+"""Emergency domain: reports (#62) and their fusion into incidents (#63); states and
+dispatch next (#64)."""

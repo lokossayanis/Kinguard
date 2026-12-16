@@ -8,9 +8,20 @@ threads (sync handlers, ``asyncio.to_thread``), never on the event loop.
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Protocol
+from typing import TYPE_CHECKING, Protocol
 
-from app.store.models import Device, Incident, Report, ReportOutcome, User, UserSettings
+from app.store.models import (
+    Device,
+    Incident,
+    IncidentState,
+    Report,
+    ReportOutcome,
+    User,
+    UserSettings,
+)
+
+if TYPE_CHECKING:
+    from app.incidents.fusion import FusionParams
 
 
 class Store(Protocol):
@@ -36,15 +47,22 @@ class Store(Protocol):
     def revoke_device(self, device_id: str, at: datetime) -> None: ...
 
     # reports and incidents
-    def record_report(self, report: Report, new_incident: Incident) -> ReportOutcome:
-        """Atomically store ``report`` and attach it to an incident.
+    def record_report(
+        self, report: Report, new_incident: Incident, params: FusionParams
+    ) -> ReportOutcome:
+        """Atomically store ``report`` and attach it to an incident (``fusion.fuse``).
 
         A retry (same ``reporter_key`` and ``client_report_id``) stores nothing and
-        returns the first outcome with ``created=False``. Otherwise ``new_incident`` is
-        opened with a ``reported`` event and the report joins it. Fusion with an open
-        incident nearby (#63) will happen here, in the same transaction.
+        returns the first outcome with ``created=False``. Otherwise the report joins the
+        nearest open incident that fusion accepts, or opens ``new_incident``; state
+        changes are logged as incident events. Reports are fused one at a time, so two
+        witnesses arriving together never open two incidents.
         """
         ...
 
     def get_incident(self, incident_id: str) -> Incident | None: ...
     def reports_of(self, incident_id: str) -> list[Report]: ...
+
+    def events_of(self, incident_id: str) -> list[tuple[IncidentState, datetime, str | None]]:
+        """(state, time, device id) of every state change, oldest first."""
+        ...

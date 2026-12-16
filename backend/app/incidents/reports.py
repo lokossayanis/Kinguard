@@ -53,7 +53,7 @@ def submit(state: AppState, body: ReportIn, device: Device | None, client_ip: st
         landmark=body.landmark,
         saved_place=body.saved_place,
     )
-    # Until fusion (#63), every report opens its own incident around its position.
+    # Opened only if fusion finds no open incident nearby (app/incidents/fusion.py).
     incident = Incident(
         id=new_id("inc"),
         type=body.type,
@@ -65,4 +65,4 @@ def submit(state: AppState, body: ReportIn, device: Device | None, client_ip: st
         opened_at=received,
         updated_at=received,
     )
-    return state.store.record_report(report, incident)
+    return state.store.record_report(report, incident, state.fusion)
