@@ -7,21 +7,27 @@ threads (sync handlers, ``asyncio.to_thread``), never on the event loop.
 
 from __future__ import annotations
 
+from collections.abc import Collection
 from datetime import datetime
 from typing import TYPE_CHECKING, Protocol
 
 from app.store.models import (
     Device,
+    DeviceRole,
     Incident,
+    IncidentDetail,
     IncidentState,
+    Position,
     Report,
     ReportOutcome,
+    Unit,
     User,
     UserSettings,
 )
 
 if TYPE_CHECKING:
     from app.incidents.fusion import FusionParams
+    from app.incidents.states import Action
 
 
 class Store(Protocol):
@@ -45,6 +51,9 @@ class Store(Protocol):
     def add_device(self, device: Device) -> None: ...
     def active_device_by_token_hash(self, token_hash: str) -> Device | None: ...
     def revoke_device(self, device_id: str, at: datetime) -> None: ...
+    def set_device_role(self, device_id: str, role: DeviceRole) -> bool:
+        """False if the device does not exist."""
+        ...
 
     # reports and incidents
     def record_report(
@@ -66,3 +75,27 @@ class Store(Protocol):
     def events_of(self, incident_id: str) -> list[tuple[IncidentState, datetime, str | None]]:
         """(state, time, device id) of every state change, oldest first."""
         ...
+
+    # dispatch (#64)
+    def list_incidents(self, states: Collection[IncidentState], limit: int) -> list[IncidentDetail]:
+        """Incidents in ``states``, most recently opened first."""
+        ...
+
+    def incident_detail(self, incident_id: str) -> IncidentDetail | None: ...
+
+    def apply(
+        self, incident_id: str, action: Action, at: datetime, device_id: str | None
+    ) -> Incident | None:
+        """Atomically apply ``states.decide`` and store its result (incident, events,
+        units). None if the incident does not exist; ``decide``'s errors propagate."""
+        ...
+
+    def add_position(
+        self, incident_id: str, device_id: str, position: Position, at: datetime
+    ) -> bool:
+        """Store a position update. False (nothing stored) unless the incident is open
+        and this device reported it."""
+        ...
+
+    def upsert_unit(self, unit: Unit) -> None: ...
+    def list_units(self) -> list[Unit]: ...

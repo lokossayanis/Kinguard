@@ -1,4 +1,4 @@
--- RLS and constraint checks for schemas v1 and v2. Runs in a transaction and rolls back.
+-- RLS and constraint checks for schemas v1, v2 and v3. Runs in a transaction and rolls back.
 --   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/tests/rls_test.sql
 -- Needs the Supabase roles and auth.uid() (Supabase project or the supabase/postgres image).
 begin;
@@ -16,6 +16,10 @@ insert into reports (id, incident_id, device_id, reporter_key, client_report_id,
   values ('rep_a', 'inc_a', 'dev_a', 'dev:dev_a', '11111111-1111-1111-1111-111111111111',
           'road_crash', 'victim', 'SRID=4326;POINT(2.4183 6.3654)', 12, 'gps', now(), now());
 insert into units (id, name) values ('unit_1', 'Ambulance 1');
+update incidents set unit_id = 'unit_1' where id = 'inc_a';
+insert into incident_positions (incident_id, device_id, position, accuracy_m, source, fixed_at,
+                                received_at)
+  values ('inc_a', 'dev_a', 'SRID=4326;POINT(2.42 6.37)', 8, 'gps', now(), now());
 insert into facilities (id, name, kind, position)
   values ('fac_1', 'CNHU-HKM', 'hospital', 'SRID=4326;POINT(2.4204 6.3600)');
 
@@ -35,6 +39,7 @@ begin
   assert (select count(*) from incident_events) = 0, 'incident events go through the API';
   assert (select count(*) from units) = 0, 'units go through the API';
   assert (select count(*) from facilities) = 0, 'facilities go through the API';
+  assert (select count(*) from incident_positions) = 0, 'positions go through the API';
 end $$;
 
 -- Anonymous: nothing.
@@ -47,6 +52,7 @@ begin
   assert (select count(*) from users) = 0, 'anon must see no account';
   assert (select count(*) from reports) = 0, 'anon must see no report';
   assert (select count(*) from incidents) = 0, 'anon must see no incident';
+  assert (select count(*) from incident_positions) = 0, 'anon must see no position';
 end $$;
 reset role;
 
@@ -103,6 +109,13 @@ begin
       values ('inc_x', 'fire', 'lost', 'SRID=4326;POINT(2.4 6.3)', 10, now(), now());
     raise exception 'an unknown incident state was accepted';
   exception when invalid_text_representation then null;
+  end;
+  begin
+    insert into incident_positions (incident_id, position, accuracy_m, source, fixed_at,
+                                    received_at)
+      values ('inc_a', 'SRID=4326;POINT(2.42 6.37)', -1, 'gps', now(), now());
+    raise exception 'a negative accuracy was accepted';
+  exception when check_violation then null;
   end;
   -- Distances are in metres: the report sits about 640 m from the facility.
   assert (select extensions.st_distance(r.position, f.position) between 600 and 700

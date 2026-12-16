@@ -44,6 +44,8 @@ class Settings(BaseSettings):
     # Weight of a web (PWA) witness; a paired phone weighs its reputation (1 by default).
     fusion_web_weight: float = Field(default=1, ge=0, le=1)
     fusion_confirm_weight: float = Field(default=2, gt=0, le=10)
+    # Position updates per phone during an incident (victim being transported).
+    positions_per_10_min_device: int = Field(default=60, ge=1, le=1000)
     pairing_code_minutes: int = Field(default=10, ge=1, le=60)
     max_body_bytes: int = Field(default=64_000, ge=1_000, le=1_000_000)
     # Dev only: create a demo account and log a pairing code at startup.

@@ -33,7 +33,10 @@ def make_client(store=None, **overrides) -> TestClient:
 # Postgres tests run when this points at a database with backend/migrations applied
 # (CI does it; locally see backend/README.md). The tables are emptied before each test.
 PG_URL = os.environ.get("KINGUARD_TEST_DATABASE_URL")
-TABLES = "users, pairing_codes, devices, incidents, incident_events, reports, units, facilities"
+TABLES = (
+    "users, pairing_codes, devices, incidents, incident_events, reports, units, facilities, "
+    "incident_positions"
+)
 
 
 def pg_store():

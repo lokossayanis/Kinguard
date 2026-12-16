@@ -8,16 +8,24 @@ from __future__ import annotations
 
 import itertools
 import threading
+from collections.abc import Collection
 from dataclasses import replace
 from datetime import datetime
 
-from app.incidents.fusion import Candidate, FusionParams, Sighting, fuse, weight_of
+from app.incidents.fusion import OPEN_STATES, Candidate, FusionParams, Sighting, fuse, weight_of
+from app.incidents.states import Action, Assign, decide
 from app.store.models import (
     Device,
+    DeviceRole,
     Incident,
+    IncidentDetail,
+    IncidentEvent,
     IncidentState,
+    Position,
     Report,
     ReportOutcome,
+    TrackedPosition,
+    Unit,
     User,
     UserSettings,
 )
@@ -35,6 +43,8 @@ class MemoryStore:
         self._report_keys: dict[tuple[str, str], str] = {}  # (reporter, client id) → report
         # (incident, state, at, device): the dispatch timers come from here (#64)
         self._events: list[tuple[str, IncidentState, datetime, str | None]] = []
+        self._positions: dict[str, list[TrackedPosition]] = {}
+        self._units: dict[str, Unit] = {}
         self._user_ids = itertools.count(1)
         self._lock = threading.RLock()
 
@@ -79,6 +89,14 @@ class MemoryStore:
                 (d for d in self._devices.values() if d.token_hash == token_hash and d.active),
                 None,
             )
+
+    def set_device_role(self, device_id: str, role: DeviceRole) -> bool:
+        with self._lock:
+            device = self._devices.get(device_id)
+            if device is None:
+                return False
+            self._devices[device_id] = replace(device, role=role)
+            return True
 
     def revoke_device(self, device_id: str, at: datetime) -> None:
         with self._lock:
@@ -148,3 +166,62 @@ class MemoryStore:
         with self._lock:
             found = [r for r in self._reports.values() if r.incident_id == incident_id]
             return sorted(found, key=lambda r: r.received_at)
+
+    # dispatch
+    def list_incidents(self, states: Collection[IncidentState], limit: int) -> list[IncidentDetail]:
+        with self._lock:
+            found = [i for i in self._incidents.values() if i.state in states]
+            found.sort(key=lambda i: (i.opened_at, i.id), reverse=True)
+            return [self._detail(i) for i in found[:limit]]
+
+    def incident_detail(self, incident_id: str) -> IncidentDetail | None:
+        with self._lock:
+            incident = self._incidents.get(incident_id)
+            return self._detail(incident) if incident else None
+
+    def _detail(self, incident: Incident) -> IncidentDetail:
+        events = [IncidentEvent(s, at, d) for s, at, d in self.events_of(incident.id)]
+        positions = self._positions.get(incident.id)
+        return IncidentDetail(
+            incident, self.reports_of(incident.id), events, positions[-1] if positions else None
+        )
+
+    def apply(
+        self, incident_id: str, action: Action, at: datetime, device_id: str | None
+    ) -> Incident | None:
+        with self._lock:
+            incident = self._incidents.get(incident_id)
+            if incident is None:
+                return None
+            unit = self._units.get(action.unit_id) if isinstance(action, Assign) else None
+            t = decide(incident, action, unit, at)
+            if not t.changed:
+                return incident
+            self._incidents[incident_id] = t.incident
+            for state in t.events:
+                self._events.append((incident_id, state, at, device_id))
+            for unit_id, available in ((t.free_unit, True), (t.take_unit, False)):
+                if unit_id and unit_id in self._units:
+                    self._units[unit_id] = replace(self._units[unit_id], available=available)
+            return t.incident
+
+    def add_position(
+        self, incident_id: str, device_id: str, position: Position, at: datetime
+    ) -> bool:
+        with self._lock:
+            incident = self._incidents.get(incident_id)
+            if incident is None or incident.state not in OPEN_STATES:
+                return False
+            if not any(r.device_id == device_id for r in self.reports_of(incident_id)):
+                return False
+            tracked = TrackedPosition(position, device_id, at)
+            self._positions.setdefault(incident_id, []).append(tracked)
+            return True
+
+    def upsert_unit(self, unit: Unit) -> None:
+        with self._lock:
+            self._units[unit.id] = unit
+
+    def list_units(self) -> list[Unit]:
+        with self._lock:
+            return sorted(self._units.values(), key=lambda u: u.id)

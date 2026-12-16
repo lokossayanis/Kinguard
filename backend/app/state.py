@@ -25,6 +25,7 @@ class AppState:
     report_by_reporter: SlidingWindow
     report_by_ip: SlidingWindow
     fusion: FusionParams
+    position_by_device: SlidingWindow
 
 
 def open_store(settings: Settings) -> Store:
@@ -47,6 +48,7 @@ def build_state(settings: Settings, store: Store | None = None) -> AppState:
         reporter_secret=reporter_key_secret(secret),
         report_by_reporter=SlidingWindow(settings.reports_per_10_min_reporter, 600),
         report_by_ip=SlidingWindow(settings.reports_per_10_min_ip, 600),
+        position_by_device=SlidingWindow(settings.positions_per_10_min_device, 600),
         fusion=FusionParams(
             radius_m=settings.fusion_radius_m,
             window=timedelta(minutes=settings.fusion_window_minutes),

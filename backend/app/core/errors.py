@@ -31,6 +31,18 @@ class Unauthorized(AppError):
     status, code = 401, "unauthorized"
 
 
+class Forbidden(AppError):
+    """A valid device without the role a route needs (e.g. a witness phone on the map)."""
+
+    status, code = 403, "forbidden"
+
+
+class InvalidTransition(AppError):
+    """The action does not apply to the incident as it is now (states never go back)."""
+
+    status, code = 409, "invalid_transition"
+
+
 class NotFound(AppError):
     """Also used for another user's resource: a 403 would confirm that it exists."""
 
