@@ -31,6 +31,10 @@ class Settings(BaseSettings):
     pair_failures_per_10_min: int = Field(default=5, ge=1, le=100)
     # Wrong shared links per IP: high enough for a family on one Wi-Fi, low against guessing.
     share_failures_per_10_min: int = Field(default=20, ge=1, le=1000)
+    # Reports per sender (phone or browser), and per IP. The IP ceiling is high on purpose:
+    # mobile carriers put many phones behind one address, and a crash brings many witnesses.
+    reports_per_10_min_reporter: int = Field(default=20, ge=1, le=1000)
+    reports_per_10_min_ip: int = Field(default=120, ge=1, le=10_000)
     pairing_code_minutes: int = Field(default=10, ge=1, le=60)
     max_body_bytes: int = Field(default=64_000, ge=1_000, le=1_000_000)
     # Dev only: create a demo account and log a pairing code at startup.

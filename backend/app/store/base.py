@@ -10,7 +10,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Protocol
 
-from app.store.models import Device, User, UserSettings
+from app.store.models import Device, Incident, Report, ReportOutcome, User, UserSettings
 
 
 class Store(Protocol):
@@ -34,3 +34,17 @@ class Store(Protocol):
     def add_device(self, device: Device) -> None: ...
     def active_device_by_token_hash(self, token_hash: str) -> Device | None: ...
     def revoke_device(self, device_id: str, at: datetime) -> None: ...
+
+    # reports and incidents
+    def record_report(self, report: Report, new_incident: Incident) -> ReportOutcome:
+        """Atomically store ``report`` and attach it to an incident.
+
+        A retry (same ``reporter_key`` and ``client_report_id``) stores nothing and
+        returns the first outcome with ``created=False``. Otherwise ``new_incident`` is
+        opened with a ``reported`` event and the report joins it. Fusion with an open
+        incident nearby (#63) will happen here, in the same transaction.
+        """
+        ...
+
+    def get_incident(self, incident_id: str) -> Incident | None: ...
+    def reports_of(self, incident_id: str) -> list[Report]: ...

@@ -19,20 +19,29 @@ Draft contract agreed at the Dec 6 pivot, to be refined by the backend (Darel). 
   "landmark": "Carrefour Étoile Rouge, side of the pharmacy",
   "saved_place": null,
   "role": "witness",
-  "client_report_id": "c1b0e2c4-…"
+  "client_report_id": "c1b0e2c4-…",
+  "client_id": "pwa_Zk3…"
 }
 ```
 
 - `type`: `road_crash`, `childbirth`, `injury`, `fire`, `flood`, `other`.
-- `source`: `gps`, `network`, `saved_place`, `manual`.
-- `role`: `witness` or `victim` (SOS from the person in need).
-- `client_report_id` makes retries idempotent (offline queue, SMS fallback).
+- `position.lat` −90..90, `position.lon` −180..180, `position.accuracy_m` > 0 and ≤ 100 000. `0, 0` is refused (broken location provider).
+- `position.source`: `gps`, `network`, `saved_place`, `manual`. `saved_place` (label only, ≤ 40 characters, e.g. `"Home"`) is required with `source: "saved_place"` and refused otherwise.
+- `position.fixed_at` must carry a timezone. A time ahead of the server is stored as the receive time; an old fix is kept as sent so the dispatcher sees its age.
+- `landmark`: optional, ≤ 200 characters; blank means none.
+- `role`: `witness` (default) or `victim` (SOS from the person in need).
+- `client_report_id` (UUID) makes retries idempotent (offline queue, SMS fallback), per sender.
+- **Who sends.** Android sends `Authorization: Bearer <device token>`, and `client_id` is ignored. A wrong or revoked token is a `401`, never an anonymous report: the app must pair again. The web (PWA) sends no token and **must** send `client_id`: a random id (16–64 characters `A-Z a-z 0-9 _ -`) drawn once and kept in local storage. The server keeps only a keyed hash of it, so the same browser never counts as two witnesses.
 
-`201` →
+`201` (new report) or `200` (retry of a report already received; same body, nothing stored) →
 
 ```json
 { "report_id": "…", "incident_id": "…", "incident_state": "reported", "confirmations": 1 }
 ```
+
+`confirmations` counts the distinct senders on the incident. Until fusion (#63), each report opens its own incident.
+
+Errors: `422 invalid_payload` (message names the fields, never their values), `401 unauthorized`, `429 rate_limited` with `Retry-After` (per sender, and per IP with a high ceiling because carriers share IPs), `413 payload_too_large`.
 
 ## Dispatcher
 
