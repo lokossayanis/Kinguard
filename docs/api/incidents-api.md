@@ -131,6 +131,36 @@ All with a device token. A device gets its role from the team (`PUT /admin/devic
 - No reporter identity, no device id, no other report.
 - Without `KINGUARD_API_URL` the web app serves demo sheets for the tokens `demo-facility`, `demo-relative` and `demo-expired`.
 
+## Buyer view (#65, #70)
+
+Proposal from the web side (`web/src/lib/api/types.ts`, `FleetReport`). A fleet console pairs like the dispatch console; its device needs a new role **`buyer`**, and sees the incidents where at least one reporter is a device of **its own account** (the partner's drivers are paired on that account with `user_id`).
+
+`GET /fleet/incidents?from=2026-11-01&to=2026-11-30` (days, UTC, at most 366 days) →
+
+```json
+{
+  "fleet": { "name": "Partner fleet", "devices": 120 },
+  "period": { "from": "2026-11-01", "to": "2026-11-30" },
+  "incidents": [
+    {
+      "id": "inc_23f7ced80000000c",
+      "type": "road_crash",
+      "state": "closed",
+      "opened_at": "2026-11-27T21:46:03Z",
+      "involvement": "victim",
+      "fleet_reporters": 1,
+      "delays": { "to_confirm_s": 174, "to_assign_s": 279, "to_arrive_s": 1566 }
+    }
+  ],
+  "medians": { "to_confirm_s": 127, "to_assign_s": 294, "to_arrive_s": 1499 }
+}
+```
+
+- `involvement`: `witness` (a fleet device reported it), `victim` (a fleet device sent an SOS, `role: victim`), `both`.
+- `medians` over the incidents that reached each step; null when none.
+- **No position, no reporter identity, no device id**: the incident id is what the insurer quotes to open a file.
+- `401` unknown token, `403` not a `buyer` device. The CSV export is built by the web app from this answer (`/fleet/export`); no CSV endpoint is needed.
+
 ## SMS fallback
 
 Inbound SMS `KG <type> <plus_code> [landmark]`, e.g. `KG CRASH 6FR5+4C Cotonou carrefour`, parsed by the SMS provider webhook into the same `POST /reports` flow with `source: "manual"`.

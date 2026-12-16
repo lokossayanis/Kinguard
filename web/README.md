@@ -35,6 +35,7 @@ Checks: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
 | `/` | everyone | entry, big "Report an emergency" button |
 | `/report` | witnesses (#67) | installable PWA: type, position (GPS with accuracy, or a pin placed by hand), landmark, send |
 | `/i/{token}` | receiving facility, victim's relative (#68) | signed 72 h link, read-only: what, where (map + landmark), when, ETA, pre-registered sheet (facility only); expired and unknown link screens |
+| `/fleet` | partner fleet or its insurer (#70) | incidents with the fleet's drivers, median delays, CSV export; demo data without backend |
 | `/dispatch` | SAMU dispatcher (#66) | map, incident list and panel, assign, timers; needs a paired console with the `dispatcher` role |
 
 ### Witness PWA (#67)
@@ -71,6 +72,17 @@ phones, or in two browser profiles, near the same place: the second report answe
 - Times in the incident's time zone (`Africa/Porto-Novo`), not the reader's phone setting.
 - Malformed tokens answer "not found" without calling the API; `410` → "expired".
 - Demo without backend: `/i/demo-facility`, `/i/demo-relative`, `/i/demo-expired`.
+
+### Buyer view (#70)
+
+- Server-rendered, no client code: a GET form picks the period (`?from=&to=`, checked,
+  last 30 days by default), six key figures (incidents, confirmed, driver victim, median
+  delays to confirm, assign, arrive), the table, and **Export as CSV** (`/fleet/export`,
+  built here from the same JSON; cells starting with `= + - @` are neutralised so the file
+  cannot run formulas in a spreadsheet).
+- Sign-in: same pairing as the dispatch console, own cookie scoped to `/fleet`; the device
+  needs the `buyer` role (proposed in [docs/api/incidents-api.md](../docs/api/incidents-api.md#buyer-view-65-70), API #65).
+- Without `KINGUARD_API_URL`: deterministic synthetic data, said on screen (for the video).
 
 ### Dispatch console (#66)
 
@@ -111,6 +123,8 @@ src/components/map/       Leaflet loading, OSM tiles, PinMap (one pin + accuracy
 src/components/report/    witness form (#67)
 src/components/dispatch/  console, map, incident list and panel (#66)
 src/components/share/     pre-alert sheet and relative page (#68)
+src/components/fleet/     buyer view (#70)
+src/lib/fleet/            medians, period, CSV (tested)
 src/lib/dispatch/         console rules (logic.ts, tested) and session cookie
 src/lib/api/              the only network code: server client, browser report sender
                           (reports.ts), contract types

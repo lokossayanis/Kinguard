@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { TopBar } from "@/components/layout";
 import { PairForm } from "@/components/dispatch/PairForm";
 import { messages, pickLang } from "@/lib/i18n";
+import { pairAction } from "../actions";
 import "@/styles/dispatch.css";
 
 export const metadata: Metadata = { title: "KinGuard — Régulation / Dispatch" };
@@ -20,7 +21,7 @@ export default async function DispatchLogin({ searchParams }: Props) {
         <h1 className="section__title">{t.dispatch.loginTitle}</h1>
         {query.expired === "1" && <p className="geo geo--warn">{t.dispatch.signedOut}</p>}
         <p>{t.dispatch.loginBody}</p>
-        <PairForm lang={lang} t={t.dispatch} />
+        <PairForm lang={lang} t={t.dispatch} pair={pairAction} />
       </section>
     </main>
   );

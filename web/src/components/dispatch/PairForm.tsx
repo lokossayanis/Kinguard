@@ -1,12 +1,15 @@
 "use client";
 
 import { useActionState } from "react";
-import { pairAction, type PairState } from "@/app/dispatch/actions";
+import type { PairState } from "@/app/dispatch/actions";
 import type { Lang } from "@/lib/i18n";
 import type { DispatchMessages } from "@/lib/i18n/messages";
 
-export function PairForm({ lang, t }: { lang: Lang; t: DispatchMessages }) {
-  const [state, action, pending] = useActionState<PairState, FormData>(pairAction, { error: null });
+type PairFn = (prev: PairState, form: FormData) => Promise<PairState>;
+
+/** The pairing form of a console; `pair` is the Server Function of that console. */
+export function PairForm({ lang, t, pair }: { lang: Lang; t: DispatchMessages; pair: PairFn }) {
+  const [state, action, pending] = useActionState<PairState, FormData>(pair, { error: null });
   const error =
     state.error === "bad_code" ? t.badCode : state.error === "rate_limited" ? t.rateLimited : state.error ? t.unavailable : null;
   return (
