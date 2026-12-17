@@ -233,6 +233,15 @@
   text-underline-offset: 0.2em;
 }
 
+/* Short phones: the content is anchored to the bottom, so without this the title
+   runs up under the sticky bar. */
+@media (max-width: 48rem) and (max-height: 48rem) {
+  .hero__content { bottom: 3.5rem; gap: var(--sp-3); }
+  .hero__title { font-size: 2.25rem; }
+  .hero__lead { font-size: var(--fs-md); line-height: var(--lh-tight); }
+  .hero__hint { display: none; }
+}
+
 /* Captions that take over as the video moves forward. */
 .hero__captions {
   position: absolute;
