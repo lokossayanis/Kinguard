@@ -81,7 +81,7 @@
     <string name="report_error_position">Il faut une position : autorisez la localisation ou choisissez un lieu enregistré.</string>
     <string name="report_error_rejected">L\'alerte a été refusée. Vérifiez la position et réessayez.</string>
     <string name="report_error_paired">Ce téléphone n\'est plus connecté. Reconnectez-le dans l\'écran d\'appairage.</string>
-    <string name="report_call">Appeler le 166</string>
+    <string name="report_call">Appeler le SAMU 112</string>
     <string name="source_gps">GPS</string>
     <string name="source_network">réseau</string>
     <string name="source_saved_place">lieu enregistré</string>
@@ -119,7 +119,7 @@
     <string name="active_relative">%1$s reçoit un lien pour suivre l\'alerte.</string>
     <string name="active_safe">Je suis en sécurité, fermer</string>
     <string name="active_safe_confirm_title">Fermer cet écran ?</string>
-    <string name="active_safe_confirm_body">Les secours gardent l\'alerte. Appelez le 166 si la situation change.</string>
+    <string name="active_safe_confirm_body">Les secours gardent l\'alerte. Appelez le SAMU au 112 si la situation change.</string>
     <string name="step_reported">Alerte envoyée</string>
     <string name="step_confirmed">Confirmée</string>
     <string name="step_assigned">Unité assignée</string>

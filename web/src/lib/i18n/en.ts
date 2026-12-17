@@ -14,7 +14,7 @@ export const en: Messages = {
   },
   unavailable: {
     title: "KinGuard cannot load this page right now",
-    body: "Reload the page in a minute. In an emergency, call 166.",
+    body: "Reload the page in a minute. In an emergency, call SAMU on 112.",
   },
   home: {
     title: "KinGuard",
@@ -34,7 +34,7 @@ export const en: Messages = {
     title: "Report an emergency",
     intro: "Your report and its position go to responders. Two different witnesses at the same place confirm the emergency.",
     demoMode: "Demo mode: nothing is sent to responders.",
-    callFirst: "If someone is in danger, also call 166.",
+    callFirst: "If someone is in danger, also call SAMU on 112.",
     stepWhat: "1. What is happening?",
     stepWhere: "2. Where?",
     locating: "Finding your position…",

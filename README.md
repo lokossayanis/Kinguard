@@ -36,7 +36,7 @@ KinGuard fuses independent reports that are close in space and time into **one i
 **Who pays** (the RapidSOS model): free for public responders, paid by organisations whose people are on the road, first a ride-hailing or moto-taxi platform or its insurer, then fleets and employers with a duty of care. Nobody is asked to download and pay for an emergency app. Details: [docs/scope.md](docs/scope.md).
 
 ### What KinGuard is not
-Automatic caller location (AML/ELS) exists where operators and governments deployed it; heavy dispatch software (CentralSquare, Carbyne, RapidSOS) serves centres that are already equipped; m-mama runs maternal emergency transport through a call centre. **Our contribution is the confirmation layer: located reports fused into confirmed incidents, without any operator agreement, plus the pre-alert to the facility.** We never claim to integrate with the 166 or to receive AML in Benin.
+Automatic caller location (AML/ELS) exists where operators and governments deployed it; heavy dispatch software (CentralSquare, Carbyne, RapidSOS) serves centres that are already equipped; m-mama runs maternal emergency transport through a call centre. **Our contribution is the confirmation layer: located reports fused into confirmed incidents, without any operator agreement, plus the pre-alert to the facility.** We never claim to integrate with the 112 or 166 call centres or to receive AML in Benin.
 
 ---
 
@@ -97,7 +97,7 @@ reports/, research_notes/   Background research (Dec 6, 2026)
 
 | ✅ In | ❌ Out |
 |---|---|
-| Witness PWA and Android app (SOS, witness, saved places, SMS fallback) | Integration with the 166 or AML reception |
+| Witness PWA and Android app (SOS, witness, saved places, SMS fallback) | Integration with the 112 / 166 call centres or AML reception |
 | Incident fusion and confirmation | iOS app |
 | Dispatch map with simulated units around Cotonou, timers | Real ambulance fleet tracking |
 | Pre-alert sheet for the facility, relative alert | Medical triage or advice |

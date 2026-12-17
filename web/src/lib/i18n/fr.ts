@@ -14,7 +14,7 @@ export const fr: Messages = {
   },
   unavailable: {
     title: "KinGuard ne peut pas charger cette page pour l'instant",
-    body: "Rechargez la page dans une minute. En cas d'urgence, appelez le 166.",
+    body: "Rechargez la page dans une minute. En cas d'urgence, appelez le SAMU au 112.",
   },
   home: {
     title: "KinGuard",
@@ -34,7 +34,7 @@ export const fr: Messages = {
     title: "Signaler une urgence",
     intro: "Votre signalement et sa position vont aux secours. Deux témoins différents au même endroit confirment l'urgence.",
     demoMode: "Mode démo : rien n'est envoyé aux secours.",
-    callFirst: "Si quelqu'un est en danger, appelez aussi le 166.",
+    callFirst: "Si quelqu'un est en danger, appelez aussi le SAMU au 112.",
     stepWhat: "1. Que se passe-t-il ?",
     stepWhere: "2. Où ?",
     locating: "Recherche de votre position…",
