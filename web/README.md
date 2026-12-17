@@ -32,7 +32,7 @@ Checks: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
 
 | Path | For | Notes |
 |---|---|---|
-| `/` | everyone | entry, big "Report an emergency" button |
+| `/` | everyone | landing: background video that moves with the scroll, 3D story (report, confirm, dispatch, warn), three doors, report button always one tap away; readable without JavaScript, calm with reduced motion |
 | `/report` | witnesses (#67) | installable PWA: type, position (GPS with accuracy, or a pin placed by hand), landmark, send |
 | `/i/{token}` | receiving facility, victim's relative (#68) | signed 72 h link, read-only: what, where (map + landmark), when, ETA, pre-registered sheet (facility only); expired and unknown link screens |
 | `/fleet` | partner fleet or its insurer (#70) | incidents with the fleet's drivers, median delays, CSV export; demo data without backend |
@@ -113,6 +113,12 @@ phones, or in two browser profiles, near the same place: the second report answe
   does not answer. A 409 (another dispatcher acted first) refreshes and says so.
 - Rules in `lib/dispatch/logic.ts`, unit-tested: `npm test`.
 
+## Landing media
+
+The hero video lives in `public/media/` as `hero-720.mp4`, `hero-480.mp4` (phones) and
+`hero-poster.jpg`. Re-encode a new source with `scripts/encode-hero.sh source.mp4`: it puts a
+keyframe every 6 frames, which scroll scrubbing needs. `/media/*` is cached for an hour by browsers.
+
 ## Layout
 
 ```
@@ -120,6 +126,8 @@ src/app/                  routes (server components by default)
 src/components/ui/        primitives: Badge, Callout, Card, EmptyState, LinkButton
 src/components/layout/    top bar and language switch
 src/components/map/       Leaflet loading, OSM tiles, PinMap (one pin + accuracy circle)
+src/components/landing/   landing islands: HeroScrub (scrubbed video), StoryScene + cityScene
+                          (three.js, loaded near the section only), SmoothScroll, Spotlight
 src/components/report/    witness form (#67)
 src/components/dispatch/  console, map, incident list and panel (#66)
 src/components/share/     pre-alert sheet and relative page (#68)

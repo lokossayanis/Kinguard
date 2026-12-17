@@ -23,6 +23,31 @@ export interface Messages {
   share: ShareMessages;
   /** Buyer view for a partner fleet or its insurer (#70). */
   fleet: FleetMessages;
+  /** Landing page, / (Dec 17 redesign). */
+  landing: LandingMessages;
+}
+
+export interface LandingMessages {
+  nav: { how: string; doors: string; report: string };
+  eyebrow: string;
+  /** Hero title in three lines; the last one is set in the serif italic accent. */
+  title: [string, string, string];
+  lead: string;
+  ctaHow: string;
+  call: string; // "{number}" is replaced by a tel: link
+  scrollHint: string;
+  /** Captions that follow the background video as the page scrolls. */
+  captions: [string, string, string];
+  howEyebrow: string;
+  howTitle: string;
+  steps: { title: string; body: string }[];
+  sceneLabel: string;
+  doorsTitle: string;
+  doors: { tag: string; title: string; body: string; cta: string }[];
+  principles: string[];
+  finalTitle: string;
+  finalBody: string;
+  footer: string;
 }
 
 export interface FleetMessages {

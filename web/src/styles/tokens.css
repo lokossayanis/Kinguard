@@ -1,50 +1,68 @@
 /* Design tokens of the web app. Every color, size, radius and duration lives here;
    components and the other style files only reference these variables.
 
-   Palette: the green family of the Android app (android/.../ui/theme), so the trusted
-   person sees the same product as the user. Ratios are WCAG 2 contrast ratios, measured
+   Palette "night shift" (Dec 17 redesign): near-black backgrounds tinted green, the
+   KinGuard green as the "confirmed / all good" signal and a signal red for emergencies.
+   Dark because the product is used at night, in the street and on dispatch desks, and
+   because a red alert reads best on black. Ratios are WCAG 2 contrast ratios, measured
    (not estimated) against the background they are used on. */
 :root {
+  color-scheme: dark;
+
   /* Backgrounds: page, raised card, sunken/neutral chip. */
-  --c-bg: #f7faf8;
-  --c-surface: #ffffff;
-  --c-surface-sunken: #dce5df;
+  --c-bg: #070a09;
+  --c-surface: #0f1412;
+  --c-surface-sunken: #1b2320;
+  --c-glass: rgb(15 20 18 / 0.72);  /* bars over a map or a video, with a blur */
 
-  --c-text: #171d1a;        /* 16.3:1 on bg, 17.1:1 on surface, 13.3:1 on sunken */
-  --c-text-muted: #3f4944;  /* 8.9:1 on bg, 9.3:1 on surface, 7.3:1 on sunken */
-  --c-outline: #6f7973;     /* borders only: 4.3:1 on bg (non-text needs 3:1) */
+  --c-text: #eef4f0;        /* 17.8:1 on bg, 16.7:1 on surface, 14.4:1 on sunken */
+  --c-text-muted: #a6b3ad;  /* 9.2:1 on bg, 8.6:1 on surface, 7.4:1 on sunken */
+  --c-outline: #6a7871;     /* borders only: 4.3:1 on bg, 4.0:1 on surface (non-text needs 3:1) */
+  --c-hairline: rgb(238 244 240 / 0.1); /* decorative separators, never the only cue */
 
-  /* Primary green. Used both as text and as button fill: it passes in both roles. */
-  --c-primary: #0f6b4f;         /* 6.2:1 on bg, 6.5:1 on surface */
-  --c-on-primary: #ffffff;      /* 6.5:1 on primary */
-  --c-primary-soft: #cdefe0;
-  --c-on-primary-soft: #00281b; /* 12.9:1 on primary-soft */
+  /* Primary green. Text on dark, and a button fill with dark text. */
+  --c-primary: #3ee0a1;         /* 11.7:1 on bg, 11.0:1 on surface */
+  --c-on-primary: #03160e;      /* 11.0:1 on primary */
+  --c-primary-soft: #0f3527;
+  --c-on-primary-soft: #c9f7e3; /* 11.5:1 on primary-soft */
 
   /* Danger and warning leave the green family on purpose: an alert told apart from
-     "all good" by a shade of green would be invisible to part of the readers. The
-     amber is the app's tertiary color. Text labels always repeat the meaning. */
-  --c-danger: #b3261e;          /* 6.2:1 on bg, 6.5:1 on surface */
-  --c-on-danger: #ffffff;       /* 6.5:1 on danger */
-  --c-danger-soft: #f9dedc;
-  --c-on-danger-soft: #410e0b;  /* 12.8:1 on danger-soft */
-  --c-warn: #7a4f00;            /* 7.1:1 on surface */
-  --c-warn-soft: #ffddb0;
-  --c-on-warn-soft: #281800;    /* 13.3:1 on warn-soft */
+     "all good" by a shade of green would be invisible to part of the readers. Text
+     labels always repeat the meaning. The red has two values: a bright one for text and
+     marks on dark, and a deeper fill that keeps white text readable. */
+  --c-danger: #ff4b3e;          /* text and marks: 6.0:1 on bg, 5.6:1 on surface */
+  --c-danger-fill: #d4291d;     /* button fill */
+  --c-on-danger: #ffffff;       /* 5.1:1 on danger-fill */
+  --c-danger-soft: #3d1310;
+  --c-on-danger-soft: #ffd8d3;  /* 12.3:1 on danger-soft */
+  --c-warn: #ffb648;            /* 10.7:1 on surface */
+  --c-warn-soft: #3a2908;
+  --c-on-warn-soft: #ffe3b8;    /* 11.3:1 on warn-soft */
 
-  --c-focus: #0f6b4f;
+  --c-focus: #3ee0a1;
 
-  /* System fonts: nothing to download on a slow 3G link, and no font CDN that would
-     learn which IP opened a shared link. */
+  /* Glows: decoration only, never carry meaning on their own. */
+  --glow-danger: 0 0 0 1px rgb(255 75 62 / 0.4), 0 8px 32px rgb(212 41 29 / 0.45);
+  --glow-primary: 0 0 0 1px rgb(62 224 161 / 0.35), 0 8px 28px rgb(62 224 161 / 0.25);
+
+  /* Body text stays on system fonts: nothing to download on a slow 3G link. Headings use
+     Geist and the editorial accents Instrument Serif, both self-hosted by next/font at
+     build time (no font CDN learns which IP opened a shared link). */
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  --font-display: var(--font-geist, var(--font-sans));
+  --font-serif: var(--font-instrument, Georgia, serif);
   --fs-xs: 0.8125rem;
   --fs-sm: 0.9375rem;
   --fs-md: 1rem;
   --fs-lg: 1.25rem;
-  --fs-xl: 1.625rem;
-  --lh-tight: 1.25;
+  --fs-xl: 1.75rem;
+  --fs-2xl: clamp(2.25rem, 5vw, 3.5rem);
+  --fs-hero: clamp(2.75rem, 9vw, 7.5rem);
+  --lh-tight: 1.15;
   --lh-body: 1.5;
   --fw-regular: 400;
   --fw-bold: 650;
+  --tracking-tight: -0.03em;
 
   --sp-1: 0.25rem;
   --sp-2: 0.5rem;
@@ -53,9 +71,12 @@
   --sp-5: 1.5rem;
   --sp-6: 2rem;
   --sp-7: 3rem;
+  --sp-8: 5rem;
+  --sp-9: 8rem;
 
-  --radius-sm: 0.375rem;
-  --radius-md: 0.75rem;
+  --radius-sm: 0.5rem;
+  --radius-md: 1rem;
+  --radius-lg: 1.75rem;
   --radius-pill: 999px;
   --border-w: 1px;
   --border-w-strong: 3px;
@@ -68,13 +89,38 @@
   --side-w: 26rem;         /* dispatch console side panel */
   --page-max: 40rem;       /* one readable column, even on a laptop */
   --page-wide: 72rem;      /* desk reports (fleet view) */
+  --page-xl: 84rem;        /* the landing page */
 
-  --elev-1: 0 1px 2px rgb(23 29 26 / 0.08), 0 1px 3px rgb(23 29 26 / 0.06);
+  --elev-1: 0 1px 0 rgb(238 244 240 / 0.04) inset, 0 1px 2px rgb(0 0 0 / 0.5), 0 8px 24px rgb(0 0 0 / 0.35);
+  --blur: saturate(140%) blur(14px);
   --dur-fast: 120ms;
+  --dur-med: 320ms;
+  --dur-slow: 700ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
   :root {
     --dur-fast: 0ms;
+    --dur-med: 0ms;
+    --dur-slow: 0ms;
+  }
+}
+
+/* A sheet printed at the facility (pre-alert, #68) goes back to black on white. */
+@media print {
+  :root {
+    color-scheme: light;
+    --c-bg: #ffffff;
+    --c-surface: #ffffff;
+    --c-surface-sunken: #eeeeee;
+    --c-text: #000000;
+    --c-text-muted: #333333;
+    --c-outline: #666666;
+    --c-primary: #0f6b4f;
+    --c-danger: #b3261e;
+    --c-warn: #7a4f00;
+    --elev-1: none;
   }
 }
