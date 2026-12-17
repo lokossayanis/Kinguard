@@ -11,6 +11,8 @@ import * as THREE from "three";
 
 export interface CityScene {
   setProgress(p: number): void;
+  /** 0 while the section enters the screen, 1 once pinned: the camera comes down from the sky. */
+  setIntro(v: number): void;
   setActive(active: boolean): void;
   dispose(): void;
 }
@@ -298,6 +300,7 @@ export function createCityScene(canvas: HTMLCanvasElement, opts: { reducedMotion
   const wantLook = new THREE.Vector3();
 
   let progress = 0;
+  let intro = 1;
   let active = true;
   let raf = 0;
   const clock = new THREE.Clock();
@@ -388,6 +391,10 @@ export function createCityScene(canvas: HTMLCanvasElement, opts: { reducedMotion
       wantPos.x += Math.sin(t * 0.15) * 1.5;
       wantPos.z += Math.cos(t * 0.12) * 1.5;
     }
+    // Coming in: higher and further back, then down onto the first shot.
+    const away = 1 - span(intro, 0, 1);
+    wantPos.y += away * 55;
+    wantPos.z += away * 25;
     const ease = opts.reducedMotion ? 1 : 0.06;
     camPos.lerp(wantPos, ease);
     camLook.lerp(wantLook, ease);
@@ -401,6 +408,9 @@ export function createCityScene(canvas: HTMLCanvasElement, opts: { reducedMotion
   return {
     setProgress(p: number) {
       progress = clamp01(p);
+    },
+    setIntro(v: number) {
+      intro = clamp01(v);
     },
     setActive(a: boolean) {
       active = a;

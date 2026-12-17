@@ -36,6 +36,25 @@ export function StoryScene({ children, label, steps }: { children: ReactNode; la
       },
     });
 
+    // The way in: from the moment the section enters the screen until it is pinned, the
+    // city fades in over the end of the hero video and the camera comes down from the sky.
+    let intro = 0;
+    const applyIntro = (v: number) => {
+      intro = v;
+      el.style.setProperty("--in", v.toFixed(4));
+      // The city itself only fades in on the second half of the way in, so the hero's last
+      // caption stays readable over the video.
+      el.style.setProperty("--fade", Math.min(1, Math.max(0, (v - 0.4) / 0.6)).toFixed(4));
+      scene?.setIntro(v);
+    };
+    const enter = ScrollTrigger.create({
+      trigger: el,
+      start: "top bottom",
+      end: "top top",
+      onUpdate: (self) => applyIntro(self.progress),
+    });
+    applyIntro(enter.progress);
+
     const load = new IntersectionObserver(
       async ([entry]) => {
         if (!entry?.isIntersecting || scene) return;
@@ -48,6 +67,7 @@ export function StoryScene({ children, label, steps }: { children: ReactNode; la
           return;
         }
         scene.setProgress(progress);
+        scene.setIntro(intro);
         el.classList.add("story--live");
       },
       { rootMargin: "100% 0px" },
@@ -61,6 +81,7 @@ export function StoryScene({ children, label, steps }: { children: ReactNode; la
     return () => {
       cancelled = true;
       st.kill();
+      enter.kill();
       load.disconnect();
       vis.disconnect();
       scene?.dispose();

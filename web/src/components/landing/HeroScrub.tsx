@@ -40,7 +40,10 @@ export function HeroScrub({ children, src, srcSmall, poster }: { children: React
       onUpdate: (self) => {
         const p = self.progress;
         el.style.setProperty("--p", p.toFixed(4));
-        el.dataset.step = String(Math.min(STEPS - 1, Math.floor(p * STEPS * 1.02)));
+        // The way out: the video dives and fades while the 3D section rises over it.
+        el.style.setProperty("--out", Math.min(1, Math.max(0, (p - 0.7) / 0.26)).toFixed(4));
+        // Title until 12 %, then one caption per fifth of the scroll; the rest is the way out.
+        el.dataset.step = String(p < 0.12 ? 0 : Math.min(STEPS - 1, 1 + Math.floor((p - 0.12) / 0.2)));
         if (v.duration) target = p * (v.duration - 0.05);
       },
     });
