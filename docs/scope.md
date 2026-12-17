@@ -50,7 +50,7 @@ Gozem's interest is a hypothesis: no source shows an emergency button in its app
 
 **In:** witness PWA, Android app (SOS, witness, saved places, SMS fallback, position updates during an incident), report API, incident fusion and confirmation, dispatch map with simulated units and timers, pre-alert sheet (signed 72 h link), relative alert, buyer view (fleet incidents, median delays, export), EN + FR.
 
-**Out (unless the project owner explicitly decides otherwise):** integration with the 166 or AML reception, real fleet tracking, iOS, medical triage or advice, map of pregnant women or any permanent map of vulnerable people, continuous tracking, automatic crash detection, payments, real third-party data.
+**Out (unless the project owner explicitly decides otherwise):** integration with the 112 or 166 call centres or AML reception, real fleet tracking, iOS, medical triage or advice, map of pregnant women or any permanent map of vulnerable people, continuous tracking, automatic crash detection, payments, real third-party data.
 
 ## Open questions (one contact each, before Dec 8 evening)
 
@@ -59,10 +59,20 @@ Gozem's interest is a hypothesis: no source shows an emergency button in its app
 3. **Gozem or its insurer**: is an emergency button for drivers of interest, and who decides?
 4. **Eligibility:** written confirmation from the organizers that Benin is eligible (asked by Victor on Dec 1).
 
+### Answers so far (#60)
+
+**1. The ministry's platform (desk research by Victor, Dec 17).** The Minister of Health, Benjamin Hounkpatin, presented it at the Cyber Africa Forum in Cotonou on Nov 17, 2026, as part of a digital health plan. It is a project, not a running service: the government plans the infrastructure, standards and rules over 18 to 36 months. As described, it links **health facilities to each other**: a facility reports a patient who needs fast care and alerts the referral hospital so it can prepare. It must run on basic equipment, work with poor connectivity, and keep health data on servers in Benin. No source says it takes reports from the public, uses witness positions, or confirms an incident from several reports.
+- **Decision: no refocus.** Fusion and confirmation of witness reports stay our core. Our pre-alert sheet covers the step *before* the first facility (scene → facility), which the ministry's plan does not cover. Position kept: we feed it, we never replace it. In the video, say it is "planned over the next 18 to 36 months" at most, never "it does not work".
+- Constraints we share: KinGuard runs on cheap Android phones and in any browser, and the SMS fallback without data (#76, Shalom) answers poor connectivity once it is merged. Hosting in Benin depends on where we deploy (#29): say it as done only if the servers are in Benin.
+- Sources: [Agence Ecofin, Nov 17](https://www.agenceecofin.com/actualites-numerique/1711-143501-soigner-plus-vite-sauver-davantage-le-pari-numerique-dans-la-sante-au-benin), [Ecofin Agency (EN)](https://www.ecofinagency.com/news-services/1711-60893-benin-plans-digital-health-systems-over-3-years-to-cut-preventable-deaths). Still to do: a human contact to confirm it (Ministry of Health or SAMU).
+
+**2. The emergency numbers (partial, a call by Raoul still needed).** The ARCEP list of short numbers (June 1, 2026) gives **112 to SAMU-BENIN**, 117 to the Police Républicaine, 118 to the fire brigade, 136 to the Ministry of Health and **166 to the Ministry of the Interior**. The CNSR page says the same: SAMU 112, police 117 "or 166, the national green line". Our call buttons said 166, the police line: they now dial **112**. Who answers the 112 and from where, and whether the July 2025 outages of the 166 and 117 were fixed, is still open.
+- Sources: [ARCEP, short numbers, June 2026](https://arcep.bj/wp-content/uploads/2026/06/Num%C3%A9ros-courts-dacc%C3%A8s-aux-services-durgence-ou-dint%C3%A9r%C3%AAt-g%C3%A9n%C3%A9ral-et-aux-services-dassistance.pdf), [CNSR, numéros verts](https://cnsr.bj/contact/numeros-verts).
+
 ## Communication rules
 
 - Figures in the video: **sourced or measured only**. Figures marked *[snippet]* in the report are checked against the original before use.
 - Promise **minutes saved and a facility warned before arrival**, never "lives saved".
-- Never claim to integrate with the 166, to receive AML in Benin, or to replace the ministry's platform. Say we work without operator agreements and feed public tools.
+- Never claim to integrate with the 112 or 166 call centres, to receive AML in Benin, or to replace the ministry's platform. Say we work without operator agreements and feed public tools.
 - Never claim a competitor fails without having checked it.
 - The name "KinGuard" is not unique (other apps use it): always show our logo and tagline with it.

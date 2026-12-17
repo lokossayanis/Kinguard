@@ -35,8 +35,11 @@ import io.github.lokossayanis.kinguard.ui.theme.KinGuardTheme
 
 private enum class Screen { HOME, SETTINGS, REPORT, ACTIVE, PLACES, PLACE_EDIT }
 
-/** Emergency number shown on the call buttons. 166 is the SAMU in Benin (to confirm, #60). */
-private const val EMERGENCY_NUMBER = "166"
+/**
+ * Emergency number shown on the call buttons: 112 is SAMU-BENIN in the ARCEP list of short
+ * numbers (June 2026). 166 belongs to the Ministry of the Interior (police), see #60.
+ */
+private const val EMERGENCY_NUMBER = "112"
 
 
 class MainActivity : AppCompatActivity() {
