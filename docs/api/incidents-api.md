@@ -109,8 +109,13 @@ Until it exists, the screen keeps the state returned by `POST /reports`; nothing
 
 ## Shared links
 
-- `POST /incidents/{id}/share` — `{"audience": "facility" | "relative"}` → `{"path": "/i/{token}", "expires_at": "…"}`.
-- `GET /share/{token}` — public, read-only. `404` bad link, `410` expired, `429` too many wrong links.
+- `POST /incidents/{id}/share` — dispatcher only. `{"audience": "facility" | "relative"}` → `201 {"path": "/i/{token}", "expires_at": "…"}`, valid 72 h.
+- `GET /share/{token}` — public, read-only. `404` bad, forged or unknown link, `410` expired. No per-IP limit on wrong links: the web server calls it for every visitor, so they would share one IP; the link is an HMAC-SHA256 signature and cannot be guessed.
+- Built today: `eta_at`, `facility` and `pre_registered` are always `null` (no routing, no destination facility, no pre-registered sheet yet).
+
+### Relative alert (#75)
+
+When an incident becomes confirmed (fusion, a dispatcher's confirmation, or an assignment), each paired phone that reported **as the victim** gets its saved relative (`trusted_person`) alerted by one SMS: `KinGuard: alerte confirmee pour <name> (<type>). Suivez l'intervention: <web>/i/<token>` (audience `relative`). One SMS per relative per incident; nothing for an incident confirmed more than 10 minutes ago, so a restart does not replay alerts. Needs `KINGUARD_PUBLIC_WEB_URL`. Witnesses' relatives are never alerted.
 
 `GET /share/{token}` answer, as the web page `/i/{token}` reads it (#68, proposal from the web side: `web/src/lib/api/types.ts`, `ShareView`):
 
