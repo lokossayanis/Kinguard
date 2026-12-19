@@ -1,4 +1,6 @@
-"""POST /sms/inbound: signed KG messages become pending reports, nothing else gets in."""
+"""POST /sms/inbound: signed KG messages become reports, nothing else gets in.
+
+The main fixture runs on both stores (Postgres when KINGUARD_TEST_DATABASE_URL is set)."""
 
 from __future__ import annotations
 
@@ -8,7 +10,7 @@ import time
 import pytest
 
 from app.sms.signature import sign
-from tests.api.conftest import make_client
+from tests.api.conftest import PG_URL, make_client, pg_store
 
 OPEN = ("reported", "confirmed", "assigned", "en_route", "arrived")
 
@@ -46,9 +48,19 @@ def post(client, payload: dict, *, key: str = KEY, ts: int | None = None):
     return client.post("/sms/inbound", content=body, headers=headers)
 
 
-@pytest.fixture
-def client():
-    return make_client(smsgate_signing_key=KEY, smsgate_sim_number=2)
+@pytest.fixture(
+    params=[
+        "memory",
+        pytest.param("postgres", marks=pytest.mark.skipif(not PG_URL, reason="no test database")),
+    ]
+)
+def client(request):
+    if request.param == "memory":
+        yield make_client(smsgate_signing_key=KEY, smsgate_sim_number=2)
+        return
+    store = pg_store()
+    yield make_client(store=store, smsgate_signing_key=KEY, smsgate_sim_number=2)
+    store.close()
 
 
 def state(client):
