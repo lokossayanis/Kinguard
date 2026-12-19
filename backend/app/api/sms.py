@@ -15,14 +15,15 @@ from datetime import UTC, datetime
 from typing import Annotated
 
 from fastapi import APIRouter, BackgroundTasks, Header, Request
+from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, ValidationError
 
 from app.api.deps import State
-from app.core.errors import InvalidPayload, NotFound, Unauthorized
+from app.core.errors import InvalidPayload, NotFound, RateLimited, Unauthorized
 from app.core.phones import parse_phone
 from app.sms import signature
 from app.sms.inbound import BadSms, parse
-from app.sms.intake import ACK, HELP, TYPE_FR, PendingSmsReport
+from app.sms.intake import ACK, HELP, TYPE_FR, submit
 from app.sms.sender import SmsError, SmsSender
 from app.state import AppState
 
@@ -72,7 +73,7 @@ async def inbound(
     except ValidationError as exc:
         raise InvalidPayload("Not an SMSGate event") from exc
 
-    if not state.sms_inbox.first_time(event.id):
+    if not state.sms_seen.first_time(event.id):
         return {"status": "duplicate"}
     wanted_sim = state.settings.smsgate_sim_number
     if wanted_sim is not None and sms.simNumber != wanted_sim:
@@ -88,17 +89,17 @@ async def inbound(
     if report is None:
         return {"status": "ignored"}
 
-    state.sms_inbox.add(
-        PendingSmsReport(
-            client_report_id=f"sms-{sms.messageId or event.id}",
-            sender=sender,
-            report=report,
-            received_at=datetime.now(UTC),
-        )
-    )
+    try:
+        # The store is synchronous (psycopg): keep it off the event loop.
+        out = await run_in_threadpool(
+            submit, state, report, sender or sms.sender, sms.messageId or event.id,
+            datetime.now(UTC),
+        )  # fmt: skip
+    except RateLimited:
+        return {"status": "rate_limited"}  # a 2xx, or the gateway would retry it
     logger.info("emergency SMS accepted: %s", report.type)
     _reply(state, tasks, sender, ACK.format(kind=TYPE_FR[report.type]))
-    return {"status": "accepted", "type": report.type}
+    return {"status": "accepted", "type": report.type, "incident_id": out.incident.id}
 
 
 def _reply(state: AppState, tasks: BackgroundTasks, to: str | None, text: str) -> None:

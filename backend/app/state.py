@@ -10,7 +10,7 @@ from app.core.ratelimit import SlidingWindow
 from app.core.sharelinks import share_key
 from app.core.webreporter import reporter_key_secret
 from app.incidents.fusion import FusionParams
-from app.sms.intake import SmsInbox
+from app.sms.seen import SeenEvents
 from app.sms.sender import FakeSender, SmsGateSender, SmsSender
 from app.store import Store
 from app.store.memory import MemoryStore
@@ -29,7 +29,7 @@ class AppState:
     fusion: FusionParams
     position_by_device: SlidingWindow
     sms: SmsSender
-    sms_inbox: SmsInbox
+    sms_seen: SeenEvents
     sms_replies: SlidingWindow  # replies per sender number (each one costs an SMS)
 
 
@@ -76,6 +76,6 @@ def build_state(
             confirm_weight=settings.fusion_confirm_weight,
         ),
         sms=sms or open_sms(settings),
-        sms_inbox=SmsInbox(),
+        sms_seen=SeenEvents(),
         sms_replies=SlidingWindow(settings.sms_replies_per_hour, 3600),
     )

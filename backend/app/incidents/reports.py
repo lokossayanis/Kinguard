@@ -29,8 +29,16 @@ def reporter_key(state: AppState, device: Device | None, client_id: str | None) 
     return web_reporter_key(state.reporter_secret, client_id)
 
 
-def submit(state: AppState, body: ReportIn, device: Device | None, client_ip: str) -> ReportOutcome:
-    key = reporter_key(state, device, body.client_id)
+def submit(
+    state: AppState,
+    body: ReportIn,
+    device: Device | None,
+    client_ip: str,
+    *,
+    reporter: str | None = None,
+) -> ReportOutcome:
+    """``reporter`` is set by channels that identify the sender themselves (SMS, #76)."""
+    key = reporter or reporter_key(state, device, body.client_id)
     # Per sender, and per IP with a high ceiling: in Benin many phones share one carrier IP.
     for limiter, bucket in ((state.report_by_reporter, key), (state.report_by_ip, client_ip)):
         wait = limiter.take(bucket)

@@ -19,3 +19,8 @@ def reporter_key_secret(secret: bytes) -> bytes:
 
 def web_reporter_key(key: bytes, client_id: str) -> str:
     return "web:" + hmac.new(key, client_id.encode(), hashlib.sha256).hexdigest()[:40]
+
+
+def sms_reporter_key(key: bytes, phone_e164: str) -> str:
+    """Same idea for an SMS sender (#76): the number itself is never stored as the key."""
+    return "sms:" + hmac.new(key, phone_e164.encode(), hashlib.sha256).hexdigest()[:40]

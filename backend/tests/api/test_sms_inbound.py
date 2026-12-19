@@ -10,6 +10,8 @@ import pytest
 from app.sms.signature import sign
 from tests.api.conftest import make_client
 
+OPEN = ("reported", "confirmed", "assigned", "en_route", "arrived")
+
 KEY = "signing-key-from-the-app"
 SENDER = "+2290197000002"
 MESSAGE = "KG ACCIDENT 6FR49C89+4C carrefour Etoile Rouge"
@@ -53,14 +55,21 @@ def state(client):
     return client.app.state.kinguard
 
 
-def test_a_kg_sms_becomes_a_pending_report_and_is_acknowledged(client):
+def reports(client):
+    store = state(client).store
+    return [r for d in store.list_incidents(OPEN, 100) for r in store.reports_of(d.incident.id)]
+
+
+def test_a_kg_sms_becomes_a_report_and_is_acknowledged(client):
     r = post(client, event())
     assert r.status_code == 200, r.text
-    assert r.json() == {"status": "accepted", "type": "road_crash"}
-    [pending] = state(client).sms_inbox.reports
-    assert pending.client_report_id == "sms-msg-evt-1"
-    assert pending.sender == SENDER
-    assert pending.report.landmark == "carrefour Etoile Rouge"
+    body = r.json()
+    assert body["status"] == "accepted" and body["type"] == "road_crash"
+    [report] = state(client).store.reports_of(body["incident_id"])
+    assert report.landmark == "carrefour Etoile Rouge"
+    assert report.position.source == "manual"
+    assert report.reporter_key.startswith("sms:")
+    assert SENDER not in report.reporter_key  # only a keyed hash of the number is stored
     [reply] = state(client).sms.outbox
     assert reply.to == SENDER and "alerte recue (accident)" in reply.text
 
@@ -68,14 +77,36 @@ def test_a_kg_sms_becomes_a_pending_report_and_is_acknowledged(client):
 def test_a_retried_webhook_is_counted_once(client):
     assert post(client, event()).json()["status"] == "accepted"
     assert post(client, event()).json() == {"status": "duplicate"}
-    assert len(state(client).sms_inbox.reports) == 1
+    assert len(reports(client)) == 1
+
+
+def test_two_numbers_at_one_place_make_one_incident_with_two_witnesses(client):
+    a = post(client, event(event_id="a")).json()
+    b = post(client, event(event_id="b", sender="+2290197000003")).json()
+    assert a["incident_id"] == b["incident_id"]
+    detail = state(client).store.incident_detail(a["incident_id"])
+    assert len({r.reporter_key for r in detail.reports}) == 2
+
+
+def test_one_number_texting_twice_is_still_one_witness(client):
+    a = post(client, event(event_id="a")).json()
+    b = post(client, event(event_id="b")).json()
+    detail = state(client).store.incident_detail(a["incident_id"])
+    assert a["incident_id"] == b["incident_id"]
+    assert len({r.reporter_key for r in detail.reports}) == 1
+
+
+def test_a_flood_of_sms_from_one_number_is_rate_limited():
+    client = make_client(smsgate_signing_key=KEY, reports_per_10_min_reporter=2)
+    statuses = [post(client, event(event_id=f"e{i}", sim=None)).json()["status"] for i in range(3)]
+    assert statuses == ["accepted", "accepted", "rate_limited"]
 
 
 def test_personal_sms_are_dropped_silently(client):
     other_sim = post(client, event(sim=1, event_id="a")).json()
     not_kg = post(client, event("On mange ensemble ce soir ?", event_id="b")).json()
     assert other_sim == not_kg == {"status": "ignored"}
-    assert state(client).sms_inbox.reports == []
+    assert reports(client) == []
     assert state(client).sms.outbox == []
 
 
@@ -84,20 +115,24 @@ def test_an_unreadable_kg_sms_gets_the_help_text(client):
     assert r.json() == {"status": "rejected", "reason": "unknown_type"}
     [reply] = state(client).sms.outbox
     assert "KG <type> <plus code>" in reply.text
-    assert state(client).sms_inbox.reports == []
+    assert reports(client) == []
 
 
 def test_replies_are_capped_per_sender():
     client = make_client(smsgate_signing_key=KEY, sms_replies_per_hour=2)
     for i in range(4):
         assert post(client, event(event_id=f"e{i}", sim=None)).json()["status"] == "accepted"
-    assert len(state(client).sms_inbox.reports) == 4  # reports are all kept
+    assert len(reports(client)) == 4  # reports are all kept
     assert len(state(client).sms.outbox) == 2  # replies are not
 
 
 def test_old_local_numbers_are_normalised(client):
-    post(client, event(sender="97000002"))
-    assert state(client).sms_inbox.reports[0].sender == "+2290197000002"
+    old = post(client, event(event_id="a", sender="97000002")).json()
+    new = post(client, event(event_id="b")).json()
+    detail = state(client).store.incident_detail(old["incident_id"])
+    assert old["incident_id"] == new["incident_id"]
+    assert len({r.reporter_key for r in detail.reports}) == 1  # same person, same key
+    assert state(client).sms.outbox[0].to == "+2290197000002"
 
 
 def test_other_gateway_events_are_ignored(client):
@@ -116,7 +151,7 @@ def test_unsigned_or_forged_calls_are_refused(client, tamper):
     r = tamper(client)
     assert r.status_code == 401
     assert r.json()["error"]["code"] == "unauthorized"
-    assert state(client).sms_inbox.reports == []
+    assert reports(client) == []
 
 
 def test_a_signed_call_that_is_not_an_event_is_invalid(client):

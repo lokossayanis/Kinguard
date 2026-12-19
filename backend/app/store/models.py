@@ -70,7 +70,7 @@ class Position:
 @dataclass(frozen=True, slots=True)
 class Report:
     id: str
-    reporter_key: str  # "dev:<device id>" or "web:<hmac of the PWA id>"
+    reporter_key: str  # "dev:<device id>", "web:<hmac of the PWA id>" or "sms:<hmac of the number>"
     client_report_id: str  # UUID chosen by the phone; retries reuse it
     type: IncidentType
     role: ReporterRole

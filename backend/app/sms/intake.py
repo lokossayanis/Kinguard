@@ -1,20 +1,24 @@
 """What happens to an emergency SMS once the webhook has verified it (#76).
 
-Until ``POST /reports`` exists (#62), accepted SMS wait in memory in ``SmsInbox.reports``,
-each with a ``client_report_id`` that will make the hand-over idempotent. The sender gets
-a short reply: an acknowledgement, or a help text when a KG message cannot be read.
+It goes through the same service as ``POST /reports`` (``app.incidents.reports.submit``):
+same rate limits, same fusion into incidents. The sender counts like a web witness, keyed
+on a hash of their number. The sender gets a short reply: an acknowledgement, or a help
+text when a KG message cannot be read.
 """
 
 from __future__ import annotations
 
-import threading
-from collections import OrderedDict
-from dataclasses import dataclass, field
+import uuid
 from datetime import datetime
 
+from app.core.webreporter import sms_reporter_key
+from app.incidents import reports
+from app.incidents.schemas import PositionIn, ReportIn
 from app.sms.inbound import SmsReport
+from app.state import AppState
+from app.store import ReportOutcome
 
-MAX_SEEN_EVENTS = 10_000
+_ID_NAMESPACE = uuid.uuid5(uuid.NAMESPACE_URL, "https://kinguard/sms")
 
 TYPE_FR = {
     "road_crash": "accident",
@@ -34,30 +38,24 @@ HELP = (
 )
 
 
-@dataclass(frozen=True, slots=True)
-class PendingSmsReport:
-    client_report_id: str  # "sms-<gateway message id>", the key for POST /reports (#62)
-    sender: str | None  # E.164, None when the number could not be read
-    report: SmsReport
-    received_at: datetime
+def submit(
+    state: AppState, sms: SmsReport, sender: str, message_id: str, received_at: datetime
+) -> ReportOutcome:
+    """Record the SMS as a report. Raises RateLimited like ``POST /reports``.
 
-
-@dataclass
-class SmsInbox:
-    reports: list[PendingSmsReport] = field(default_factory=list)
-    _seen: OrderedDict[str, None] = field(default_factory=OrderedDict)
-    _lock: threading.Lock = field(default_factory=threading.Lock)
-
-    def first_time(self, event_id: str) -> bool:
-        """False for a webhook the gateway already delivered (it retries until a 2xx)."""
-        with self._lock:
-            if event_id in self._seen:
-                return False
-            self._seen[event_id] = None
-            if len(self._seen) > MAX_SEEN_EVENTS:
-                self._seen.popitem(last=False)
-            return True
-
-    def add(self, pending: PendingSmsReport) -> None:
-        with self._lock:
-            self.reports.append(pending)
+    ``sender`` is the E.164 number, or the raw sender string when it is not a number.
+    ``message_id`` makes a resent SMS land on the same report (stable UUID from it).
+    """
+    key = sms_reporter_key(state.reporter_secret, sender)
+    body = ReportIn(
+        type=sms.type,
+        position=PositionIn(
+            lat=sms.lat, lon=sms.lon, accuracy_m=sms.accuracy_m, source="manual",
+            fixed_at=received_at,
+        ),
+        landmark=sms.landmark,
+        role="witness",
+        client_report_id=uuid.uuid5(_ID_NAMESPACE, message_id),
+    )  # fmt: skip
+    # All SMS reach us from the gateway's IP: the per-IP bucket is the sender's instead.
+    return reports.submit(state, body, None, key, reporter=key)
