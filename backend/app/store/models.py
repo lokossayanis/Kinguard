@@ -4,6 +4,15 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import datetime
+from typing import Literal
+
+DeviceRole = Literal["public", "partner", "responder", "dispatcher"]
+IncidentType = Literal["road_crash", "childbirth", "injury", "fire", "flood", "other"]
+PositionSource = Literal["gps", "network", "saved_place", "manual"]
+ReporterRole = Literal["witness", "victim"]
+IncidentState = Literal[
+    "reported", "confirmed", "assigned", "en_route", "arrived", "closed", "dismissed"
+]
 
 
 @dataclass(frozen=True, slots=True)
@@ -38,7 +47,98 @@ class Device:
     locale: str
     created_at: datetime
     revoked_at: datetime | None = None
+    role: DeviceRole = "public"
+    reputation: float = 1.0  # weight of this device's reports, lowered by dismissals (#71)
 
     @property
     def active(self) -> bool:
         return self.revoked_at is None
+
+
+# reports and incidents (#62) ---------------------------------------------------------------
+@dataclass(frozen=True, slots=True)
+class Position:
+    """Modelled on AML: where, how precise, from what, and when the fix was taken."""
+
+    lat: float
+    lon: float
+    accuracy_m: float
+    source: PositionSource
+    fixed_at: datetime
+
+
+@dataclass(frozen=True, slots=True)
+class Report:
+    id: str
+    reporter_key: str  # "dev:<device id>" or "web:<hmac of the PWA id>"
+    client_report_id: str  # UUID chosen by the phone; retries reuse it
+    type: IncidentType
+    role: ReporterRole
+    position: Position
+    received_at: datetime
+    device_id: str | None = None  # None for the web (PWA)
+    landmark: str | None = None
+    saved_place: str | None = None  # label only ("Home"), never the stored coordinates
+    incident_id: str | None = None  # set by the store when the report is recorded
+
+
+@dataclass(frozen=True, slots=True)
+class Incident:
+    id: str
+    type: IncidentType
+    state: IncidentState
+    lat: float
+    lon: float
+    radius_m: float
+    confidence: float
+    opened_at: datetime
+    updated_at: datetime
+    unit_id: str | None = None  # the unit assigned by the dispatcher (#64)
+
+
+@dataclass(frozen=True, slots=True)
+class Unit:
+    """A (simulated) ambulance on the dispatch map."""
+
+    id: str
+    name: str
+    lat: float | None = None
+    lon: float | None = None
+    position_at: datetime | None = None
+    available: bool = True
+
+
+@dataclass(frozen=True, slots=True)
+class IncidentEvent:
+    state: IncidentState
+    at: datetime
+    device_id: str | None = None  # who caused it: a reporter, a dispatcher, a responder
+
+
+@dataclass(frozen=True, slots=True)
+class TrackedPosition:
+    """A position update from a phone during an open incident (victim being transported)."""
+
+    position: Position
+    device_id: str | None
+    received_at: datetime
+
+
+@dataclass(frozen=True, slots=True)
+class IncidentDetail:
+    """Everything the dispatch map shows for one incident."""
+
+    incident: Incident
+    reports: list[Report]
+    events: list[IncidentEvent]
+    last_position: TrackedPosition | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class ReportOutcome:
+    """What ``POST /reports`` answers. ``created`` is False for a retry of a known report."""
+
+    report_id: str
+    incident: Incident
+    confirmations: int  # distinct reporters on the incident
+    created: bool

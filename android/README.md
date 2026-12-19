@@ -34,6 +34,25 @@ CI (`.github/workflows/android.yml`) runs lint, unit tests and the debug build o
 
 Run the backend with `KINGUARD_DEV_PAIRING_CODE=true` (see [backend/README.md](../backend/README.md)): its log prints a pairing code. On the pairing screen of a debug build, set the server address (emulator: `http://10.0.2.2:8000`; real phone on the same Wi-Fi: `http://<laptop IP>:8000`), type the code, tap **Connect**.
 
+## Emergency screens (#69)
+
+- **Home**: SOS (the person holding the phone needs help, `role: victim`) and **I'm a witness** (`role: witness`), the incident in progress on top, **My places**. A second tap on SOS while an incident is open opens it instead of sending a duplicate.
+- **Report**: type (six big tiles), position found when the screen opens with its accuracy and source, warning above 300 m, **I'm at a saved place** (its position and directions are sent instead), optional landmark, **Send** pinned at the bottom, **Call SAMU 112** opens the dialer (no `CALL_PHONE`).
+- **My places**: add (position taken where the person stands), edit, delete with confirmation.
+- **Emergency in progress**: state in words, steps ticked, unit and ETA, number of reports, "Not sent yet: no network" while queued, **I'm safe, close** (the alert stays with the responders).
+- The location permission is asked the first time a position is needed, never at start-up; coarse alone is accepted.
+
+The screens only talk to the interfaces of `emergency/Contracts.kt`. The implementations in `emergency/interim/` are simple stand-ins so the flow works today; **#71 (Raoul) replaces them** in `AppContainer.kt` without touching the screens:
+
+| Interface | Interim (#69) | Target (#71) |
+|---|---|---|
+| `Locator` | platform `LocationManager`, GPS + network in parallel, stops at 50 m or 20 s | Fused Location Provider |
+| `SavedPlacesStore` | JSON list in a DataStore file | Room |
+| `ReportSender` | sends at once, retries every 15 s for 1 h while the process lives, same `client_report_id` | Room queue + WorkManager, SMS fallback (#76) |
+| `IncidentTracker` | in memory, refresh by `GET /devices/me/incidents/{id}` (proposed in [incidents-api.md](../docs/api/incidents-api.md)) | survives process death, foreground service for position updates |
+
+Tested on the emulator against the local backend: witness report with GPS and landmark, SOS from a saved place (`source: saved_place`, label, directions as landmark), report sent offline then delivered when the network comes back.
+
 ## Privacy rules for what comes next
 
 - Location: `ACCESS_FINE_LOCATION` only, read when the person sends an alert; a foreground service sends updates only while an incident is open. Never background location outside an incident.
@@ -97,7 +116,9 @@ app/src/main/java/io/github/lokossayanis/kinguard/
   data/settings/                         DataStore settings, countries, phone normalization
   data/SettingsSync.kt                   pushes changed settings (tested with MockWebServer)
   sync/SyncWorker.kt                     WorkManager retry path
-  ui/                                    Compose screens: pairing, home, settings
+  emergency/                             model, payload builder, contracts with #71 (tested)
+  emergency/interim/                     stand-in implementations until #71
+  ui/                                    Compose screens: pairing, home, report, places, active incident, settings
 ```
 
 ## Libraries

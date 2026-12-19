@@ -1,0 +1,26 @@
+/* Buyer view (#70): a desk report, wider than the reading column. */
+.page--wide { max-width: var(--page-wide); }
+
+.fleet__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--sp-4); }
+.fleet__period { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--sp-3); }
+
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: var(--sp-3); }
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  padding: var(--sp-4);
+  background: var(--c-surface);
+  border-radius: var(--radius-md);
+  box-shadow: var(--elev-1);
+}
+.tile__value { font-size: var(--fs-xl); font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
+.tile__label { color: var(--c-text-muted); font-size: var(--fs-sm); }
+
+.table-wrap { overflow-x: auto; background: var(--c-surface); border-radius: var(--radius-md); box-shadow: var(--elev-1); }
+.table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+.table caption { text-align: left; padding: var(--sp-3) var(--sp-4); font-weight: var(--fw-bold); }
+.table th, .table td { padding: var(--sp-2) var(--sp-4); text-align: left; border-top: var(--border-w) solid var(--c-surface-sunken); vertical-align: top; }
+.table th { font-size: var(--fs-xs); color: var(--c-text-muted); }
+.table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.table code { font-size: var(--fs-xs); }

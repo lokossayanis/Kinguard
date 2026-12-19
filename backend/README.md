@@ -1,9 +1,9 @@
 # KinGuard backend
 
-FastAPI service for emergency reports. Today it holds the base kept from the anti-scam
-version: settings, error envelope, device pairing and tokens, rate limits and signed links.
-Reports, incident fusion and the dispatcher routes come next (#62–#64); the draft contract
-is [docs/api/incidents-api.md](../docs/api/incidents-api.md).
+FastAPI service for emergency reports. It holds the base kept from the anti-scam version
+(settings, error envelope, device pairing and tokens, rate limits, signed links) and
+`POST /reports` (#62) with incident fusion and confirmation (#63), and the dispatch map and
+dispatcher actions (#64). The contract is [docs/api/incidents-api.md](../docs/api/incidents-api.md).
 
 ## Run it
 
@@ -27,6 +27,16 @@ curl -X POST localhost:8000/admin/pairing-codes -H "X-Admin-Token: $KINGUARD_ADM
 
 In the app, set the server address to `http://<this computer's IP>:8000` (same Wi-Fi) and
 type the code. This replaces `android/tools/mock_backend.py`.
+
+A dispatch console for the demo: pair a device (code above), then give it the role and
+create a unit:
+
+```bash
+curl -X PUT localhost:8000/admin/devices/<device_id>/role -H "X-Admin-Token: $KINGUARD_ADMIN_TOKEN" \
+     -H "Content-Type: application/json" -d '{"role": "dispatcher"}'
+curl -X PUT localhost:8000/admin/units/amb-1 -H "X-Admin-Token: $KINGUARD_ADMIN_TOKEN" \
+     -H "Content-Type: application/json" -d '{"name": "Ambulance 1", "lat": 6.37, "lon": 2.41}'
+```
 
 ## Tests
 
@@ -53,10 +63,17 @@ CI (`.github/workflows/backend.yml`) runs both on every pull request touching `b
 ```
 app/main.py        composition: settings → state → routers
 app/core/          settings, error envelope, tokens, rate limiter, signed links, phone numbers
-app/api/           HTTP only. public.py (no token) · device.py (CurrentDevice) · admin.py (RequireAdmin)
+app/api/           HTTP only. public.py (no token) · reports.py (OptionalDevice) ·
+                   dispatch.py (Dispatcher, Confirmer, CrewOrDispatcher) ·
+                   device.py (CurrentDevice) · admin.py (RequireAdmin)
 app/ingest/        pairing and device settings
+app/incidents/     reports · fusion.py and states.py (pure rules, shared by both stores) ·
+                   dispatch.py (map and actions)
 app/store/         storage interface; memory.py, postgres.py (Supabase)
-migrations/        SQL, applied in name order, never edited after the first deployment
+migrations/        SQL, applied in name order, never edited after the first deployment.
+                   v2 adds PostGIS (schema `extensions`, as on Supabase) and the tables
+                   reports, incidents, incident_events, units, facilities; v3 the
+                   assigned unit and incident_positions
 ```
 
 ## Rules this code keeps
@@ -74,6 +91,14 @@ migrations/        SQL, applied in name order, never edited after the first depl
 ## Known limits (honest list)
 
 - `KINGUARD_STORE=memory` loses everything on restart; use `postgres` for anything real.
-- Rate limits are process-local (one instance).
+- Rate limits are process-local (one instance). Behind a reverse proxy, start uvicorn with
+  `--proxy-headers --forwarded-allow-ips=<proxy IP>`, otherwise every report shares the
+  proxy's IP and the per-IP limit on `POST /reports` counts all witnesses together.
+- Fusion takes one Postgres advisory lock per report, so reports are fused one at a time
+  across the whole city. Milliseconds per report: fine far beyond the demo; a lock per
+  area is the fix if it ever matters. Incidents are never merged: a third report between
+  two nearby incidents joins the nearest one.
+- A web (PWA) witness is identified by a `client_id` it chooses: clearing the browser
+  storage makes a new witness. Anti-hoax weighting (#71) must not trust web reports alone.
 - Signed links (`app/core/sharelinks.py`) are stateless: they cannot be revoked before
   their 72 h expiry. A table is the fix if needed.

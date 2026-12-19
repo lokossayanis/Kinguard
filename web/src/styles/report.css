@@ -1,0 +1,60 @@
+/* Witness PWA (#67). Big targets: it is used in the street, in a hurry, one-handed. */
+.report__title { font-size: var(--fs-xl); }
+
+.report {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+}
+
+.report__step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.report__step > legend { margin-bottom: var(--sp-3); padding: 0; }
+
+.types {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-3);
+}
+@media (min-width: 30rem) {
+  .types { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.type {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  min-height: var(--type-min);
+  padding: var(--sp-3);
+  text-align: center;
+  font-weight: var(--fw-bold);
+  background: var(--c-surface);
+  color: var(--c-text);
+  border: var(--border-w-strong) solid var(--c-surface-sunken);
+  border-radius: var(--radius-md);
+  box-shadow: var(--elev-1);
+  cursor: pointer;
+  transition: border-color var(--dur-fast) ease-out;
+}
+.type__icon { color: var(--c-danger); }
+.type--on {
+  border-color: var(--c-danger);
+  background: var(--c-danger-soft);
+  color: var(--c-on-danger-soft);
+}
+/* The radio is hidden; its focus ring moves to the card around it. */
+.type:has(input:focus-visible) {
+  outline: var(--focus-w) solid var(--c-focus);
+  outline-offset: var(--focus-w);
+}
+
+.report-done { gap: var(--sp-3); }

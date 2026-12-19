@@ -1,4 +1,5 @@
 """Authorization lives in the handler signature: ``CurrentDevice`` or ``RequireAdmin``.
+``OptionalDevice`` is for public routes that also accept a device token (``POST /reports``).
 
 A test (tests/api/test_routes.py) lists every mounted route and fails if one is neither
 declared public nor guarded by one of these.
@@ -10,10 +11,11 @@ from typing import Annotated
 
 from fastapi import Depends, Header, Request
 
-from app.core.errors import NotFound, Unauthorized
+from app.core.errors import Forbidden, NotFound, Unauthorized
 from app.core.security import TOKEN_PREFIX, hash_token, same_secret
 from app.state import AppState
 from app.store import Device
+from app.store.models import DeviceRole
 
 
 def get_state(request: Request) -> AppState:
@@ -36,6 +38,20 @@ def current_device(state: State, authorization: Annotated[str | None, Header()] 
     return device
 
 
+def optional_device(
+    state: State, authorization: Annotated[str | None, Header()] = None
+) -> Device | None:
+    """No header: anonymous (web). A header that is wrong is a 401, never anonymous: the
+    app must learn that it has to pair again rather than lose its device identity."""
+    if authorization is None:
+        return None
+    return current_device(state, authorization)
+
+
+def client_ip(request: Request) -> str:
+    return request.client.host if request.client else "unknown"
+
+
 def require_admin(state: State, x_admin_token: Annotated[str | None, Header()] = None) -> None:
     expected = state.settings.admin_token
     if expected is None:
@@ -44,5 +60,22 @@ def require_admin(state: State, x_admin_token: Annotated[str | None, Header()] =
         raise Unauthorized("Missing or invalid admin token")
 
 
+def require_role(*roles: DeviceRole):
+    """A device token whose device has one of ``roles`` (set with PUT /admin/devices/…)."""
+
+    def check(device: Annotated[Device, Depends(current_device)]) -> Device:
+        if device.role not in roles:
+            raise Forbidden("This device cannot do that")
+        return device
+
+    return Annotated[Device, Depends(check)]
+
+
 CurrentDevice = Annotated[Device, Depends(current_device)]
+OptionalDevice = Annotated[Device | None, Depends(optional_device)]
+Dispatcher = require_role("dispatcher")
+# Manual confirmation: a dispatcher or a trusted responder on the scene.
+Confirmer = require_role("dispatcher", "responder", "partner")
+# Crew progress (en route, arrived, closed): the dispatcher or the ambulance crew.
+CrewOrDispatcher = require_role("dispatcher", "responder")
 RequireAdmin = Depends(require_admin)
