@@ -4,10 +4,10 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from fastapi import APIRouter, Path, Query, Response, status
+from fastapi import APIRouter, BackgroundTasks, Path, Query, Response, status
 
 from app.api.deps import Confirmer, CrewOrDispatcher, CurrentDevice, Dispatcher, State
-from app.incidents import dispatch, states
+from app.incidents import alerts, dispatch, states
 from app.incidents.schemas import (
     AssignIn,
     IncidentOut,
@@ -36,8 +36,12 @@ def get_incident(incident_id: IncidentId, state: State, device: Dispatcher) -> I
 
 
 @router.post("/incidents/{incident_id}/confirm")
-def confirm(incident_id: IncidentId, state: State, device: Confirmer) -> IncidentOut:
-    return dispatch.act(state, incident_id, states.Confirm(), device)
+def confirm(
+    incident_id: IncidentId, state: State, device: Confirmer, tasks: BackgroundTasks
+) -> IncidentOut:
+    out = dispatch.act(state, incident_id, states.Confirm(), device)
+    tasks.add_task(alerts.alert_relatives, state, incident_id)  # #75
+    return out
 
 
 @router.post("/incidents/{incident_id}/dismiss")
@@ -47,9 +51,15 @@ def dismiss(incident_id: IncidentId, state: State, device: Dispatcher) -> Incide
 
 @router.post("/incidents/{incident_id}/assign")
 def assign(
-    incident_id: IncidentId, body: AssignIn, state: State, device: Dispatcher
+    incident_id: IncidentId,
+    body: AssignIn,
+    state: State,
+    device: Dispatcher,
+    tasks: BackgroundTasks,
 ) -> IncidentOut:
-    return dispatch.act(state, incident_id, states.Assign(body.unit_id), device)
+    out = dispatch.act(state, incident_id, states.Assign(body.unit_id), device)
+    tasks.add_task(alerts.alert_relatives, state, incident_id)  # assign confirms too (#75)
+    return out
 
 
 @router.post("/incidents/{incident_id}/state")

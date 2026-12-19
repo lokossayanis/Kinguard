@@ -51,6 +51,10 @@ class Settings(BaseSettings):
     # Dev only: create a demo account and log a pairing code at startup.
     dev_pairing_code: bool = False
 
+    # Public URL of the web (no trailing slash): links sent by SMS point to {url}/i/{token}.
+    # Unset = no relative alert is sent (#75).
+    public_web_url: str | None = Field(default=None, pattern=r"^https?://[^/\s]+$")
+
     # SMS (docs/sms-provider.md). "fake" keeps messages in memory (tests, demo replay).
     sms_provider: Literal["fake", "smsgate"] = "fake"
     smsgate_url: str = "https://api.sms-gate.app/3rdparty/v1"

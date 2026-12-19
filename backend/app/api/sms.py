@@ -21,6 +21,7 @@ from pydantic import BaseModel, ValidationError
 from app.api.deps import State
 from app.core.errors import InvalidPayload, NotFound, RateLimited, Unauthorized
 from app.core.phones import parse_phone
+from app.incidents import alerts
 from app.sms import signature
 from app.sms.inbound import BadSms, parse
 from app.sms.intake import ACK, HELP, TYPE_FR, submit
@@ -98,6 +99,8 @@ async def inbound(
     except RateLimited:
         return {"status": "rate_limited"}  # a 2xx, or the gateway would retry it
     logger.info("emergency SMS accepted: %s", report.type)
+    if out.incident.state in alerts.ALERTABLE:  # fusion may have just confirmed it (#75)
+        tasks.add_task(alerts.alert_relatives, state, out.incident.id)
     _reply(state, tasks, sender, ACK.format(kind=TYPE_FR[report.type]))
     return {"status": "accepted", "type": report.type, "incident_id": out.incident.id}
 
