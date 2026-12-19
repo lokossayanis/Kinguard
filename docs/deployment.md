@@ -8,6 +8,23 @@ Two services on [Deployxa](https://deployxa.com), each built from its own Docker
 | Web | `web/` | [web/Dockerfile](../web/Dockerfile) (Node 22, `next start`) | `$PORT`, 3000 by default |
 | Database | Supabase | apply `backend/migrations/*.sql` in order | |
 
+## Live
+
+| Service | URL | Deployxa project |
+|---|---|---|
+| API | https://kinguard-backend.deployxa.online | `kinguard-backend` |
+| Web | https://kinguard-web.deployxa.online | `kinguard-web` |
+
+Since Dec 19, 2026, the API runs with `KINGUARD_STORE=memory` until the Supabase connection string is set: data is lost on every restart or redeploy. The admin token (pairing codes for the dispatch console) is in the project's environment settings on the Deployxa dashboard.
+
+## Deployxa settings that matter
+
+- **Health check path:** set it to `/health` on the API project. The default `/` answers 404 on the API, so every release would fail its health check.
+- **Build strategy:** `dockerfile`.
+- **CORS:** give `KINGUARD_CORS_ORIGINS` as plain comma-separated URLs. A JSON value loses its quotes on the way to the container and the API refuses to start.
+- The Next.js build appends settings to a variable named `nextConfig` in `web/next.config.ts`: keep that name.
+- A failed start rolls back to the previous release. Once, the rollback left the project in "Ingress recovery requires operator attention" and refused every new deployment; a new project was the way out.
+
 ## 1. Database
 
 On the Supabase project, apply the migrations in order (SQL editor or `psql`), then check row-level security:
