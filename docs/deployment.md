@@ -34,7 +34,7 @@ deployxa env set KINGUARD_SECRET_KEY "$(python3 -c 'import secrets; print(secret
 deployxa env set KINGUARD_ADMIN_TOKEN "$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')"
 deployxa env set KINGUARD_STORE postgres
 deployxa env set KINGUARD_DATABASE_URL "<Supabase connection string>"
-deployxa env set KINGUARD_CORS_ORIGINS '["https://<web URL>"]'
+deployxa env set KINGUARD_CORS_ORIGINS "https://<web URL>"   # comma-separated if several
 deployxa deploy         # again, so the variables are in the running container
 ```
 
