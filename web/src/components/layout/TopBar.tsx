@@ -4,7 +4,10 @@ import { LanguageSwitch } from "./LanguageSwitch";
 export function TopBar({ lang, t }: { lang: Lang; t: Messages }) {
   return (
     <header className="topbar">
-      <span className="brand">{t.brand}</span>
+      <a href={`/?lang=${lang}`} className="brand">
+        <span className="brand__mark" aria-hidden="true" />
+        {t.brand}
+      </a>
       <LanguageSwitch lang={lang} t={t} />
     </header>
   );

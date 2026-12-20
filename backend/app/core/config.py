@@ -6,11 +6,12 @@ values (limits, mode switches) have defaults.
 
 from __future__ import annotations
 
+import json
 from functools import lru_cache
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import Field, SecretStr, model_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic import Field, SecretStr, field_validator, model_validator
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
 class Settings(BaseSettings):
@@ -27,7 +28,9 @@ class Settings(BaseSettings):
     store: Literal["memory", "postgres"] = "memory"
     database_url: SecretStr | None = None
 
-    cors_origins: list[str] = Field(default_factory=list)
+    # JSON list (["https://a", "https://b"]) or comma-separated (https://a,https://b): some
+    # hosts mangle the quotes of a JSON value on the way to the container (Deployxa, #29).
+    cors_origins: Annotated[list[str], NoDecode] = Field(default_factory=list)
     pair_failures_per_10_min: int = Field(default=5, ge=1, le=100)
     # Wrong shared links per IP: high enough for a family on one Wi-Fi, low against guessing.
     share_failures_per_10_min: int = Field(default=20, ge=1, le=1000)
@@ -54,6 +57,16 @@ class Settings(BaseSettings):
     # Public URL of the web (no trailing slash): links sent by SMS point to {url}/i/{token}.
     # Unset = no relative alert is sent (#75).
     public_web_url: str | None = Field(default=None, pattern=r"^https?://[^/\s]+$")
+
+    @field_validator("cors_origins", mode="before")
+    @classmethod
+    def _origins(cls, value: object) -> object:
+        if not isinstance(value, str):
+            return value
+        value = value.strip()
+        if value.startswith("["):
+            return json.loads(value)
+        return [o.strip() for o in value.split(",") if o.strip()]
 
     # SMS (docs/sms-provider.md). "fake" keeps messages in memory (tests, demo replay).
     sms_provider: Literal["fake", "smsgate"] = "fake"
