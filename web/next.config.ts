@@ -16,16 +16,20 @@ const securityHeaders = [
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(self)" },
 ];
 
-const config: NextConfig = {
+// Named nextConfig: Deployxa appends build settings to a variable of that name (#29).
+const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
+      // Landing media hold no personal data: let the browser keep them for an hour, or the hero
+      // video would download again on every visit. Short enough for a new cut to show up.
+      { source: "/media/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=3600, stale-while-revalidate=86400" }] },
       // The service worker must always be fetched fresh, or a fix would never reach phones.
       { source: "/sw.js", headers: [{ key: "Service-Worker-Allowed", value: "/" }] },
     ];
   },
 };
 
-export default config;
+export default nextConfig;
