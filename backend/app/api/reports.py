@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Request, Response, status
+from fastapi import APIRouter, BackgroundTasks, Request, Response, status
 
 from app.api.deps import OptionalDevice, State, client_ip
-from app.incidents import reports
+from app.incidents import alerts, reports
 from app.incidents.schemas import ReportIn, ReportOut
 
 router = APIRouter(tags=["reports"])
@@ -13,9 +13,16 @@ router = APIRouter(tags=["reports"])
 
 @router.post("/reports", status_code=status.HTTP_201_CREATED)
 def create_report(
-    body: ReportIn, request: Request, response: Response, state: State, device: OptionalDevice
+    body: ReportIn,
+    request: Request,
+    response: Response,
+    state: State,
+    device: OptionalDevice,
+    tasks: BackgroundTasks,
 ) -> ReportOut:
     out = reports.submit(state, body, device, client_ip(request))
+    if out.incident.state in alerts.ALERTABLE:  # fusion may have just confirmed it (#75)
+        tasks.add_task(alerts.alert_relatives, state, out.incident.id)
     if not out.created:
         response.status_code = status.HTTP_200_OK  # a retry of a report we already have
     return ReportOut(

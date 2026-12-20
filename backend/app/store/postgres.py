@@ -189,6 +189,10 @@ class PostgresStore:
         )
         return _device(row) if row else None
 
+    def get_device(self, device_id: str) -> Device | None:
+        row = self._one(f"select {DEVICE_SELECT} from devices where id = %s", (device_id,))
+        return _device(row) if row else None
+
     def set_device_role(self, device_id: str, role: DeviceRole) -> bool:
         return bool(self._exec("update devices set role = %s where id = %s", (role, device_id)))
 

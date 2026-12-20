@@ -30,6 +30,7 @@ class AppState:
     position_by_device: SlidingWindow
     sms: SmsSender
     sms_seen: SeenEvents
+    relatives_alerted: SeenEvents  # "incident:phone" already alerted (#75)
     sms_replies: SlidingWindow  # replies per sender number (each one costs an SMS)
 
 
@@ -77,5 +78,6 @@ def build_state(
         ),
         sms=sms or open_sms(settings),
         sms_seen=SeenEvents(),
+        relatives_alerted=SeenEvents(),
         sms_replies=SlidingWindow(settings.sms_replies_per_hour, 3600),
     )

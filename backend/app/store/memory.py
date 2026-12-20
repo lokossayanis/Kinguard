@@ -90,6 +90,10 @@ class MemoryStore:
                 None,
             )
 
+    def get_device(self, device_id: str) -> Device | None:
+        with self._lock:
+            return self._devices.get(device_id)
+
     def set_device_role(self, device_id: str, role: DeviceRole) -> bool:
         with self._lock:
             device = self._devices.get(device_id)
