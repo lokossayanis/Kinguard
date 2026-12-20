@@ -16,7 +16,8 @@ const securityHeaders = [
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(self)" },
 ];
 
-const config: NextConfig = {
+// Named nextConfig: Deployxa appends build settings to a variable of that name (#29).
+const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   async headers() {
@@ -31,4 +32,4 @@ const config: NextConfig = {
   },
 };
 
-export default config;
+export default nextConfig;

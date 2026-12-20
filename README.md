@@ -79,7 +79,7 @@ Details: [docs/architecture.md](docs/architecture.md).
 | Mobile | Native Android app (Kotlin, Jetpack Compose), Fused Location Provider |
 | Web | Next.js: dispatch map, pre-alert sheet, PWA for witnesses |
 | Alerts | SMS provider *(to be chosen)* |
-| Hosting | Deployxa |
+| Hosting | Deployxa, one Docker image per service ([deployment guide](docs/deployment.md)) |
 
 ## Repository layout
 
