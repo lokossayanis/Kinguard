@@ -10,6 +10,8 @@ from app.core.ratelimit import SlidingWindow
 from app.core.sharelinks import share_key
 from app.core.webreporter import reporter_key_secret
 from app.incidents.fusion import FusionParams
+from app.sms.seen import SeenEvents
+from app.sms.sender import FakeSender, SmsGateSender, SmsSender
 from app.store import Store
 from app.store.memory import MemoryStore
 
@@ -26,6 +28,9 @@ class AppState:
     report_by_ip: SlidingWindow
     fusion: FusionParams
     position_by_device: SlidingWindow
+    sms: SmsSender
+    sms_seen: SeenEvents
+    sms_replies: SlidingWindow  # replies per sender number (each one costs an SMS)
 
 
 def open_store(settings: Settings) -> Store:
@@ -37,7 +42,21 @@ def open_store(settings: Settings) -> Store:
     return PostgresStore(settings.database_url.get_secret_value())
 
 
-def build_state(settings: Settings, store: Store | None = None) -> AppState:
+def open_sms(settings: Settings) -> SmsSender:
+    if settings.sms_provider == "fake":
+        return FakeSender()
+    assert settings.smsgate_username and settings.smsgate_password  # checked by Settings
+    return SmsGateSender(
+        base_url=settings.smsgate_url,
+        username=settings.smsgate_username,
+        password=settings.smsgate_password.get_secret_value(),
+        sim_number=settings.smsgate_sim_number,
+    )
+
+
+def build_state(
+    settings: Settings, store: Store | None = None, sms: SmsSender | None = None
+) -> AppState:
     secret = settings.secret_key.get_secret_value().encode()
     return AppState(
         settings=settings,
@@ -56,4 +75,7 @@ def build_state(settings: Settings, store: Store | None = None) -> AppState:
             web_weight=settings.fusion_web_weight,
             confirm_weight=settings.fusion_confirm_weight,
         ),
+        sms=sms or open_sms(settings),
+        sms_seen=SeenEvents(),
+        sms_replies=SlidingWindow(settings.sms_replies_per_hour, 3600),
     )

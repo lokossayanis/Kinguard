@@ -64,6 +64,22 @@ class Settings(BaseSettings):
             return json.loads(value)
         return [o.strip() for o in value.split(",") if o.strip()]
 
+    # SMS (docs/sms-provider.md). "fake" keeps messages in memory (tests, demo replay).
+    sms_provider: Literal["fake", "smsgate"] = "fake"
+    smsgate_url: str = "https://api.sms-gate.app/3rdparty/v1"
+    smsgate_username: str | None = None
+    smsgate_password: SecretStr | None = None
+    # Signs inbound webhooks: the key shown in the app (Settings → Webhooks → Signing Key).
+    smsgate_signing_key: SecretStr | None = None
+    # SIM slot of the dedicated SIM: alerts leave from it, SMS received on other slots
+    # (the owner's personal line) are dropped. Unset = phone default, nothing dropped.
+    smsgate_sim_number: int | None = Field(default=None, ge=1, le=3)
+    # Automatic replies (acknowledgement, help) per sender number: each one costs an SMS.
+    sms_replies_per_hour: int = Field(default=5, ge=1, le=100)
+    # Short Plus Codes typed by hand are recovered around this point (Cotonou).
+    sms_ref_lat: float = Field(default=6.3654, ge=-90, le=90)
+    sms_ref_lon: float = Field(default=2.4183, ge=-180, le=180)
+
     @model_validator(mode="after")
     def _check(self) -> Settings:
         if len(self.secret_key.get_secret_value()) < 32:
@@ -72,6 +88,13 @@ class Settings(BaseSettings):
             raise ValueError("KINGUARD_ADMIN_TOKEN must be at least 24 characters")
         if self.store == "postgres" and not self.database_url:
             raise ValueError("KINGUARD_STORE=postgres needs KINGUARD_DATABASE_URL")
+        if self.sms_provider == "smsgate" and not (
+            self.smsgate_username and self.smsgate_password and self.smsgate_signing_key
+        ):
+            raise ValueError(
+                "KINGUARD_SMS_PROVIDER=smsgate needs KINGUARD_SMSGATE_USERNAME, "
+                "KINGUARD_SMSGATE_PASSWORD and KINGUARD_SMSGATE_SIGNING_KEY"
+            )
         if self.env == "prod" and self.dev_pairing_code:
             raise ValueError("KINGUARD_DEV_PAIRING_CODE is not allowed in prod")
         return self

@@ -180,3 +180,8 @@ Proposal from the web side (`web/src/lib/api/types.ts`, `FleetReport`). A fleet 
 ## SMS fallback
 
 Inbound SMS `KG <type> <plus_code> [landmark]`, e.g. `KG CRASH 6FR5+4C Cotonou carrefour`, parsed by the SMS provider webhook into the same `POST /reports` flow with `source: "manual"`.
+
+- Webhook: `POST /sms/inbound`, called by the SMSGate phone ([SMS provider decision](../sms-provider.md)). No token: each call is signed (`X-Signature`, `X-Timestamp`, HMAC-SHA256). Off while `KINGUARD_SMSGATE_SIGNING_KEY` is unset.
+- Answers `200` with `{"status": "accepted" | "ignored" | "duplicate" | "rejected"}`: SMS on the personal SIM slot or not starting with `KG` are ignored; a KG message that cannot be read is rejected with a `reason` (`incomplete`, `unknown_type`, `bad_plus_code`) and the sender gets a help SMS.
+- Types: `ACCIDENT`/`CRASH`, `BLESSE`/`INJURY`, `ACCOUCHEMENT`/`BIRTH`, `FEU`/`INCENDIE`/`FIRE`, `INONDATION`/`FLOOD`, `AUTRE`/`SOS`/`OTHER` (case and accents ignored). The Android app sends full Plus Codes; short ones are recovered around Cotonou.
+- An accepted SMS goes through the same service as `POST /reports` (rate limits, fusion): it counts as a witness keyed on a hash of the sender's number (`sms:<hmac>`), with `source: "manual"`, and a resent SMS lands on the same report. The answer adds `incident_id`; `{"status": "rate_limited"}` when the sender texts too often.

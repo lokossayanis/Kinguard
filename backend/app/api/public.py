@@ -12,8 +12,9 @@ router = APIRouter(tags=["public"])
 
 # Paths reachable without a token. tests/api/test_routes.py checks this list.
 # /reports also takes an optional device token (app/api/reports.py).
+# /sms/inbound has no token but every call is signed by the SMS gateway (app/api/sms.py).
 # GET /share/{token} (signed link) will join it (#68).
-PUBLIC_PATHS = frozenset({"/health", "/pair", "/reports"})
+PUBLIC_PATHS = frozenset({"/health", "/pair", "/reports", "/sms/inbound"})
 
 
 @router.get("/health")
