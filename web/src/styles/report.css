@@ -1,5 +1,5 @@
 /* Witness PWA (#67). Big targets: it is used in the street, in a hurry, one-handed. */
-.report__title { font-size: var(--fs-xl); }
+.report__title { font-size: var(--fs-2xl); }
 
 .report {
   display: flex;
@@ -39,14 +39,21 @@
   font-weight: var(--fw-bold);
   background: var(--c-surface);
   color: var(--c-text);
-  border: var(--border-w-strong) solid var(--c-surface-sunken);
+  border: var(--border-w) solid var(--c-hairline);
   border-radius: var(--radius-md);
   box-shadow: var(--elev-1);
   cursor: pointer;
-  transition: border-color var(--dur-fast) ease-out;
+  transition:
+    border-color var(--dur-fast) ease-out,
+    background-color var(--dur-fast) ease-out,
+    box-shadow var(--dur-med) var(--ease-out),
+    transform var(--dur-med) var(--ease-spring);
 }
+.type:hover { border-color: var(--c-outline); transform: translateY(-2px); }
+.type:active { transform: scale(0.96); }
 .type__icon { color: var(--c-danger); }
 .type--on {
+  box-shadow: var(--glow-danger);
   border-color: var(--c-danger);
   background: var(--c-danger-soft);
   color: var(--c-on-danger-soft);

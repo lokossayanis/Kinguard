@@ -34,23 +34,30 @@
   justify-content: center;
   min-height: var(--tap-min);
   padding: var(--sp-2) var(--sp-4);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
   border: var(--border-w) solid transparent;
   font: inherit;
   font-weight: var(--fw-bold);
   text-decoration: none;
-  transition: background-color var(--dur-fast) ease-out;
+  transition:
+    background-color var(--dur-fast) ease-out,
+    box-shadow var(--dur-med) var(--ease-out),
+    transform var(--dur-med) var(--ease-spring);
 }
+.btn:active:not(:disabled) { transform: scale(0.97); }
 .btn--primary { background: var(--c-primary); color: var(--c-on-primary); }
-.btn--secondary { background: var(--c-surface); color: var(--c-primary); border-color: var(--c-outline); }
+.btn--primary:hover { box-shadow: var(--glow-primary); }
+.btn--secondary { background: transparent; color: var(--c-text); border-color: var(--c-outline); }
+.btn--secondary:hover { background: var(--c-surface-sunken); }
 .btn--secondary[aria-current="true"] { background: var(--c-primary-soft); color: var(--c-on-primary-soft); }
 .btn--small { min-height: var(--tap-min); padding: var(--sp-1) var(--sp-3); font-size: var(--fs-sm); }
 
 .card {
-  background: var(--c-surface);
-  border-radius: var(--radius-md);
+  background: linear-gradient(180deg, rgb(238 244 240 / 0.03), transparent 40%), var(--c-surface);
+  border: var(--border-w) solid var(--c-hairline);
+  border-radius: var(--radius-lg);
   box-shadow: var(--elev-1);
-  padding: var(--sp-4);
+  padding: var(--sp-5);
 }
 
 .empty {
@@ -61,7 +68,7 @@
   text-align: center;
   align-items: center;
 }
-.empty__title { font-size: var(--fs-xl); }
+.empty__title { font-size: var(--fs-2xl); }
 
 /* A soft badge on a callout of the same tone would vanish: lift it onto the surface. */
 .callout .badge { background: var(--c-surface); }
@@ -76,7 +83,8 @@
 /* Buttons that are real <button>s, and the strongest action of a screen. */
 button.btn { cursor: pointer; }
 .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-.btn--danger { background: var(--c-danger); color: var(--c-on-danger); }
+.btn--danger { background: var(--c-danger-fill); color: var(--c-on-danger); box-shadow: var(--glow-danger); }
+.btn--danger:hover { background: #e1342a; }
 .btn--block { width: 100%; min-height: var(--tap-big); font-size: var(--fs-lg); }
 
 /* A map inside a page (Leaflet). Its height is fixed so the page does not jump. */
@@ -86,6 +94,26 @@ button.btn { cursor: pointer; }
   border: var(--border-w) solid var(--c-outline);
   overflow: hidden;
   z-index: 0; /* Leaflet panes use z-index up to 1000: keep them under the page */
+}
+
+/* Dark map: the OSM tiles are inverted to night colors in the browser. Only the tile
+   pane is filtered: pins, routes and popups keep their real colors. */
+.leaflet-container { background: #0b0f0e; }
+.leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.88) saturate(0.35);
+}
+@media print {
+  .leaflet-tile-pane { filter: none; }
+}
+.leaflet-control-attribution {
+  background: var(--c-glass) !important;
+  color: var(--c-text-muted) !important;
+}
+.leaflet-control-attribution a { color: var(--c-primary) !important; }
+.leaflet-bar a {
+  background: var(--c-surface) !important;
+  color: var(--c-text) !important;
+  border-color: var(--c-hairline) !important;
 }
 .pinmap--pick { cursor: crosshair; }
 
@@ -108,7 +136,9 @@ button.btn { cursor: pointer; }
   background: var(--c-surface);
   border: var(--border-w) solid var(--c-outline);
   border-radius: var(--radius-sm);
+  transition: border-color var(--dur-fast) ease-out, box-shadow var(--dur-med) var(--ease-out);
 }
+.field__input:focus { border-color: var(--c-primary); box-shadow: 0 0 0 4px rgb(62 224 161 / 0.15); }
 
 .check {
   display: flex;
