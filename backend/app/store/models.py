@@ -6,7 +6,8 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Literal
 
-DeviceRole = Literal["public", "partner", "responder", "dispatcher"]
+# buyer: a fleet console (ride-hailing platform, insurer) reading its own fleet's incidents (#65)
+DeviceRole = Literal["public", "partner", "responder", "dispatcher", "buyer"]
 IncidentType = Literal["road_crash", "childbirth", "injury", "fire", "flood", "other"]
 PositionSource = Literal["gps", "network", "saved_place", "manual"]
 ReporterRole = Literal["witness", "victim"]

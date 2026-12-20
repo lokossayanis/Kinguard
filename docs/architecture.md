@@ -21,7 +21,7 @@ Short version, written at the Dec 6 pivot. Endpoints are a draft until the backe
 
 The anti-scam schema v1 (`backend/migrations/20261205120000_schema_v1.sql`, RLS checked in CI) is replaced by a v2 migration in #62; keep its patterns: hashed device tokens, Row Level Security on every table, backend-only tables.
 
-`devices` (role: public, partner, responder, dispatcher; reputation), `reports` (position, accuracy, source, type, landmark, device), `incidents` (centroid, radius, state, confidence, type), `incident_events` (state changes with timestamps, for the timers), `units` (simulated ambulances, position), `facilities`, `share_links` are stateless signed tokens (no table).
+`devices` (role: public, partner, responder, dispatcher, buyer; reputation), `reports` (position, accuracy, source, type, landmark, device), `incidents` (centroid, radius, state, confidence, type), `incident_events` (state changes with timestamps, for the timers), `units` (simulated ambulances, position), `facilities`, `share_links` are stateless signed tokens (no table).
 
 ## What we reuse from the anti-scam version
 

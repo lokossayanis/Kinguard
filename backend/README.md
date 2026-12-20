@@ -38,6 +38,19 @@ curl -X PUT localhost:8000/admin/units/amb-1 -H "X-Admin-Token: $KINGUARD_ADMIN_
      -H "Content-Type: application/json" -d '{"name": "Ambulance 1", "lat": 6.37, "lon": 2.41}'
 ```
 
+A fleet console for the buyer view (#65): create the fleet's account with a pairing code,
+pair the console and give it the role `buyer`, then pair the drivers' phones on the same
+account (`user_id` from the first answer):
+
+```bash
+curl -X POST localhost:8000/admin/pairing-codes -H "X-Admin-Token: $KINGUARD_ADMIN_TOKEN" \
+     -H "Content-Type: application/json" -d '{"name": "Partner fleet"}'
+curl -X PUT localhost:8000/admin/devices/<console device_id>/role -H "X-Admin-Token: $KINGUARD_ADMIN_TOKEN" \
+     -H "Content-Type: application/json" -d '{"role": "buyer"}'
+curl -X POST localhost:8000/admin/pairing-codes -H "X-Admin-Token: $KINGUARD_ADMIN_TOKEN" \
+     -H "Content-Type: application/json" -d '{"name": "Driver", "user_id": "<user_id>"}'
+```
+
 ## Tests
 
 ```bash

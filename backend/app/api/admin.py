@@ -29,7 +29,8 @@ def create_pairing_code(body: PairingCodeRequest, state: State) -> PairingCodeOu
 def set_device_role(
     device_id: Annotated[str, Path(max_length=40)], body: RoleIn, state: State
 ) -> Response:
-    """Make a paired device a dispatcher console, a responder or a partner driver."""
+    """Make a paired device a dispatcher console, a responder, a partner driver or a fleet
+    console (``buyer``, #65)."""
     dispatch.set_role(state, device_id, body.role)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 

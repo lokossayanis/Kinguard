@@ -229,3 +229,21 @@ class MemoryStore:
     def list_units(self) -> list[Unit]:
         with self._lock:
             return sorted(self._units.values(), key=lambda u: u.id)
+
+    # buyer view
+    def devices_of(self, user_id: str) -> list[Device]:
+        with self._lock:
+            found = [d for d in self._devices.values() if d.user_id == user_id]
+            return sorted(found, key=lambda d: d.id)
+
+    def incidents_reported_by(
+        self, device_ids: Collection[str], start: datetime, end: datetime, limit: int
+    ) -> list[IncidentDetail]:
+        wanted = set(device_ids)
+        with self._lock:
+            ids = {r.incident_id for r in self._reports.values() if r.device_id in wanted}
+            found = [
+                i for i in self._incidents.values() if i.id in ids and start <= i.opened_at < end
+            ]
+            found.sort(key=lambda i: (i.opened_at, i.id), reverse=True)
+            return [self._detail(i) for i in found[:limit]]
