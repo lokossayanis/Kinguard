@@ -13,6 +13,7 @@ ReporterRole = Literal["witness", "victim"]
 IncidentState = Literal[
     "reported", "confirmed", "assigned", "en_route", "arrived", "closed", "dismissed"
 ]
+DismissReason = Literal["hoax", "duplicate"]  # duplicate: or an honest mistake, no penalty
 
 
 @dataclass(frozen=True, slots=True)
@@ -48,7 +49,7 @@ class Device:
     created_at: datetime
     revoked_at: datetime | None = None
     role: DeviceRole = "public"
-    reputation: float = 1.0  # weight of this device's reports, lowered by dismissals (#71)
+    reputation: float = 1.0  # base weight of its reports; hoaxes lower it further (#72)
 
     @property
     def active(self) -> bool:
@@ -80,6 +81,14 @@ class Report:
     landmark: str | None = None
     saved_place: str | None = None  # label only ("Home"), never the stored coordinates
     incident_id: str | None = None  # set by the store when the report is recorded
+    # To count independent people (app/incidents/witnesses.py): the account of an ordinary
+    # paired phone, and a keyed hash of the network, forgotten after a day.
+    witness_key: str | None = None
+    network_key: str | None = None
+
+    @property
+    def witness(self) -> str:
+        return self.witness_key or self.reporter_key
 
 
 @dataclass(frozen=True, slots=True)
@@ -94,6 +103,7 @@ class Incident:
     opened_at: datetime
     updated_at: datetime
     unit_id: str | None = None  # the unit assigned by the dispatcher (#64)
+    dismissed_as: DismissReason | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -140,5 +150,5 @@ class ReportOutcome:
 
     report_id: str
     incident: Incident
-    confirmations: int  # distinct reporters on the incident
+    confirmations: int  # independent witnesses on the incident
     created: bool

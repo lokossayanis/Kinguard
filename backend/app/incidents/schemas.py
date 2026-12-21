@@ -12,6 +12,7 @@ from pydantic import AwareDatetime, BaseModel, Field, field_validator, model_val
 from app.ingest.schemas import Body
 from app.store.models import (
     DeviceRole,
+    DismissReason,
     IncidentState,
     IncidentType,
     PositionSource,
@@ -76,6 +77,10 @@ class AssignIn(Body):
     unit_id: str = Field(pattern=UNIT_ID)
 
 
+class DismissIn(Body):
+    reason: DismissReason = "hoax"
+
+
 class StateIn(Body):
     state: Literal["en_route", "arrived", "closed"]
 
@@ -127,7 +132,7 @@ class IncidentOut(BaseModel):
     lon: float
     radius_m: float
     confidence: float
-    confirmations: int  # distinct senders
+    confirmations: int  # independent witnesses (#72)
     reports_count: int
     victim_reported: bool  # one report comes from the person in need
     unit_id: str | None

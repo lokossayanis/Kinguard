@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Badge } from "@/components/ui";
 import type { Action } from "@/lib/api/dispatch";
-import type { Incident, Unit } from "@/lib/api/types";
+import type { DismissReason, Incident, Unit } from "@/lib/api/types";
 import {
   canAssign,
   canClose,
@@ -33,6 +33,7 @@ interface Props {
 
 /** How many unit options to offer: the nearest few are what a dispatcher compares. */
 const UNIT_OPTIONS = 3;
+const DISMISS_REASONS: readonly DismissReason[] = ["duplicate", "hoax"];
 
 export function IncidentPanel({ incident: i, units, lang, t, now, busy, onAction, onBack }: Props) {
   const d = t.dispatch;
@@ -196,9 +197,20 @@ export function IncidentPanel({ incident: i, units, lang, t, now, busy, onAction
             <div className="callout callout--danger" role="alertdialog" aria-labelledby="dismiss-q">
               <p id="dismiss-q">{d.dismissConfirm}</p>
               <p className="facts">
-                <button type="button" className="btn btn--danger btn--small" disabled={busy} onClick={() => { setConfirmDismiss(false); onAction({ kind: "dismiss" }); }}>
-                  {d.dismiss}
-                </button>
+                {DISMISS_REASONS.map((reason) => (
+                  <button
+                    key={reason}
+                    type="button"
+                    className={`btn btn--small ${reason === "hoax" ? "btn--danger" : "btn--primary"}`}
+                    disabled={busy}
+                    onClick={() => {
+                      setConfirmDismiss(false);
+                      onAction({ kind: "dismiss", reason });
+                    }}
+                  >
+                    {d.dismissAs[reason]}
+                  </button>
+                ))}
                 <button type="button" className="btn btn--secondary btn--small" onClick={() => setConfirmDismiss(false)}>
                   {d.cancel}
                 </button>

@@ -10,6 +10,7 @@ from app.api.deps import Confirmer, CrewOrDispatcher, CurrentDevice, Dispatcher,
 from app.incidents import alerts, dispatch, states
 from app.incidents.schemas import (
     AssignIn,
+    DismissIn,
     IncidentOut,
     IncidentsOut,
     PositionIn,
@@ -45,8 +46,11 @@ def confirm(
 
 
 @router.post("/incidents/{incident_id}/dismiss")
-def dismiss(incident_id: IncidentId, state: State, device: Dispatcher) -> IncidentOut:
-    return dispatch.act(state, incident_id, states.Dismiss(), device)
+def dismiss(
+    incident_id: IncidentId, state: State, device: Dispatcher, body: DismissIn | None = None
+) -> IncidentOut:
+    reason = body.reason if body else "hoax"
+    return dispatch.act(state, incident_id, states.Dismiss(reason), device)
 
 
 @router.post("/incidents/{incident_id}/assign")

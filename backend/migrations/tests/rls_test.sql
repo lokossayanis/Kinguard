@@ -1,4 +1,4 @@
--- RLS and constraint checks for schemas v1, v2 and v3. Runs in a transaction and rolls back.
+-- RLS and constraint checks for all the migrations. Runs in a transaction and rolls back.
 --   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/tests/rls_test.sql
 -- Needs the Supabase roles and auth.uid() (Supabase project or the supabase/postgres image).
 begin;
@@ -115,6 +115,16 @@ begin
                                     received_at)
       values ('inc_a', 'SRID=4326;POINT(2.42 6.37)', -1, 'gps', now(), now());
     raise exception 'a negative accuracy was accepted';
+  exception when check_violation then null;
+  end;
+  begin
+    update incidents set dismissed_as = 'hoax' where id = 'inc_a';
+    raise exception 'a dismissal reason was accepted on an open incident';
+  exception when check_violation then null;
+  end;
+  begin
+    update incidents set state = 'dismissed', dismissed_as = 'boring' where id = 'inc_a';
+    raise exception 'an unknown dismissal reason was accepted';
   exception when check_violation then null;
   end;
   -- Distances are in metres: the report sits about 640 m from the facility.

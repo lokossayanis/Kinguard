@@ -56,8 +56,21 @@ deployxa deploy         # again, so the variables are in the running container
 ```
 
 - Keep the secret key: changing it voids every shared link already sent.
-- The container trusts the platform proxy's `X-Forwarded-For` (`FORWARDED_ALLOW_IPS="*"` in the Dockerfile), so rate limits apply per real client and not to the proxy's single IP. Do not expose the container without that proxy.
+- The container trusts the platform proxy's `X-Forwarded-For` (`FORWARDED_ALLOW_IPS="*"` in the Dockerfile), so rate limits apply per real client and not to the proxy's single IP. Do not expose the container without that proxy. Then check the [client address](#client-address).
 - SMS, once the gateway phone is set up ([sms-provider.md](sms-provider.md)): `KINGUARD_SMS_PROVIDER=smsgate`, `KINGUARD_SMSGATE_USERNAME`, `KINGUARD_SMSGATE_PASSWORD`, `KINGUARD_SMSGATE_SIGNING_KEY`, `KINGUARD_SMSGATE_SIM_NUMBER=2`, and the gateway's webhook pointed at `https://<API URL>/sms/inbound`. Without them, SMS stay on the in-memory fake.
+
+### Client address
+
+The anti-hoax rules need the sender's real address. uvicorn keeps the **first** entry of `X-Forwarded-For`; if the platform's proxy appends to the header instead of replacing it, a client can write that entry and look like someone new at every request. Check it once per platform, with a made-up address:
+
+```bash
+curl -s https://<API URL>/admin/client-address -H "X-Admin-Token: $KINGUARD_ADMIN_TOKEN" \
+     -H "X-Forwarded-For: 203.0.113.7"
+```
+
+- `client_ip` is your own public address: nothing to do.
+- `client_ip` is `203.0.113.7`: set `KINGUARD_PROXY_HOPS` to the number of entries after it in `forwarded_for`, redeploy and check again.
+- `client_ip` is the same for everyone, whatever their connection: the proxy hides the clients. Set `KINGUARD_FUSION_ONE_WITNESS_PER_NETWORK=false`, otherwise all web witnesses count as one.
 
 ## 4. Web
 

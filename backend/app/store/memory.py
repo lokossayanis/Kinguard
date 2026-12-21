@@ -8,12 +8,14 @@ from __future__ import annotations
 
 import itertools
 import threading
+from collections import Counter
 from collections.abc import Collection
 from dataclasses import replace
 from datetime import datetime
 
 from app.incidents.fusion import OPEN_STATES, Candidate, FusionParams, Sighting, fuse, weight_of
 from app.incidents.states import Action, Assign, decide
+from app.incidents.witnesses import NETWORK_KEY_TTL, count
 from app.store.models import (
     Device,
     DeviceRole,
@@ -110,22 +112,32 @@ class MemoryStore:
 
     # reports and incidents
     def record_report(
-        self, report: Report, new_incident: Incident, params: FusionParams
+        self,
+        report: Report,
+        new_incident: Incident,
+        params: FusionParams,
+        *,
+        may_open: bool = True,
     ) -> ReportOutcome:
         with self._lock:
             known = self._report_keys.get((report.reporter_key, report.client_report_id))
             if known is not None:
                 return self._outcome(self._reports[known], created=False)
+            self._forget_networks(report.received_at - NETWORK_KEY_TTL)
+            strikes = self._strikes(report.received_at - params.strike_window)
             by_incident: dict[str, list[Sighting]] = {}
             for r in self._reports.values():
                 assert r.incident_id is not None
-                by_incident.setdefault(r.incident_id, []).append(self._sighting(r, params))
+                if self._incidents[r.incident_id].state in OPEN_STATES:
+                    sighting = self._sighting(r, params, strikes)
+                    by_incident.setdefault(r.incident_id, []).append(sighting)
             candidates = [
                 Candidate(self._incidents[i], sightings) for i, sightings in by_incident.items()
             ]
+            new = self._sighting(report, params, strikes)
             decision = fuse(
-                self._sighting(report, params), report.type, candidates, new_incident, params
-            )
+                new, report.type, candidates, new_incident, params, may_open=may_open
+            )  # fmt: skip
             incident = decision.incident
             self._incidents[incident.id] = incident
             for state, device_id in decision.new_states:
@@ -135,18 +147,41 @@ class MemoryStore:
             self._report_keys[(stored.reporter_key, stored.client_report_id)] = stored.id
             return self._outcome(stored, created=True)
 
-    def _sighting(self, r: Report, params: FusionParams) -> Sighting:
+    def _forget_networks(self, before: datetime) -> None:
+        for r in list(self._reports.values()):
+            if r.network_key and r.received_at < before:
+                self._reports[r.id] = replace(r, network_key=None)
+
+    def _strikes(self, since: datetime) -> Counter[str]:
+        """Incidents dismissed as hoaxes since then, per sender who reported them."""
+        hoaxes = {
+            i.id
+            for i in self._incidents.values()
+            if i.dismissed_as == "hoax" and i.updated_at >= since
+        }
+        return Counter(
+            key
+            for key, _ in {
+                (r.reporter_key, r.incident_id)
+                for r in self._reports.values()
+                if r.incident_id in hoaxes
+            }
+        )
+
+    def _sighting(self, r: Report, params: FusionParams, strikes: Counter[str]) -> Sighting:
         device = self._devices.get(r.device_id) if r.device_id else None
         weight, trusted = weight_of(
             r.device_id,
             device.role if device else None,
             device.reputation if device else None,
             params,
+            strikes[r.reporter_key],
         )
         p = r.position
         return Sighting(
-            r.reporter_key, p.lat, p.lon, p.accuracy_m, r.received_at, weight, trusted, r.device_id
-        )
+            r.reporter_key, p.lat, p.lon, p.accuracy_m, r.received_at, weight, trusted,
+            r.device_id, r.witness_key, r.network_key,
+        )  # fmt: skip
 
     def events_of(self, incident_id: str) -> list[tuple[IncidentState, datetime, str | None]]:
         with self._lock:
@@ -154,11 +189,10 @@ class MemoryStore:
 
     def _outcome(self, report: Report, *, created: bool) -> ReportOutcome:
         assert report.incident_id is not None
-        reporters = {r.reporter_key for r in self.reports_of(report.incident_id)}
         return ReportOutcome(
             report_id=report.id,
             incident=self._incidents[report.incident_id],
-            confirmations=len(reporters),
+            confirmations=count(self.reports_of(report.incident_id)),
             created=created,
         )
 

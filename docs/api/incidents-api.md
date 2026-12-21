@@ -4,7 +4,7 @@ Draft contract agreed at the Dec 6 pivot, to be refined by the backend (Darel). 
 
 ## Report an emergency
 
-`POST /reports` — public (PWA) or with a device token (Android). Rate-limited per device and per IP.
+`POST /reports` — public (PWA) or with a device token (Android). Rate-limited per sender, and per IP without a device token.
 
 ```json
 {
@@ -39,9 +39,9 @@ Draft contract agreed at the Dec 6 pivot, to be refined by the backend (Darel). 
 { "report_id": "…", "incident_id": "…", "incident_state": "reported", "confirmations": 1 }
 ```
 
-The report joins the nearest open incident within reach, or opens one (rules: [architecture.md](../architecture.md#flow)). `confirmations` counts the distinct senders on the incident; `incident_state` becomes `confirmed` at the second ordinary sender or at once for a trusted responder.
+The report joins the nearest open incident within reach, or opens one (rules: [architecture.md](../architecture.md#flow)). `confirmations` counts the independent witnesses on the incident, not the senders: two phones of one account, or two browsers on one network, are one ([hoax-tests.md](../hoax-tests.md)). `incident_state` becomes `confirmed` at the second ordinary witness or at once for a trusted responder.
 
-Errors: `422 invalid_payload` (message names the fields, never their values), `401 unauthorized`, `429 rate_limited` with `Retry-After` (per sender, and per IP with a high ceiling because carriers share IPs), `413 payload_too_large`.
+Errors: `422 invalid_payload` (message names the fields, never their values), `401 unauthorized`, `429 rate_limited` with `Retry-After` (reports per sender, reports per IP without a device token, with a high ceiling because carriers share IPs, or too many **new** incidents opened by one sender or IP; a report that joins an open incident is never refused for the last reason), `413 payload_too_large`.
 
 ## Dispatcher
 
@@ -52,7 +52,7 @@ All with a device token. A device gets its role from the team (`PUT /admin/devic
 | `GET /incidents?state=open` | dispatcher |
 | `GET /incidents/{id}` | dispatcher |
 | `POST /incidents/{id}/confirm` | dispatcher, responder, partner |
-| `POST /incidents/{id}/dismiss` | dispatcher |
+| `POST /incidents/{id}/dismiss` `{"reason": "hoax" \| "duplicate"}` | dispatcher |
 | `POST /incidents/{id}/assign` `{"unit_id": "amb-1"}` | dispatcher |
 | `POST /incidents/{id}/state` `{"state": "en_route" \| "arrived" \| "closed"}` | dispatcher, responder |
 | `GET /units` | dispatcher |
@@ -80,7 +80,7 @@ All with a device token. A device gets its role from the team (`PUT /admin/devic
 - Timers are the first time each state was reached; delays are seconds from the first report (the Malawi 118 indicators). Reports never say who sent them.
 - **Transitions** (states never go back): `confirm` from `reported`; `assign` from `reported` (confirms it too), `confirmed` or `assigned` (changes the unit, frees the old one), only to an available unit; `state` moves forward, `en_route` and `arrived` need a unit, `closed` from any open state; `dismiss` from any open state. `closed` and `dismissed` free the unit and are final. Repeating an action already done answers `200` and changes nothing (double click, retry).
 - Errors: `404 not_found` (unknown incident or unit), `409 invalid_transition` (e.g. going back, busy unit, action on a finished incident), `422 invalid_payload`.
-- Lowering the weight of devices whose reports are dismissed is #71.
+- **Dismissal reason** (#72): `hoax` (default, also without a body) halves the weight of the senders for 30 days; `duplicate`, also for an honest mistake, costs them nothing. The first reason stays.
 
 ## Position updates during an incident
 
@@ -90,6 +90,8 @@ All with a device token. A device gets its role from the team (`PUT /admin/devic
 
 - `PUT /admin/devices/{device_id}/role` `{"role": "public" | "partner" | "responder" | "dispatcher"}` → `204`.
 - `PUT /admin/units/{unit_id}` `{"name": "Ambulance 1", "lat": 6.37, "lon": 2.41, "available": true}` → the unit. Creates or moves a simulated ambulance; without `available` the current value is kept, so a simulator moving a busy unit does not free it. `unit_id`: `a-z 0-9 _ -`, at most 40.
+
+- `GET /admin/client-address` → `{"client_ip": "…", "forwarded_for": "…", "proxy_hops": 1}`: the address the server sees for this call, to set `KINGUARD_PROXY_HOPS` ([deployment.md](../deployment.md#client-address)).
 
 ## The reporter's own incident (#69)
 

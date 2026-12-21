@@ -19,9 +19,19 @@ class SlidingWindow:
         self.window_s = window_s
         self._clock = clock
         self._hits: dict[str, deque[float]] = {}
+        self._next_sweep = 0.0
         self._lock = threading.Lock()
 
+    def _sweep(self, now: float) -> None:
+        """Once per window, forget the keys that went quiet: callers choose some of them
+        (a browser id), so they must not pile up in memory."""
+        if now < self._next_sweep:
+            return
+        self._hits = {k: h for k, h in self._hits.items() if h and h[-1] > now - self.window_s}
+        self._next_sweep = now + self.window_s
+
     def _prune(self, key: str, now: float) -> deque[float]:
+        self._sweep(now)
         hits = self._hits.setdefault(key, deque())
         while hits and hits[0] <= now - self.window_s:
             hits.popleft()

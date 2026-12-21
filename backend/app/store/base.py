@@ -61,7 +61,12 @@ class Store(Protocol):
 
     # reports and incidents
     def record_report(
-        self, report: Report, new_incident: Incident, params: FusionParams
+        self,
+        report: Report,
+        new_incident: Incident,
+        params: FusionParams,
+        *,
+        may_open: bool = True,
     ) -> ReportOutcome:
         """Atomically store ``report`` and attach it to an incident (``fusion.fuse``).
 
@@ -69,7 +74,8 @@ class Store(Protocol):
         returns the first outcome with ``created=False``. Otherwise the report joins the
         nearest open incident that fusion accepts, or opens ``new_incident``; state
         changes are logged as incident events. Reports are fused one at a time, so two
-        witnesses arriving together never open two incidents.
+        witnesses arriving together never open two incidents. With ``may_open`` False, a
+        report that would open an incident raises ``fusion.CannotOpen``: nothing is stored.
         """
         ...
 

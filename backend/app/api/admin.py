@@ -9,9 +9,10 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from fastapi import APIRouter, Path, Response, status
+from fastapi import APIRouter, Path, Request, Response, status
+from pydantic import BaseModel
 
-from app.api.deps import RequireAdmin, State
+from app.api.deps import RequireAdmin, State, client_ip
 from app.incidents import dispatch
 from app.incidents.schemas import UNIT_ID, RoleIn, UnitIn, UnitOut
 from app.ingest import pairing
@@ -38,3 +39,20 @@ def set_device_role(
 def put_unit(unit_id: Annotated[str, Path(pattern=UNIT_ID)], body: UnitIn, state: State) -> UnitOut:
     """Create or move a (simulated) ambulance."""
     return dispatch.put_unit(state, unit_id, body)
+
+
+class ClientAddress(BaseModel):
+    client_ip: str  # what the rate limits use
+    forwarded_for: str | None  # X-Forwarded-For as it reached the service
+    proxy_hops: int | None
+
+
+@router.get("/client-address")
+def client_address(request: Request, state: State) -> ClientAddress:
+    """To set KINGUARD_PROXY_HOPS after a deployment: call it with a made-up
+    X-Forwarded-For; ``client_ip`` must be your real address (docs/deployment.md)."""
+    return ClientAddress(
+        client_ip=client_ip(request, state),
+        forwarded_for=", ".join(request.headers.getlist("x-forwarded-for")) or None,
+        proxy_hops=state.settings.proxy_hops,
+    )
