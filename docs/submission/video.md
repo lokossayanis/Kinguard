@@ -16,8 +16,8 @@ The demo shots come from [demo.md](../demo.md): run the replay at speed 1 and fi
 | 1:25–1:45 | Dispatcher assigns: the nearest ambulance moves, the timers run | "The dispatcher sends the nearest ambulance. Every step is timed: report, confirmation, assignment, arrival." |
 | 1:45–2:05 | Phone of the facility opens the pre-alert sheet; a second phone **receives the SMS** (the relative, a team member) | "The emergency room gets a pre-alert sheet before the patient arrives. The family gets a link." |
 | 2:05–2:20 | Phone in airplane mode → SMS `KG CRASH …` → it appears on the map | "No data? The Android app sends an SMS, and it lands on the same map." |
-| 2:20–2:35 | Hoax: one phone sends three times, the dot stays grey, dismissed | "One phone repeating itself stays one witness. A hoax never confirms itself." |
-| 2:35–2:50 | Results card | "In our simulations through the real code: 0 of 800 lone senders and hoaxes confirmed; witnesses with GPS in one incident 98–100 % of the time. Simulated, not field data." |
+| 2:20–2:35 | Hoax: one phone sends three times, the dot stays grey, dismissed | "One phone repeating itself stays one witness: it cannot confirm an incident alone." |
+| 2:35–2:50 | Results card | "In our simulations through the real code: 0 of 800 lone senders confirmed; witnesses with GPS in one incident 98–100 % of the time. Simulated, not field data." |
 | 2:50–3:00 | Team, Cotonou; who pays | "The ambulances in this demo are simulated; next is a pilot with real drivers. Free for the SAMU, paid by the platforms whose drivers are on the road. Built in Cotonou by five Epitech students. KinGuard." |
 
 ## Shots to have (check before editing)
