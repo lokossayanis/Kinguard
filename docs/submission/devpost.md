@@ -10,6 +10,7 @@ Text to paste into the Devpost form, field by field. English, as the judging is 
 - [ ] Repo link: https://github.com/lokossayanis/Kinguard (public before the deadline, or judges added)
 - [ ] "Try it out" links: https://kinguard-web.deployxa.online and https://kinguard-web.deployxa.online/report
 - [ ] Production API on Postgres, not the memory store, so the judges see the same board twice
+- [ ] The rules page states no scoring grid and no video length: judges score within the track, then the best projects overall for the top 3. We keep the video ≤ 3:00 anyway
 - [ ] Submitted **Dec 25 before noon** (deadline Dec 26, 5:00 PM Eastern = 23:00 in Benin)
 
 ## Project name
@@ -32,11 +33,11 @@ The dispatch map at the moment the grey dot turns red, with the tagline. 3:2, at
 
 In Cotonou, when a moto-taxi crashes at a crossroads, people call. Nobody can say exactly where: "after the pharmacy, blue gate" is not an address. The dispatcher cannot tell a real crash from a rumour or a duplicate, and the emergency room learns about the patient when the patient arrives.
 
-Benin bought ambulances for its SAMU; what is missing is the link between the scene and the responders. Rich countries solved part of it with phones that send their position to the emergency number (AML, Android ELS). No African country is on Google's list, and most Sub-Saharan dispatch centres receive neither the caller's identity nor location (World Bank). Road crashes kill 1.19 million people a year (WHO, 2023), and the African Region is where deaths are rising.
+Benin bought 188 ambulances for its SAMU and set itself a target of **15 minutes from a serious crash to professional emergency care by 2030** (WHO country profile). What is missing is the link between the scene and the responders. Rich countries solved part of it with phones that send their position to the emergency number (AML, Android ELS); no African country is on Google's list, and of 25 Sub-Saharan countries surveyed by the World Bank only 9 pass the caller's identity or location to responders. Road crashes kill 1.19 million people a year (WHO, 2023); in the WHO African Region deaths rose 17% between 2010 and 2021.
 
 ### What it does
 
-- **Anyone reports in one tap.** A web page shared on WhatsApp (installable, nothing to download) or our Android app: what happened, where (GPS with its accuracy, a pin, or a saved place like "Home"), a landmark. With no data, the Android app sends an SMS `KG CRASH <plus code>`, received by our own SMS gateway.
+- **Anyone reports in one tap.** A web page shared on WhatsApp (installable, nothing to download) or our Android app: what happened, where (GPS with its accuracy, a pin, or a saved place like "Home"), a landmark. With no data, the Android app sends an SMS `KG CRASH <plus code>`, received by our own SMS gateway: 43% of Benin's mobile subscriptions are still 2G (ARCEP, March 2026).
 - **Reports become one incident, confirmed.** Reports close in space and time fuse into one incident. It turns from grey to red at the **second independent witness**, or at once when a trained partner driver reports. One phone repeating itself stays one witness: a hoax never confirms itself.
 - **The dispatcher acts.** The SAMU's web map shows incidents and the nearest available ambulance; timers run from report to confirmation, assignment and arrival.
 - **Everyone who needs to know, knows.** The receiving facility gets a pre-alert sheet (a signed, read-only link valid 72 h). The victim's relative gets an SMS with the same link.
@@ -52,6 +53,10 @@ Free for public responders; paid by the organisations whose people are on the ro
 - **SMS:** SMSGate on an Android phone with a Beninese SIM, signed webhooks in both directions. No SMS aggregator needed.
 - **Deployment:** API, web and SMS webhook on Deployxa, one Docker image per service.
 - **No LLM decides anything.** Every confirmation can be explained in one sentence.
+
+### How we used Deployxa
+
+Everything a judge can open runs on Deployxa: the web app (landing, witness PWA, dispatch map, pre-alert sheets) at kinguard-web.deployxa.online and the FastAPI backend at kinguard-backend.deployxa.online, including the signed webhook that receives SMS from our gateway phone. One Docker image per service, configured by environment variables (no secret in Git), redeployed from `main`; the deployment guide is `docs/deployment.md`.
 
 ### Challenges we ran into
 

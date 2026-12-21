@@ -9,7 +9,7 @@ The demo shots come from [demo.md](../demo.md): run the replay at speed 1 and fi
 | Time | Picture | Voice / caption |
 |---|---|---|
 | 0:00–0:15 | Cotonou crossroads at night, moto-taxis (our footage or the landing video). A phone screen: "Where are you?" | "A moto crash at Étoile Rouge. Three people call the SAMU. Nobody can say exactly where." |
-| 0:15–0:30 | Plain cards: *No position. No address. No confirmation.* Source captions | "Most dispatch centres in Sub-Saharan Africa get neither the caller's identity nor their location (World Bank). Road crashes kill 1.19 million people a year (WHO, 2023)." |
+| 0:15–0:30 | Plain cards: *No position. No address. No confirmation.* Source captions | "Benin's target: 15 minutes from a serious crash to professional care, by 2030 (WHO). Of 25 Sub-Saharan countries surveyed by the World Bank, only 9 pass the caller's location or identity to responders." |
 | 0:30–0:40 | Logo + tagline | "KinGuard: one tap, a confirmed and located emergency, and the hospital warned before you arrive." |
 | 0:40–1:05 | Split screen: phone on the PWA → map. First report: **grey dot** | "A witness opens a link, taps 'road crash'. Position and accuracy go with it. On the dispatcher's map: a grey dot. Not confirmed: it could be a rumour." |
 | 1:05–1:25 | Second phone reports → **the dot turns red**, "2 witnesses" | "A second, independent witness. Red: confirmed. A crash 3 km away stays separate." |
@@ -18,7 +18,7 @@ The demo shots come from [demo.md](../demo.md): run the replay at speed 1 and fi
 | 2:05–2:20 | Phone in airplane mode → SMS `KG CRASH …` → it appears on the map | "No data? The Android app sends an SMS, and it lands on the same map." |
 | 2:20–2:35 | Hoax: one phone sends three times, the dot stays grey, dismissed | "One phone repeating itself stays one witness. A hoax never confirms itself." |
 | 2:35–2:50 | Results card | "In our simulations through the real code: 0 of 800 lone senders and hoaxes confirmed; witnesses with GPS in one incident 98–100 % of the time. Simulated, not field data." |
-| 2:50–3:00 | Team, Cotonou; who pays | "Free for the SAMU, paid by the platforms whose drivers are on the road. Built in Cotonou by five Epitech students. KinGuard." |
+| 2:50–3:00 | Team, Cotonou; who pays | "The ambulances in this demo are simulated; next is a pilot with real drivers. Free for the SAMU, paid by the platforms whose drivers are on the road. Built in Cotonou by five Epitech students. KinGuard." |
 
 ## Shots to have (check before editing)
 
