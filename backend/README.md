@@ -79,7 +79,10 @@ migrations/        SQL, applied in name order, never edited after the first depl
 ## Rules this code keeps
 
 - **Positions only at alert time.** Saved places never stored outside a report; logs
-  carry ids only.
+  carry ids only, no address and no shared link (`app/core/accesslog.py`).
+- **Nothing raw after 30 days** (`app/incidents/retention.py`, at startup and every 6 h).
+  A new table or column with personal data goes into `Store.purge` and into
+  [docs/privacy.md](../docs/privacy.md).
 - **Authorization is in the handler signature** (`CurrentDevice`, `RequireAdmin`). A test
   lists every mounted route and fails if one is neither public nor guarded.
 - **Another account's resource is a 404**, never a 403.

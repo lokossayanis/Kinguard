@@ -134,6 +134,22 @@ class IncidentDetail:
     last_position: TrackedPosition | None = None
 
 
+# An incident past retention keeps its place to 0.01 degree only (about 1.1 km, a district),
+# with a radius that says so: the centroid of a single report is someone's exact position.
+BLUR_DECIMALS = 2
+BLUR_RADIUS_M = 800.0  # half the diagonal of that square, rounded up
+
+
+@dataclass(frozen=True, slots=True)
+class Purged:
+    """What ``Store.purge`` removed (#73)."""
+
+    reports: int = 0
+    positions: int = 0  # updates of a victim being transported
+    blurred: int = 0  # incidents whose exact place was forgotten
+    codes: int = 0  # expired pairing codes
+
+
 @dataclass(frozen=True, slots=True)
 class ReportOutcome:
     """What ``POST /reports`` answers. ``created`` is False for a retry of a known report."""

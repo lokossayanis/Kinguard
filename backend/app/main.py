@@ -5,16 +5,18 @@ Run locally:  uv run uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 
 from __future__ import annotations
 
+import asyncio
 import logging
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 from functools import cache
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api import admin, device, dispatch, public, reports, share, sms
-from app.core import errors
+from app.core import accesslog, errors
 from app.core.config import Settings, get_settings
+from app.incidents import retention
 from app.ingest.pairing import issue_code
 from app.state import AppState, build_state
 
@@ -35,7 +37,11 @@ def create_app(settings: Settings | None = None, state: AppState | None = None) 
     async def lifespan(app: FastAPI):
         if settings.dev_pairing_code:
             _log_dev_code(state)
+        purging = asyncio.create_task(retention.run_forever(state))
         yield
+        purging.cancel()
+        with suppress(asyncio.CancelledError):
+            await purging
         close = getattr(state.store, "close", None)
         if close:
             close()
@@ -79,6 +85,7 @@ def create_app(settings: Settings | None = None, state: AppState | None = None) 
 
 def _configure_logging() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+    accesslog.install()
 
 
 @cache

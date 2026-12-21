@@ -65,10 +65,11 @@ deployxa deploy         # again, so the variables are in the running container
 cd web
 deployxa deploy
 deployxa env set KINGUARD_API_URL "https://<API URL>"
+deployxa env set KINGUARD_PRIVACY_CONTACT "<email address or https page>"   # shown on /privacy
 deployxa deploy
 ```
 
-Without `KINGUARD_API_URL` the web runs in demo mode and says so.
+Without `KINGUARD_API_URL` the web runs in demo mode and says so. Without `KINGUARD_PRIVACY_CONTACT`, `/privacy` says that the address is still to come ([privacy.md](privacy.md)).
 
 ## 5. Android
 

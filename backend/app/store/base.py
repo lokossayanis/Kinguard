@@ -18,6 +18,7 @@ from app.store.models import (
     IncidentDetail,
     IncidentState,
     Position,
+    Purged,
     Report,
     ReportOutcome,
     Unit,
@@ -78,6 +79,13 @@ class Store(Protocol):
 
     def events_of(self, incident_id: str) -> list[tuple[IncidentState, datetime, str | None]]:
         """(state, time, device id) of every state change, oldest first."""
+        ...
+
+    def purge(self, before: datetime, now: datetime) -> Purged:
+        """Retention (#73, docs/privacy.md). Delete the reports and position updates received
+        before ``before``; in incidents and events older than that, forget the exact place
+        and the devices. States and times stay: the delays come from them. Pairing codes
+        expired at ``now`` are deleted too. Purging twice removes nothing more."""
         ...
 
     # dispatch (#64)

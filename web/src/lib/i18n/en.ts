@@ -33,6 +33,7 @@ export const en: Messages = {
   report: {
     title: "Report an emergency",
     intro: "Your report and its position go to responders. Two different witnesses at the same place confirm the emergency.",
+    privacyNotice: "Your position leaves with this report only, to the emergency services. It is deleted after 30 days.",
     demoMode: "Demo mode: nothing is sent to responders.",
     callFirst: "If someone is in danger, also call SAMU on 112.",
     stepWhat: "1. What is happening?",
@@ -256,5 +257,62 @@ export const en: Messages = {
     finalTitle: "You are a witness?",
     finalBody: "Your report and its position go to responders. No account, no app to install.",
     footer: "KinGuard · GenHacks 2026 · Demo data is synthetic.",
+  },
+  privacy: {
+    link: "Your data",
+    title: "Your data in KinGuard",
+    lead: "KinGuard sends your position to the emergency services when you report an emergency or ask for help. Never at another time.",
+    updated: "Version of December 20, 2026.",
+    sections: [
+      {
+        title: "What we receive, and when",
+        items: [
+          "When you send a report: the type of emergency, the position and its accuracy, the time, the landmark you type, and whether you are the one who needs help.",
+          "Saying that you are injured or giving birth is health information. You send it to be rescued, and it is used for nothing else.",
+          "In the app, if you ask for help for yourself: your position while the emergency is open, so that the ambulance can follow you. A notification stays on screen meanwhile, and you can stop it.",
+          "When you pair the app: the phone model, the Android version, the language, the account name, and the name and number of the relative to alert if you choose one.",
+          "By SMS: your number is used to answer you. Our database keeps only a coded fingerprint of it.",
+          "In this browser: an identifier drawn at random, so that the same witness is not counted twice. No advertising cookie, no audience measurement.",
+        ],
+      },
+      {
+        title: "What stays on your phone",
+        items: [
+          "Your saved places (home, work, maternity). Only the one you choose in a report leaves with it.",
+          "No continuous tracking: KinGuard reads your position only when you report an emergency, ask for help or save a place.",
+        ],
+      },
+      {
+        title: "Who sees it",
+        items: [
+          "The emergency dispatcher and the crew sent. They see the position and the landmark, never who reported.",
+          "The facility that receives the victim and the victim's relative, through a link valid for 72 hours.",
+          "If your phone is paired with a partner fleet: the fleet or its insurer sees that one of its phones reported an incident or asked for help, and the delays. No position, no name.",
+          "Our technical providers, to run the service: hosting, database, SMS gateway. The maps come from OpenStreetMap, which receives the address of your connection and the area on screen. These services may be outside Benin.",
+          "Nobody else. Nothing is sold, nothing is used for advertising, no artificial intelligence reads your data.",
+        ],
+      },
+      {
+        title: "For how long",
+        items: [
+          "Reports and positions are deleted after 30 days. The type of emergency, the time of each step and the area to within 1 km are kept, to measure the delays.",
+          "The address of your connection is used to limit hoaxes. It is written neither in our database nor in our logs; a coded fingerprint may be kept for about a day. The hosting provider may keep technical logs of its own.",
+          "The account of a paired phone stays until you ask for its deletion.",
+        ],
+      },
+      {
+        title: "Your choices and your rights",
+        items: [
+          "You can refuse the position and place the point by hand. You can withdraw the permission at any time in the settings of the phone or the browser.",
+          "You can ask to see, correct or delete your data, or object to its use, free of charge.",
+          "The confirmation of an incident is automatic: it counts different witnesses. It hides no report from the dispatcher, who decides.",
+        ],
+      },
+    ],
+    contactTitle: "Write to us",
+    controller: "KinGuard is a project by students of Epitech Benin for GenHacks 2026. It does not replace a call to 112.",
+    contact: "For any question or request about your data:",
+    contactMissing: "The contact address will be published here before the service opens to the public. Until then, ask the team member who invited you to test.",
+    authority: "If the answer does not satisfy you, you can turn to the Benin data protection authority (APDP).",
   },
 };

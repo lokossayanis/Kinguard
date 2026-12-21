@@ -31,6 +31,9 @@ export default async function ReportPage({ searchParams }: Props) {
         <h1 className="report__title">{t.report.title}</h1>
         <p>{t.report.intro}</p>
         <p className="muted">{t.report.callFirst}</p>
+        <p className="muted">
+          {t.report.privacyNotice} <a href={`/privacy?lang=${lang}`}>{t.privacy.link}</a>
+        </p>
       </header>
       {!apiBase && <Callout tone="warn" title={t.report.demoMode} role="status" />}
       <ReportFlow lang={lang} t={t.report} typeLabels={t.incidentTypes} apiBase={apiBase} />

@@ -155,7 +155,9 @@ export default async function Home({ searchParams }: Props) {
           <span className="brand__mark" aria-hidden="true" />
           {t.brand}
         </span>
-        <p>{l.footer}</p>
+        <p>
+          {l.footer} <a href={`/privacy?lang=${lang}`}>{t.privacy.link}</a>
+        </p>
       </footer>
     </main>
   );
