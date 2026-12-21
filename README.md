@@ -1,7 +1,7 @@
 # 🛡️ KinGuard
 
 > **One tap, a confirmed and located emergency, help on the way, and the hospital warned before you arrive.**
-> KinGuard turns reports from witnesses' phones into confirmed, located incidents on the emergency dispatcher's map, alerts the nearest trained helpers and the victim's relatives, and sends a pre-alert sheet to the receiving facility.
+> KinGuard turns reports from witnesses' phones into confirmed, located incidents on the emergency dispatcher's map, texts the victim's relative a link, and sends a pre-alert sheet to the receiving facility.
 
 Built by a team of Epitech Benin students for [GenHacks 2026](https://genhacks-open.devpost.com/), theme *Healthcare & Environmental*.
 
@@ -33,7 +33,7 @@ KinGuard fuses independent reports that are close in space and time into **one i
 | Witness, anyone | **PWA** (a link shared on WhatsApp, nothing to install) | "Report an emergency": type, position, a landmark |
 | Partner drivers and people at known risk | **Android app** | SOS and "I'm a witness" buttons, saved places, SMS fallback, position updates during the incident |
 | Dispatcher (SAMU, fire brigade, ministry platform) | **Web dispatch map** | Sees unconfirmed then confirmed incidents, assigns the nearest unit, follows the timers |
-| Receiving facility and the victim's relative | **Signed 72 h web link** | Pre-alert sheet: what happened, where, when, ETA, pre-registered sheet if any |
+| Receiving facility and the victim's relative | **Signed 72 h web link** | Pre-alert sheet: what happened, where, when, the unit assigned, pre-registered sheet if any |
 
 **Who pays** (the RapidSOS model): free for public responders, paid by organisations whose people are on the road, first a ride-hailing or moto-taxi platform or its insurer, then fleets and employers with a duty of care. Nobody is asked to download and pay for an emergency app. Details: [docs/scope.md](docs/scope.md).
 
@@ -52,14 +52,14 @@ Android (SOS/witness) ┘   (position,        (distance + time,    unconfirmed �
      └─ SMS fallback       landmark)         trusted responders)      │
                                                                       ├─► Pre-alert sheet (facility, signed link)
                                                                       ├─► Relative alert (SMS + signed link)
-                                                                      └─► Nearby partner drivers
+                                                                      └─► Nearby partner drivers (next)
 ```
 
 1. **Report**: position (GPS/network, accuracy in metres), incident type, landmark, optional saved place, sent over HTTPS; SMS fallback with a Plus Code when there is no data.
 2. **Fusion**: reports within a radius and a time window, from distinct devices, become one incident with a confidence score.
 3. **Confirmation**: second independent report, or validation by a trusted responder. Deterministic rules, no LLM.
 4. **Dispatch**: the dispatcher sees the incident on the map, assigns a unit, and the timers run (report → confirmation → assignment → arrival).
-5. **Alerts**: pre-alert sheet to the facility, link to the relative, notification to nearby partner drivers.
+5. **Alerts**: pre-alert sheet to the facility, link to the relative. Next: notify nearby trained partner drivers (#75).
 
 Details: [docs/architecture.md](docs/architecture.md).
 
@@ -136,7 +136,7 @@ Measured on simulated days in Cotonou, through the real fusion code; conditions 
 
 | | Result |
 |---|---|
-| Lone senders and hoaxes confirmed | **0 out of 800** (one phone or browser repeating itself stays one witness) |
+| Lone senders and repeating hoaxers confirmed | **0 out of 800** (one phone or browser repeating itself stays one witness; someone with two phones still counts twice, which #72 addresses with strikes) |
 | Witnesses with GPS fused into one incident | **98–100 %** |
 | Two different scenes merged | **≤ 1 %** of incidents at 800 scenes a day |
 | Scenes split in two by a network position (100–800 m) | 13–20 %: the safe failure, a second grey dot the dispatcher dismisses |
