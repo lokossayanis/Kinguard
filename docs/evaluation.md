@@ -44,7 +44,7 @@ Radius sensitivity at 200 scenes per day:
 - **The splits come from network fixes.** A 600 m error puts a witness outside any reasonable radius. Only 35 % of network fixes stayed in their scene's single incident. A split is the safe failure (the dispatcher sees a second grey dot, confirmed by nobody), but it costs a dismissal.
 - A wider radius cuts splits and slowly raises merges. We keep 150 m until real phone data says otherwise.
 
-**What it does not show.** These are simulations under our assumptions, not field data. They say nothing about how many people would report, how fast, or about time saved for a patient. Real GPS in Cotonou (rain, tin roofs, cheap phones) may be worse than our mix.
+**What it does not show.** The hoaxes simulated are one sender repeating itself: someone with two phones, or who clears the browser's storage, counts as two witnesses (#72 adds strikes against senders of dismissed reports). These are simulations under our assumptions, not field data. They say nothing about how many people would report, how fast, or about time saved for a patient. Real GPS in Cotonou (rain, tin roofs, cheap phones) may be worse than our mix.
 
 ## 2. API latency
 
