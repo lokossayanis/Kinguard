@@ -195,7 +195,8 @@ private fun PositionStatus(form: ReportForm, places: List<SavedPlace>, onAllow: 
             OutlinedButton(onClick = onRetry, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.report_retry)) }
         }
         FixState.NoPermission -> {
-            Text(stringResource(R.string.report_no_permission), style = MaterialTheme.typography.bodyLarge, modifier = live)
+            val sos = form.role == ReporterRole.VICTIM
+            Text(stringResource(if (sos) R.string.report_no_permission_sos else R.string.report_no_permission), style = MaterialTheme.typography.bodyLarge, modifier = live)
             Button(onClick = onAllow, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.report_allow)) }
         }
     }

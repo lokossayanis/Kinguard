@@ -43,6 +43,9 @@ android {
         versionName = "0.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // Page /privacy of the web app. Empty: the app shows no link to it.
+        buildConfigField("String", "PRIVACY_URL", "\"${config("kinguard.privacyUrl", "KINGUARD_PRIVACY_URL", "")}\"")
     }
 
     signingConfigs {
@@ -110,6 +113,8 @@ android {
 
 ksp {
     arg("room.generateKotlin", "true")
+    // Committed: a future version of the database is tested against the one on phones.
+    arg("room.schemaLocation", "$projectDir/schemas")
 }
 
 dependencies {
@@ -131,6 +136,7 @@ dependencies {
 
     implementation(libs.androidx.work.runtime)
     implementation(libs.androidx.datastore.preferences)
+    implementation(libs.play.services.location)
 
     implementation(libs.okhttp)
     implementation(libs.kotlinx.serialization.json)

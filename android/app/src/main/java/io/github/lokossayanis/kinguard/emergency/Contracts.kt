@@ -1,16 +1,15 @@
 package io.github.lokossayanis.kinguard.emergency
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 
 /*
- * The seam between the emergency screens (#69, Victor) and the logic (#71, Raoul).
- * AppContainer wires one implementation of each. The ones in emergency/interim/ are simple
- * stand-ins so the app can be demoed today; #71 replaces them (Fused Location Provider,
- * Room, WorkManager queue, foreground service) without touching the screens.
+ * The seam between the emergency screens (#69) and the logic (#71). AppContainer wires one
+ * implementation of each.
  */
 
-/** Reads the position when an alert is sent. Never continuous tracking. */
+/** Reads one position when asked. Never continuous tracking. */
 interface Locator {
     /** Whether ACCESS_FINE_LOCATION or ACCESS_COARSE_LOCATION is granted. */
     fun hasPermission(): Boolean
@@ -34,15 +33,55 @@ interface ReportSender {
     suspend fun send(draft: ReportDraft, fix: Fix?): SendOutcome
 }
 
-/** The incident this phone reported, while it is open. */
+/** The incident this phone reported, while it is open. Survives the end of the process. */
 interface IncidentTracker {
     val active: StateFlow<ActiveIncident?>
 
     fun start(incident: ActiveIncident)
+
+    /** Changes the incident of this report; nothing if the person closed it meanwhile. */
+    suspend fun update(reportId: String, change: (ActiveIncident) -> ActiveIncident)
+
+    /** Whether the position is sent to responders while the incident is open. */
+    fun share(on: Boolean)
 
     /** Asks the server for the latest state and ETA; keeps the last known on failure. */
     suspend fun refresh()
 
     /** The person closes the screen ("I'm safe") or the incident is over. */
     fun end()
+
+    /** The phone is no longer paired: what was kept on disk goes too. */
+    suspend fun forget()
+}
+
+/** Reports waiting for the network, on disk. */
+interface ReportQueue {
+    suspend fun put(report: QueuedReport)
+
+    /** Most recent first. */
+    suspend fun all(): List<QueuedReport>
+
+    suspend fun remove(id: String)
+
+    suspend fun clear()
+}
+
+/** One slot on disk for the incident in progress. */
+interface IncidentMemory {
+    suspend fun load(): ActiveIncident?
+
+    suspend fun save(incident: ActiveIncident?)
+}
+
+/**
+ * Storage must never stand between a person and help: a full disk or a broken file reads as
+ * "nothing stored" (null) and the alert goes on.
+ */
+internal inline fun <T> storage(block: () -> T): T? = try {
+    block()
+} catch (e: CancellationException) {
+    throw e
+} catch (e: Exception) {
+    null
 }

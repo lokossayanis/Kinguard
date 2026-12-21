@@ -1,9 +1,7 @@
-package io.github.lokossayanis.kinguard.emergency.interim
+package io.github.lokossayanis.kinguard.emergency.location
 
-import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
-import android.content.pm.PackageManager
 import android.location.Location
 import android.location.LocationManager
 import android.os.CancellationSignal
@@ -24,19 +22,14 @@ import java.util.concurrent.ConcurrentLinkedQueue
 import kotlin.coroutines.resume
 
 /**
- * INTERIM until #71 (Raoul) brings the Fused Location Provider. One-shot fix from the
- * platform LocationManager, GPS and network asked in parallel, the most precise kept.
- * Read only when the person sends an alert: never in the background.
+ * One-shot fix from the platform LocationManager, GPS and network asked in parallel, the
+ * most precise kept. For phones without Google Play services (see [FusedLocator]).
  */
 class PlatformLocator(context: Context) : Locator {
     private val appContext = context.applicationContext
     private val manager = appContext.getSystemService(LocationManager::class.java)
 
-    override fun hasPermission(): Boolean =
-        granted(Manifest.permission.ACCESS_FINE_LOCATION) || granted(Manifest.permission.ACCESS_COARSE_LOCATION)
-
-    private fun granted(permission: String) =
-        ContextCompat.checkSelfPermission(appContext, permission) == PackageManager.PERMISSION_GRANTED
+    override fun hasPermission(): Boolean = appContext.canReadPosition()
 
     @SuppressLint("MissingPermission") // checked by hasPermission() just above every read
     override suspend fun currentFix(timeoutMs: Long): Fix? {
@@ -68,7 +61,8 @@ class PlatformLocator(context: Context) : Locator {
             providers.mapNotNull { runCatching { manager.getLastKnownLocation(it) }.getOrNull() }
                 .filter { ageMs(it) < LAST_KNOWN_MAX_AGE_MS }
         }
-        return candidates.minByOrNull { if (it.hasAccuracy()) it.accuracy else Float.MAX_VALUE }?.toFix()
+        return candidates.minByOrNull { it.accuracyOrCoarse }
+            ?.let { it.toFix(if (it.provider == LocationManager.GPS_PROVIDER) FixSource.GPS else FixSource.NETWORK) }
     }
 
     @SuppressLint("MissingPermission")
@@ -83,19 +77,7 @@ class PlatformLocator(context: Context) : Locator {
     private fun ageMs(location: Location): Long =
         (SystemClock.elapsedRealtimeNanos() - location.elapsedRealtimeNanos) / 1_000_000
 
-    private fun Location.toFix(): Fix = Fix(
-        lat = latitude,
-        lon = longitude,
-        accuracyM = if (hasAccuracy()) accuracy.coerceAtLeast(1f) else UNKNOWN_ACCURACY_M,
-        source = if (provider == LocationManager.GPS_PROVIDER) FixSource.GPS else FixSource.NETWORK,
-        fixedAtMs = time,
-    )
-
     private companion object {
         const val LAST_KNOWN_MAX_AGE_MS = 120_000L
-        /** A fix this precise ends the search at once: no need to wait for the other provider. */
-        const val GOOD_ENOUGH_M = 50f
-        /** A fix without accuracy is treated as coarse, never as precise. */
-        const val UNKNOWN_ACCURACY_M = 1000f
     }
 }

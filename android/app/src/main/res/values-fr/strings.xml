@@ -69,7 +69,8 @@
     <string name="report_located">Position trouvée, précise à %1$s près (%2$s).</string>
     <string name="report_imprecise">Position peu précise. Choisissez un lieu enregistré ou ajoutez un repère.</string>
     <string name="report_unavailable">Position introuvable. Activez la localisation ou choisissez un lieu enregistré.</string>
-    <string name="report_no_permission">KinGuard a besoin de votre position uniquement quand vous envoyez une alerte.</string>
+    <string name="report_no_permission">Votre position part avec cette alerte seulement, pour envoyer les secours au bon endroit. Elle est effacée après 30 jours.</string>
+    <string name="report_no_permission_sos">Votre position part avec cette alerte et est mise à jour jusqu\'à la fin de votre urgence, pour que l\'ambulance vous trouve. Vous pouvez l\'arrêter. Elle est effacée après 30 jours.</string>
     <string name="report_allow">Autoriser la localisation</string>
     <string name="report_retry">Réessayer</string>
     <string name="report_at_place">Je suis à un lieu enregistré</string>
@@ -130,4 +131,43 @@
         <item quantity="many">%1$d signalements pour cette urgence</item>
         <item quantity="other">%1$d signalements pour cette urgence</item>
     </plurals>
+
+    <!-- Position, saved places and the queue (#71, #73) -->
+    <string name="home_location_title">La localisation n\'est pas encore autorisée</string>
+    <string name="home_location_body">Autorisez-la maintenant, au calme : un SOS partira tout de suite avec votre position.</string>
+    <string name="home_location_button">Voir à quoi elle sert</string>
+    <string name="consent_location_title">Votre position</string>
+    <string name="consent_location_lead">KinGuard en a besoin pour envoyer les secours au bon endroit. Voici ce qu\'elle devient.</string>
+    <string name="consent_location_when">Elle est lue quand vous envoyez une alerte ou enregistrez un lieu. Hors urgence, jamais en arrière-plan.</string>
+    <string name="consent_location_sos">Après un SOS, elle est mise à jour tant que votre urgence est ouverte, pour que l\'ambulance vous trouve. Une notification l\'indique, avec un bouton pour arrêter.</string>
+    <string name="consent_location_who">Elle va au régulateur. La structure de soins, et votre proche après un SOS, peuvent recevoir un lien privé valable 72 heures.</string>
+    <string name="consent_location_kept">Elle est effacée après 30 jours. Seule la zone est gardée, à environ 1 km près.</string>
+    <string name="consent_location_change">Vous pouvez retirer l\'autorisation dans les réglages du téléphone. Les alertes marchent encore depuis un lieu enregistré.</string>
+    <string name="consent_location_accept">Autoriser la localisation</string>
+    <string name="consent_places_lead">Enregistrez les lieux où vous pourriez avoir besoin d\'aide : une alerte donne alors l\'endroit exact et le chemin, même sans GPS.</string>
+    <string name="consent_places_stay">Ils restent sur ce téléphone. KinGuard ne reçoit pas la liste.</string>
+    <string name="consent_places_sent">Un lieu ne sort du téléphone que si vous le choisissez dans une alerte : son nom, sa position et vos indications vont aux secours.</string>
+    <string name="consent_places_others">Demandez d\'abord avant d\'enregistrer le domicile de quelqu\'un d\'autre.</string>
+    <string name="consent_places_delete">Vous pouvez modifier ou supprimer un lieu à tout moment. Désinstaller KinGuard les supprime tous.</string>
+    <string name="consent_places_accept">J\'accepte, ajouter un lieu</string>
+    <string name="consent_later">Pas maintenant</string>
+    <string name="consent_more">Lire la page sur vos données</string>
+    <string name="place_no_permission">KinGuard lit votre position une seule fois, pour enregistrer ce lieu sur votre téléphone.</string>
+    <string name="active_failed">Cette alerte n\'est pas partie. Appelez le SAMU au 112, ou renvoyez-la depuis l\'accueil.</string>
+    <string name="active_close">Fermer</string>
+    <string name="active_cancel">Annuler cette alerte</string>
+    <string name="active_cancel_title">Annuler cette alerte ?</string>
+    <string name="active_cancel_body">Elle n\'est pas encore partie. Si vous l\'annulez, les secours ne la recevront pas.</string>
+    <string name="active_cancel_keep">Continuer d\'essayer</string>
+    <string name="active_sharing_on">Les secours reçoivent votre position jusqu\'à la fin de l\'urgence.</string>
+    <string name="active_sharing_off">Votre position n\'est plus envoyée.</string>
+    <string name="active_sharing_ask">Autorisez la localisation pour que l\'ambulance vous trouve si on vous déplace.</string>
+    <string name="active_sharing_stop">Ne plus envoyer ma position</string>
+    <string name="active_sharing_start">Envoyer à nouveau ma position</string>
+    <string name="live_channel">Urgence en cours</string>
+    <string name="live_title">Urgence en cours</string>
+    <string name="live_body">Votre position est envoyée aux secours.</string>
+    <string name="live_waiting">Votre alerte n\'est pas encore partie. KinGuard réessaie.</string>
+    <string name="live_stop">Arrêter l\'envoi</string>
+    <string name="settings_section_data">Vos données</string>
 </resources>

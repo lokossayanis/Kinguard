@@ -1,10 +1,13 @@
 package io.github.lokossayanis.kinguard.emergency
 
+import kotlinx.serialization.Serializable
+
 /**
  * What the emergency screens (#69) work with. Wire names match docs/api/incidents-api.md.
- * Position capture, saved-place storage and the offline queue are #71 (Raoul): the screens
- * only see the interfaces in Contracts.kt.
+ * The screens only see these types and the interfaces in Contracts.kt. The serializable ones
+ * are what the phone keeps of the emergency in progress (data/db/KinGuardDb.kt).
  */
+@Serializable
 enum class IncidentType(val wire: String) {
     ROAD_CRASH("road_crash"),
     CHILDBIRTH("childbirth"),
@@ -14,6 +17,7 @@ enum class IncidentType(val wire: String) {
     OTHER("other"),
 }
 
+@Serializable
 enum class ReporterRole(val wire: String) {
     /** "I'm a witness": someone else needs help. */
     WITNESS("witness"),
@@ -22,9 +26,11 @@ enum class ReporterRole(val wire: String) {
     VICTIM("victim"),
 }
 
+@Serializable
 enum class FixSource(val wire: String) { GPS("gps"), NETWORK("network"), SAVED_PLACE("saved_place"), MANUAL("manual") }
 
 /** One position, modelled on AML: where, how precise, from what, and when. */
+@Serializable
 data class Fix(
     val lat: Double,
     val lon: Double,
@@ -59,6 +65,7 @@ data class ReportDraft(
     val savedPlace: SavedPlace?,
 )
 
+@Serializable
 enum class IncidentState(val wire: String) {
     REPORTED("reported"),
     CONFIRMED("confirmed"),
@@ -78,6 +85,7 @@ enum class IncidentState(val wire: String) {
 }
 
 /** The incident this phone reported, as the active incident screen shows it. */
+@Serializable
 data class ActiveIncident(
     val incidentId: String?,
     val type: IncidentType,
@@ -90,7 +98,21 @@ data class ActiveIncident(
     val sentAtMs: Long,
     /** False while the report waits in the offline queue. */
     val delivered: Boolean,
-)
+    /** `client_report_id` of the report behind this incident. */
+    val reportId: String = "",
+    /** The queue gave up (refused, or too old): nobody received this alert. */
+    val failed: Boolean = false,
+    /** Where responders believe the person is: the report, then each update sent. */
+    val position: Fix? = null,
+    /** Since when the position is sent while the incident is open; null when it is not. */
+    val sharingSinceMs: Long? = null,
+) {
+    /** Help is expected: a second SOS must open this one instead of sending a duplicate. */
+    val isRunning: Boolean get() = state.isOpen && !failed
+
+    /** Only the person in need is followed, never a witness, and only until the end. */
+    val isSharing: Boolean get() = isRunning && role == ReporterRole.VICTIM && sharingSinceMs != null
+}
 
 sealed interface SendOutcome {
     data class Sent(val incident: ActiveIncident) : SendOutcome

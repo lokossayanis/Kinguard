@@ -3,10 +3,16 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- Position read only when the person sends an alert or saves a place: never in the
-         background (no ACCESS_BACKGROUND_LOCATION). Coarse alone is accepted. -->
+    <!-- Position read when the person sends an alert or saves a place, and during their own
+         open incident: never in the background the rest of the time, so no
+         ACCESS_BACKGROUND_LOCATION. Android 12+ ignores a request for FINE without COARSE;
+         coarse alone is accepted. -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- Position updates of the victim, from a notification they can stop (#71). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Not required: the app works without GPS hardware (network position, saved places). -->
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />
 
@@ -33,6 +39,11 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <service
+            android:name=".emergency.live.LiveLocationService"
+            android:exported="false"
+            android:foregroundServiceType="location" />
 
         <!-- Per-app language on Android 7 to 12 (Android 13+ uses the system per-app language). -->
         <service

@@ -56,6 +56,7 @@ fun SettingsScreen(
     onLanguage: (String) -> Unit,
     onTrustedPerson: (TrustedPerson?) -> Unit,
     onUnpair: () -> Unit,
+    onPrivacy: (() -> Unit)?,
     onBack: () -> Unit,
 ) {
     val settings = state.settings
@@ -91,6 +92,14 @@ fun SettingsScreen(
                     onPickedContactConsumed = onPickedContactConsumed,
                     onSave = onTrustedPerson,
                 )
+
+                onPrivacy?.let {
+                    HorizontalDivider(Modifier.padding(vertical = 8.dp))
+                    SectionHeader(stringResource(R.string.settings_section_data))
+                    OutlinedButton(onClick = it, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                        Text(stringResource(R.string.consent_more))
+                    }
+                }
 
                 HorizontalDivider(Modifier.padding(vertical = 8.dp))
                 SectionHeader(stringResource(R.string.settings_section_device))

@@ -123,6 +123,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setTrustedPerson(person: TrustedPerson?) = update { container.settings.setTrustedPerson(person) }
 
+    /** Stays on the phone: nothing to push. */
+    fun acceptPlaces() {
+        viewModelScope.launch { container.settings.acceptPlaces() }
+    }
+
     private fun update(block: suspend () -> Unit) {
         viewModelScope.launch {
             block()
