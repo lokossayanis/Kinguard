@@ -13,14 +13,14 @@ Built by a team of Epitech Benin students for [GenHacks 2026](https://genhacks-o
 
 ## The problem
 
-When someone is hurt on the road or a delivery goes wrong, the first hour decides. In Sub-Saharan Africa the vehicles increasingly exist (Benin bought 188 ambulances for its SAMU), but **the link between the scene and the responders does not**:
+When someone is hurt on the road or a delivery goes wrong, the first hour decides. In Sub-Saharan Africa the vehicles increasingly exist (the State of Benin bought 188 ambulances for its SAMU, 2024), but **the link between the scene and the responders does not**:
 
-- **No position.** In rich countries a phone sends its position automatically when you dial the emergency number (AML, Android ELS). Google lists no African country where this is deployed, and the World Bank finds most Sub-Saharan dispatch centres receive neither the caller's identity nor their location. Kenya's new national dispatch centre (Aug 2026) still asks the caller where they are.
+- **No position.** In rich countries a phone sends its position automatically when you dial the emergency number (AML, Android ELS). Google lists no African country where this is deployed, and of 25 Sub-Saharan countries surveyed by the World Bank (2019), only 9 report passing the caller's identity or location to responders. Kenya's new national dispatch centre (Aug 2026) collects the location from the caller.
 - **No addresses.** "After the pharmacy, blue gate" is not a location a driver can find at night.
 - **No confirmation.** Dispatchers lose time on hoaxes, duplicates and rumours.
-- **No warning to the facility.** In a rural Malawi district the delay at the facility appears in 96.8% of maternal deaths among women who reached care [snippet]: warning the receiving team matters as much as transport.
+- **No warning to the facility.** In a Malawi study, delays at the facility appeared in 96.8% of maternal deaths among women who died in a health facility (Mgawadere et al., 2017): warning the receiving team matters as much as transport.
 
-Road crashes alone kill 1.19 million people a year (WHO 2023); deaths in the African Region rose 17% between 2010 and 2021 while they fell worldwide [snippet]. Sources and caveats: [research report](reports/Urgences%20qui%20paie%20et%20pour%20qui.md).
+Road crashes alone kill 1.19 million people a year (WHO 2023); in the WHO African Region they rose 17% between 2010 and 2021 (WHO AFRO, 2024). Benin's own target is **15 minutes from a serious crash to professional emergency care by 2030** (WHO country profile, 2023). Sources and caveats: [research report](reports/Urgences%20qui%20paie%20et%20pour%20qui.md).
 
 ## The idea: confirm before you dispatch
 
