@@ -39,8 +39,8 @@ The anti-scam schema v1 (`backend/migrations/20261205120000_schema_v1.sql`, RLS 
 - Position only at alert time, plus updates while the incident is open; never continuous tracking.
 - Saved places never stored on the server outside an alert.
 - Every position shown with its source and accuracy; when a saved place and the live GPS are far apart, both are shown with the gap.
-- Rate limits on `POST /reports` per device, and per IP for senders without a paired phone; at most 3 new incidents per sender in 10 minutes. The server stores a keyed hash of the sender's network, never the address, and forgets it after a day.
-- Signed links give read-only access to one incident and expire after 72 h.
+- Anti-hoax (#72): at most 3 new incidents per sender in 10 minutes; the per-IP limit on `POST /reports` does not apply to paired phones. The server stores a keyed hash of the sender's network, never the address, and forgets it after a day.
+- Rate limits per device and per IP on `POST /reports`; signed links give read-only access to one incident and expire after 72 h.
 - Retention: raw reports deleted after 30 days; only aggregate delays kept.
 - No secrets in Git, no LLM, no real third-party data.
 
