@@ -14,7 +14,8 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api import admin, device, dispatch, public, reports, share, sms
-from app.core import accesslog, errors
+from app.core import errors
+from app.core.accesslog import install_private_access_log
 from app.core.config import Settings, get_settings
 from app.incidents import retention
 from app.ingest.pairing import issue_code
@@ -85,7 +86,7 @@ def create_app(settings: Settings | None = None, state: AppState | None = None) 
 
 def _configure_logging() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
-    accesslog.install()
+    install_private_access_log()
 
 
 @cache

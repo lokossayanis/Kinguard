@@ -27,7 +27,7 @@ class PrivateAccessLog(logging.Filter):
         return True
 
 
-def install() -> None:
+def install_private_access_log() -> None:
     logger = logging.getLogger("uvicorn.access")
     if not any(isinstance(f, PrivateAccessLog) for f in logger.filters):
         logger.addFilter(PrivateAccessLog())
