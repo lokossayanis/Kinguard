@@ -10,6 +10,7 @@ from app.core.ratelimit import SlidingWindow
 from app.core.sharelinks import share_key
 from app.core.webreporter import reporter_key_secret
 from app.incidents.fusion import FusionParams
+from app.incidents.witnesses import network_secret
 from app.sms.seen import SeenEvents
 from app.sms.sender import FakeSender, SmsGateSender, SmsSender
 from app.store import Store
@@ -26,6 +27,9 @@ class AppState:
     reporter_secret: bytes
     report_by_reporter: SlidingWindow
     report_by_ip: SlidingWindow
+    opened_by_reporter: SlidingWindow  # new incidents (#72)
+    opened_by_ip: SlidingWindow
+    network_secret: bytes
     fusion: FusionParams
     position_by_device: SlidingWindow
     sms: SmsSender
@@ -68,6 +72,9 @@ def build_state(
         reporter_secret=reporter_key_secret(secret),
         report_by_reporter=SlidingWindow(settings.reports_per_10_min_reporter, 600),
         report_by_ip=SlidingWindow(settings.reports_per_10_min_ip, 600),
+        opened_by_reporter=SlidingWindow(settings.incidents_per_10_min_reporter, 600),
+        opened_by_ip=SlidingWindow(settings.incidents_per_10_min_ip, 600),
+        network_secret=network_secret(secret),
         position_by_device=SlidingWindow(settings.positions_per_10_min_device, 600),
         fusion=FusionParams(
             radius_m=settings.fusion_radius_m,

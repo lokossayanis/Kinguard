@@ -1,7 +1,7 @@
 /** Dispatch console calls (#66). Server only: every call carries the console's token. */
 import "server-only";
 import { apiCall, RequestError } from "./client";
-import type { CrewState, Incident, PairOut, Unit } from "./types";
+import type { CrewState, DismissReason, Incident, PairOut, Unit } from "./types";
 
 export interface Board {
   incidents: Incident[];
@@ -29,7 +29,7 @@ export async function loadBoard(token: string): Promise<BoardResult> {
 
 export type Action =
   | { kind: "confirm" }
-  | { kind: "dismiss" }
+  | { kind: "dismiss"; reason: DismissReason }
   | { kind: "assign"; unitId: string }
   | { kind: "state"; state: CrewState };
 
@@ -51,7 +51,7 @@ export async function act(token: string, incidentId: string, action: Action): Pr
     const incident = await (action.kind === "confirm"
       ? apiCall<Incident>("POST", `${path}/confirm`, { token })
       : action.kind === "dismiss"
-        ? apiCall<Incident>("POST", `${path}/dismiss`, { token })
+        ? apiCall<Incident>("POST", `${path}/dismiss`, { token, body: { reason: action.reason } })
         : action.kind === "assign"
           ? apiCall<Incident>("POST", `${path}/assign`, { token, body: { unit_id: action.unitId } })
           : apiCall<Incident>("POST", `${path}/state`, { token, body: { state: action.state } }));

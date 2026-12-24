@@ -48,8 +48,19 @@ def optional_device(
     return current_device(state, authorization)
 
 
-def client_ip(request: Request) -> str:
-    return request.client.host if request.client else "unknown"
+def client_ip(request: Request, state: AppState) -> str:
+    """The address the rate limits and the witness grouping rely on.
+
+    uvicorn takes the **first** entry of X-Forwarded-For, which the client itself can write
+    when the proxy appends to the header. ``KINGUARD_PROXY_HOPS`` reads it from the right.
+    """
+    peer = request.client.host if request.client else "unknown"
+    hops = state.settings.proxy_hops
+    if hops is None:
+        return peer
+    chain = ",".join(request.headers.getlist("x-forwarded-for")).split(",")
+    chain = [entry.strip() for entry in chain if entry.strip()]
+    return chain[-hops] if len(chain) >= hops else peer
 
 
 def require_admin(state: State, x_admin_token: Annotated[str | None, Header()] = None) -> None:

@@ -15,7 +15,7 @@ from datetime import datetime
 from typing import Literal
 
 from app.incidents.fusion import OPEN_STATES
-from app.store.models import Incident, IncidentState, Unit
+from app.store.models import DismissReason, Incident, IncidentState, Unit
 
 RANK: dict[IncidentState, int] = {
     "reported": 0,
@@ -43,7 +43,10 @@ class Confirm:
 
 @dataclass(frozen=True, slots=True)
 class Dismiss:
-    pass
+    """``hoax`` lowers the weight of the senders (#72); ``duplicate`` (or an honest mistake)
+    does not."""
+
+    reason: DismissReason = "hoax"
 
 
 @dataclass(frozen=True, slots=True)
@@ -87,9 +90,11 @@ def decide(incident: Incident, action: Action, unit: Unit | None, at: datetime) 
                 return Transition(incident)
             return _move(incident, at, ("confirmed",), confidence=1.0)
 
-        case Dismiss():
+        case Dismiss(reason):
             # The unit stays on the incident for the record, and is free again.
-            return _move(incident, at, ("dismissed",), free=incident.unit_id)
+            return _move(
+                incident, at, ("dismissed",), free=incident.unit_id, dismissed_as=reason
+            )  # fmt: skip
 
         case Assign(unit_id):
             if unit is None:
@@ -134,10 +139,13 @@ def _move(
     unit_id: object = _KEEP,
     take: str | None = None,
     free: str | None = None,
+    dismissed_as: DismissReason | None = None,
 ) -> Transition:
     changes: dict = {"state": events[-1], "updated_at": max(incident.updated_at, at)}
     if confidence is not None:
         changes["confidence"] = max(incident.confidence, confidence)
     if unit_id is not _KEEP:
         changes["unit_id"] = unit_id
+    if dismissed_as is not None:
+        changes["dismissed_as"] = dismissed_as
     return Transition(replace(incident, **changes), events, take_unit=take, free_unit=free)

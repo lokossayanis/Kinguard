@@ -59,7 +59,9 @@ Checks: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
 
 Test end to end: run the backend (in-memory store) and this app, open `/report` on two
 phones, or in two browser profiles, near the same place: the second report answers
-"Emergency confirmed".
+"Emergency confirmed". Against a deployed API the two must be on **different networks**
+(Wi-Fi and mobile data): web reports from one connection count as one witness
+([docs/hoax-tests.md](../docs/hoax-tests.md)).
 
 ### Pre-alert sheet and relative link (#68)
 
@@ -108,7 +110,8 @@ phones, or in two browser profiles, near the same place: the second report answe
   landmark; a warning when a saved place is far from a live position (distance beyond both
   accuracies + 150 m); the 3 nearest free units with distance and an ETA *estimate*
   (straight line × 1.3 at 30 km/h, said on screen); confirm, assign, en route, on scene,
-  close; dismiss asks for a second click. Timers count from the first report.
+  close; dismiss asks why (a hoax costs its senders weight, a duplicate or an honest
+  mistake does not). Timers count from the first report.
 - Polls every 4 s while the tab is visible; says how old the data is, in red when the API
   does not answer. A 409 (another dispatcher acted first) refreshes and says so.
 - Rules in `lib/dispatch/logic.ts`, unit-tested: `npm test`.

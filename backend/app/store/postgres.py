@@ -15,6 +15,7 @@ from psycopg_pool import ConnectionPool
 
 from app.incidents.fusion import OPEN_STATES, Candidate, FusionParams, Sighting, fuse, weight_of
 from app.incidents.states import Action, Assign, decide
+from app.incidents.witnesses import NETWORK_KEY_TTL, count
 from app.store.models import (
     Device,
     DeviceRole,
@@ -52,12 +53,12 @@ def _lat_lon(column: str) -> str:
 
 INCIDENT_SELECT = (
     f"id, type::text, state::text, {_lat_lon('centroid')}, radius_m, confidence, "
-    "opened_at, updated_at, unit_id"
+    "opened_at, updated_at, unit_id, dismissed_as"
 )
 REPORT_SELECT = (
     "id, reporter_key, client_report_id::text, type::text, role::text, "
     f"{_lat_lon('position')}, accuracy_m, source::text, fixed_at, received_at, device_id, "
-    "landmark, saved_place, incident_id"
+    "landmark, saved_place, incident_id, witness_key, network_key"
 )
 
 
@@ -72,7 +73,7 @@ def _device(r: Sequence[Any]) -> Device:
 
 
 def _incident(r: Sequence[Any]) -> Incident:
-    return Incident(r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9])
+    return Incident(r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9], r[10])
 
 
 def _report(r: Sequence[Any]) -> Report:
@@ -80,7 +81,7 @@ def _report(r: Sequence[Any]) -> Report:
     return Report(
         id=r[0], reporter_key=r[1], client_report_id=r[2], type=r[3], role=r[4],
         position=position, received_at=r[10], device_id=r[11], landmark=r[12],
-        saved_place=r[13], incident_id=r[14],
+        saved_place=r[13], incident_id=r[14], witness_key=r[15], network_key=r[16],
     )  # fmt: skip
 
 
@@ -91,7 +92,7 @@ FUSION_LOCK = 0x4B47_4655  # "KGFU"
 
 SIGHTING_SELECT = (
     f"r.incident_id, r.reporter_key, {_lat_lon('r.position')}, r.accuracy_m, r.received_at, "
-    "r.device_id, d.role::text, d.reputation"
+    "r.device_id, r.witness_key, r.network_key, d.role::text, d.reputation"
 )
 
 
@@ -204,7 +205,12 @@ class PostgresStore:
 
     # reports and incidents
     def record_report(
-        self, report: Report, new_incident: Incident, params: FusionParams
+        self,
+        report: Report,
+        new_incident: Incident,
+        params: FusionParams,
+        *,
+        may_open: bool = True,
     ) -> ReportOutcome:
         try:
             with self.pool.connection() as conn, conn.transaction():
@@ -212,9 +218,16 @@ class PostgresStore:
                 known = self._known_report(conn, report)
                 if known is not None:
                     return self._outcome(conn, known, created=False)
+                conn.execute(
+                    """update reports set network_key = null
+                       where network_key is not null and received_at < %s""",
+                    (report.received_at - NETWORK_KEY_TTL,),
+                )
                 new = self._new_sighting(conn, report, params)
                 candidates = self._candidates(conn, report, params)
-                decision = fuse(new, report.type, candidates, new_incident, params)
+                decision = fuse(
+                    new, report.type, candidates, new_incident, params, may_open=may_open
+                )  # fmt: skip
                 incident = decision.incident
                 if decision.is_new:
                     self._insert_incident(conn, incident)
@@ -229,8 +242,10 @@ class PostgresStore:
                 row = conn.execute(
                     f"""insert into reports (id, incident_id, device_id, reporter_key,
                            client_report_id, type, role, position, accuracy_m, source,
-                           fixed_at, received_at, landmark, saved_place)
-                        values (%s, %s, %s, %s, %s, %s, %s, {POINT}, %s, %s, %s, %s, %s, %s)
+                           fixed_at, received_at, landmark, saved_place, witness_key,
+                           network_key)
+                        values (%s, %s, %s, %s, %s, %s, %s, {POINT}, %s, %s, %s, %s, %s, %s,
+                                %s, %s)
                         on conflict (reporter_key, client_report_id) do nothing
                         returning id""",
                     (
@@ -238,7 +253,8 @@ class PostgresStore:
                         report.client_report_id, report.type, report.role,
                         report.position.lon, report.position.lat, report.position.accuracy_m,
                         report.position.source, report.position.fixed_at, report.received_at,
-                        report.landmark, report.saved_place,
+                        report.landmark, report.saved_place, report.witness_key,
+                        report.network_key,
                     ),
                 ).fetchone()  # fmt: skip
                 if row is None:
@@ -259,22 +275,36 @@ class PostgresStore:
         return row[0] if row else None
 
     @staticmethod
-    def _new_sighting(conn, report: Report, params: FusionParams) -> Sighting:
+    def _strikes(conn, reporter_keys: Collection[str], since: datetime) -> dict[str, int]:
+        """Incidents dismissed as hoaxes since then, per sender who reported them."""
+        rows = conn.execute(
+            """select r.reporter_key, count(distinct i.id) from reports r
+               join incidents i on i.id = r.incident_id
+               where r.reporter_key = any(%s) and i.dismissed_as = 'hoax' and i.updated_at >= %s
+               group by r.reporter_key""",
+            (sorted(reporter_keys), since),
+        ).fetchall()
+        return dict(rows)
+
+    def _new_sighting(self, conn, report: Report, params: FusionParams) -> Sighting:
         role = reputation = None
         if report.device_id is not None:
             row = conn.execute(
                 "select role::text, reputation from devices where id = %s", (report.device_id,)
             ).fetchone()
             role, reputation = row if row else (None, None)
-        weight, trusted = weight_of(report.device_id, role, reputation, params)
+        since = report.received_at - params.strike_window
+        strikes = self._strikes(conn, [report.reporter_key], since)
+        weight, trusted = weight_of(
+            report.device_id, role, reputation, params, strikes.get(report.reporter_key, 0)
+        )
         p = report.position
         return Sighting(
             report.reporter_key, p.lat, p.lon, p.accuracy_m, report.received_at, weight,
-            trusted, report.device_id,
+            trusted, report.device_id, report.witness_key, report.network_key,
         )  # fmt: skip
 
-    @staticmethod
-    def _candidates(conn, report: Report, params: FusionParams) -> list[Candidate]:
+    def _candidates(self, conn, report: Report, params: FusionParams) -> list[Candidate]:
         """Open incidents near the report with a recent report (PostGIS pre-filter);
         ``fuse`` then applies the exact rules, the same as the memory store. The rows are
         locked: a dispatcher's change waits, so fusion never writes back a stale state."""
@@ -295,13 +325,18 @@ class PostgresStore:
         if not incidents:
             return []
         sightings: dict[str, list[Sighting]] = {i: [] for i in incidents}
-        for r in conn.execute(
+        found = conn.execute(
             f"""select {SIGHTING_SELECT} from reports r left join devices d on d.id = r.device_id
-                where r.incident_id = any(%s)""",
+                where r.incident_id = any(%s) order by r.received_at, r.id""",
             (list(incidents),),
-        ).fetchall():
-            weight, trusted = weight_of(r[6], r[7], r[8], params)
-            sightings[r[0]].append(Sighting(r[1], r[2], r[3], r[4], r[5], weight, trusted, r[6]))
+        ).fetchall()
+        since = report.received_at - params.strike_window
+        strikes = self._strikes(conn, {r[1] for r in found}, since)
+        for r in found:
+            weight, trusted = weight_of(r[6], r[9], r[10], params, strikes.get(r[1], 0))
+            sightings[r[0]].append(
+                Sighting(r[1], r[2], r[3], r[4], r[5], weight, trusted, r[6], r[7], r[8])
+            )
         return [Candidate(incidents[i], s) for i, s in sightings.items()]
 
     @staticmethod
@@ -331,15 +366,17 @@ class PostgresStore:
     @staticmethod
     def _outcome(conn, report_id: str, *, created: bool) -> ReportOutcome:
         row = conn.execute(
-            f"""select {INCIDENT_SELECT},
-                   (select count(distinct reporter_key) from reports r
-                     where r.incident_id = i.id)
-                from incidents i
-                where i.id = (select r.incident_id from reports r where r.id = %s)""",
+            f"""select {INCIDENT_SELECT} from incidents
+                where id = (select r.incident_id from reports r where r.id = %s)""",
             (report_id,),
         ).fetchone()
         assert row is not None
-        return ReportOutcome(report_id, _incident(row[:10]), row[10], created)
+        incident = _incident(row)
+        reports = conn.execute(
+            f"select {REPORT_SELECT} from reports where incident_id = %s order by received_at, id",
+            (incident.id,),
+        ).fetchall()
+        return ReportOutcome(report_id, incident, count([_report(r) for r in reports]), created)
 
     def get_incident(self, incident_id: str) -> Incident | None:
         row = self._one(f"select {INCIDENT_SELECT} from incidents where id = %s", (incident_id,))
@@ -436,9 +473,16 @@ class PostgresStore:
             new = t.incident
             conn.execute(
                 """update incidents set state = %s, confidence = %s, unit_id = %s,
-                       updated_at = %s
+                       updated_at = %s, dismissed_as = %s
                    where id = %s""",
-                (new.state, new.confidence, new.unit_id, new.updated_at, new.id),
+                (
+                    new.state,
+                    new.confidence,
+                    new.unit_id,
+                    new.updated_at,
+                    new.dismissed_as,
+                    new.id,
+                ),
             )
             for state in t.events:
                 conn.execute(

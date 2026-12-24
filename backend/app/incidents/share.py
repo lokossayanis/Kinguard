@@ -15,6 +15,7 @@ from pydantic import BaseModel
 
 from app.core import sharelinks
 from app.core.errors import Gone, NotFound
+from app.incidents.witnesses import count
 from app.state import AppState
 from app.store.models import IncidentDetail, IncidentState, IncidentType, PositionSource
 
@@ -116,7 +117,7 @@ def view(state: AppState, token: str, now: datetime) -> ShareView:
             type=i.type,
             state=i.state,
             victim_reported=any(r.role == "victim" for r in detail.reports),
-            confirmations=len({r.reporter_key for r in detail.reports}),
+            confirmations=count(detail.reports),
             position=_position(detail),
             landmark=_first(r.landmark for r in detail.reports),
             saved_place=_first(r.saved_place for r in detail.reports),

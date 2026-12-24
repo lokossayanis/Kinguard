@@ -1,4 +1,4 @@
-import type { IncidentState, IncidentType, PositionSource } from "@/lib/api/types";
+import type { DismissReason, IncidentState, IncidentType, PositionSource } from "@/lib/api/types";
 
 /** Shape of the page texts. Both languages must fill every key: TypeScript enforces it. */
 export interface Messages {
@@ -163,6 +163,7 @@ export interface DispatchMessages {
   confirm: string;
   dismiss: string;
   dismissConfirm: string;
+  dismissAs: Record<DismissReason, string>;
   assignTitle: string;
   assign: string;
   reassign: string;

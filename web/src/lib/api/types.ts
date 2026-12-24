@@ -22,6 +22,8 @@ export type IncidentState =
   | "arrived"
   | "closed"
   | "dismissed";
+/** Why a dispatcher dismisses an incident. Only a hoax lowers the weight of its senders (#72). */
+export type DismissReason = "hoax" | "duplicate";
 
 /** Modelled on AML: where, how precise, from what, and when the fix was taken. */
 export interface Position {

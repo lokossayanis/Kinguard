@@ -24,4 +24,4 @@ def health(state: State) -> dict:
 
 @router.post("/pair", status_code=status.HTTP_201_CREATED)
 def pair(body: PairRequest, request: Request, state: State) -> PairResponse:
-    return pairing.pair(state, body.code, body.device, client_ip(request))
+    return pairing.pair(state, body.code, body.device, client_ip(request, state))

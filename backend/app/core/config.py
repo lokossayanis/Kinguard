@@ -34,10 +34,20 @@ class Settings(BaseSettings):
     pair_failures_per_10_min: int = Field(default=5, ge=1, le=100)
     # Wrong shared links per IP: high enough for a family on one Wi-Fi, low against guessing.
     share_failures_per_10_min: int = Field(default=20, ge=1, le=1000)
-    # Reports per sender (phone or browser), and per IP. The IP ceiling is high on purpose:
-    # mobile carriers put many phones behind one address, and a crash brings many witnesses.
+    # Reports per sender (phone or browser), and per IP for senders without a paired phone.
+    # The IP ceiling is high on purpose: mobile carriers put many phones behind one address,
+    # and a crash brings many witnesses.
     reports_per_10_min_reporter: int = Field(default=20, ge=1, le=1000)
     reports_per_10_min_ip: int = Field(default=120, ge=1, le=10_000)
+    # New incidents one sender, or one IP without a paired phone, may open (#72). Joining an
+    # incident others reported is never refused for this. Nobody witnesses four separate
+    # emergencies in ten minutes; a hoaxer paints the map.
+    incidents_per_10_min_reporter: int = Field(default=3, ge=1, le=1000)
+    incidents_per_10_min_ip: int = Field(default=30, ge=1, le=10_000)
+    # Reverse proxies in front of the service that append to X-Forwarded-For. Set it and the
+    # client address is read that many entries from the right, the part a client cannot
+    # write. Unset: trust what uvicorn found (docs/deployment.md, "Client address").
+    proxy_hops: int | None = Field(default=None, ge=1, le=10)
     # Incident fusion (#63, docs/architecture.md). A report joins an open incident within
     # radius + its accuracy (accuracy counted up to max_widen) whose last report is less
     # than window old. Confirmed when the senders' weights reach confirm_weight.
@@ -47,6 +57,9 @@ class Settings(BaseSettings):
     # Weight of a web (PWA) witness; a paired phone weighs its reputation (1 by default).
     fusion_web_weight: float = Field(default=1, ge=0, le=1)
     fusion_confirm_weight: float = Field(default=2, gt=0, le=10)
+    # Anonymous web reports from one network count as one witness (#72): a private window is
+    # not a second person. Turn off only to play two web witnesses from one connection (demo).
+    fusion_one_witness_per_network: bool = True
     # Position updates per phone during an incident (victim being transported).
     positions_per_10_min_device: int = Field(default=60, ge=1, le=1000)
     pairing_code_minutes: int = Field(default=10, ge=1, le=60)

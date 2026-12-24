@@ -23,6 +23,7 @@ from app.incidents.schemas import (
     UnitIn,
     UnitOut,
 )
+from app.incidents.witnesses import count
 from app.state import AppState
 from app.store import Device, Position
 from app.store.models import DeviceRole, IncidentDetail, IncidentEvent, IncidentState, Unit
@@ -88,7 +89,7 @@ def to_out(d: IncidentDetail) -> IncidentOut:
         lon=i.lon,
         radius_m=i.radius_m,
         confidence=i.confidence,
-        confirmations=len({r.reporter_key for r in d.reports}),
+        confirmations=count(d.reports),
         reports_count=len(d.reports),
         victim_reported=any(r.role == "victim" for r in d.reports),
         unit_id=i.unit_id,

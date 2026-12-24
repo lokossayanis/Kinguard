@@ -7,11 +7,13 @@ Rules (docs/architecture.md):
 1. A new report joins the **nearest** open incident whose centroid is within
    ``radius_m`` + the report's accuracy (capped at ``max_widen_m``), whose last report is
    less than ``window`` old, and whose type is compatible. Otherwise it opens an incident.
-2. Each sender (``reporter_key``) counts **once**, with its best weight.
-3. ``confidence`` = sum of the senders' weights / ``confirm_weight``, capped at 1. A paired
-   phone weighs its reputation (1 by default, lowered by dismissals in #71); a web witness
-   weighs ``web_weight``. A trusted responder (partner driver, first responder) confirms
-   at once.
+2. Each independent witness counts **once**, with its best weight and its most precise
+   position. Several phones or browsers can be one witness (``witnesses.py``, #72).
+3. ``confidence`` = sum of the witnesses' weights / ``confirm_weight``, capped at 1. A
+   paired phone weighs its reputation (1 by default), a web witness ``web_weight``. Both
+   are halved for each incident the sender reported that a dispatcher dismissed as a hoax
+   in the last ``strike_window``. A trusted responder (partner driver, first responder)
+   confirms at once, until ``trusted_strikes`` hoaxes.
 4. The incident becomes ``confirmed`` when confidence reaches 1. States never go back.
 
 Incidents are never merged together: a dispatcher dismisses a duplicate (#64).
@@ -24,6 +26,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 
+from app.incidents.witnesses import independent
 from app.store.models import DeviceRole, Incident, IncidentState, IncidentType
 
 EARTH_RADIUS_M = 6_371_008.8
@@ -43,7 +46,12 @@ class FusionParams:
     window: timedelta = timedelta(minutes=15)
     max_widen_m: float = 350.0  # a 5 km "network" fix must not swallow half the city
     web_weight: float = 1.0
-    confirm_weight: float = 2.0  # two ordinary senders
+    confirm_weight: float = 2.0  # two ordinary witnesses
+    # Hoaxes (#72). Strikes are counted from the dismissed incidents, not stored: a sender
+    # is forgiven by itself once they are older than the window.
+    strike_window: timedelta = timedelta(days=30)
+    strike_factor: float = 0.5
+    trusted_strikes: int = 2  # a vouched-for phone stops confirming alone
 
     @property
     def search_m(self) -> float:
@@ -64,6 +72,16 @@ class Sighting:
     weight: float
     trusted: bool = False
     device_id: str | None = None
+    witness_key: str | None = None  # the person, when it is not the sender itself
+    network_key: str | None = None
+
+    @property
+    def witness(self) -> str:
+        return self.witness_key or self.reporter_key
+
+
+class CannotOpen(Exception):
+    """The report matches no open incident and its sender may not open another one (#72)."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -77,17 +95,24 @@ class Decision:
     incident: Incident  # the incident after this report, to store
     is_new: bool
     new_states: tuple[tuple[IncidentState, str | None], ...]  # (state, device id) to log
-    reporters: int  # distinct senders, this report included
+    reporters: int  # independent witnesses, this report included
 
 
 def weight_of(
-    device_id: str | None, role: DeviceRole | None, reputation: float | None, p: FusionParams
+    device_id: str | None,
+    role: DeviceRole | None,
+    reputation: float | None,
+    p: FusionParams,
+    strikes: int = 0,
 ) -> tuple[float, bool]:
-    """(weight, trusted) of a sender: a paired phone or a web witness."""
+    """(weight, trusted) of a sender: a paired phone or a web witness. ``strikes`` is the
+    number of incidents it reported that were dismissed as hoaxes."""
+    penalty = p.strike_factor**strikes
     if device_id is None:
-        return p.web_weight, False
-    trusted = role in TRUSTED_ROLES
-    return (1.0 if trusted else float(reputation if reputation is not None else 1.0)), trusted
+        return p.web_weight * penalty, False
+    if role in TRUSTED_ROLES:
+        return 1.0 * penalty, strikes < p.trusted_strikes
+    return float(reputation if reputation is not None else 1.0) * penalty, False
 
 
 def distance_m(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
@@ -135,22 +160,23 @@ def choose(
 
 def _shape(sightings: Sequence[Sighting]) -> tuple[float, float, float]:
     """(lat, lon, radius_m): centroid weighted by precision (1 / accuracy²), and the
-    radius that covers every report, at least the best accuracy."""
-    ws = [1.0 / max(s.accuracy_m, _MIN_ACCURACY_M) ** 2 for s in sightings]
+    radius that covers every witness, at least the best accuracy. One position per witness,
+    its most precise (the first one on a tie): repeating a report elsewhere moves nothing."""
+    points = [min(rs, key=lambda s: (s.accuracy_m, s.received_at)) for rs in independent(sightings)]
+    ws = [1.0 / max(s.accuracy_m, _MIN_ACCURACY_M) ** 2 for s in points]
     total = sum(ws)
-    lat = sum(w * s.lat for w, s in zip(ws, sightings, strict=True)) / total
-    lon = sum(w * s.lon for w, s in zip(ws, sightings, strict=True)) / total
-    spread = max(distance_m(lat, lon, s.lat, s.lon) for s in sightings)
-    return lat, lon, max(spread, min(s.accuracy_m for s in sightings))
+    lat = sum(w * s.lat for w, s in zip(ws, points, strict=True)) / total
+    lon = sum(w * s.lon for w, s in zip(ws, points, strict=True)) / total
+    spread = max(distance_m(lat, lon, s.lat, s.lon) for s in points)
+    return lat, lon, max(spread, min(s.accuracy_m for s in points))
 
 
 def confidence(sightings: Iterable[Sighting], p: FusionParams) -> float:
-    best: dict[str, float] = {}
-    for s in sightings:
-        if s.trusted:
-            return 1.0
-        best[s.reporter_key] = max(best.get(s.reporter_key, 0.0), s.weight)
-    return min(1.0, sum(best.values()) / p.confirm_weight)
+    sightings = list(sightings)
+    if any(s.trusted for s in sightings):
+        return 1.0
+    best = (max(s.weight for s in rs) for rs in independent(sightings))
+    return min(1.0, sum(best) / p.confirm_weight)
 
 
 def fuse(
@@ -159,11 +185,15 @@ def fuse(
     candidates: Iterable[Candidate],
     fresh: Incident,
     p: FusionParams,
+    *,
+    may_open: bool = True,
 ) -> Decision:
     """Attach ``new`` to the best candidate, or open ``fresh`` (built by the caller with
-    its id, type and time)."""
+    its id, type and time). Raises ``CannotOpen`` instead when ``may_open`` is False."""
     chosen = choose(new, kind, candidates, p)
     if chosen is None:
+        if not may_open:
+            raise CannotOpen
         base, sightings, is_new = fresh, [new], True
         new_states: list[tuple[IncidentState, str | None]] = [("reported", new.device_id)]
     else:
@@ -186,5 +216,4 @@ def fuse(
         confidence=max(base.confidence, score),  # never goes down with a weak sender
         updated_at=max(base.updated_at, new.received_at),
     )
-    reporters = len({s.reporter_key for s in sightings})
-    return Decision(incident, is_new, tuple(new_states), reporters)
+    return Decision(incident, is_new, tuple(new_states), len(independent(sightings)))

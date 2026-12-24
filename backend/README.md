@@ -80,17 +80,22 @@ app/api/           HTTP only. public.py (no token) · reports.py (OptionalDevice
                    dispatch.py (Dispatcher, Confirmer, CrewOrDispatcher) ·
                    device.py (CurrentDevice) · admin.py (RequireAdmin)
 app/ingest/        pairing and device settings
-app/incidents/     reports · fusion.py and states.py (pure rules, shared by both stores) ·
-                   dispatch.py (map and actions)
+app/incidents/     reports · fusion.py, witnesses.py and states.py (pure rules, shared by both
+                   stores) · dispatch.py (map and actions)
 app/store/         storage interface; memory.py, postgres.py (Supabase)
 migrations/        SQL, applied in name order, never edited after the first deployment.
                    v2 adds PostGIS (schema `extensions`, as on Supabase) and the tables
                    reports, incidents, incident_events, units, facilities; v3 the
-                   assigned unit and incident_positions
+                   assigned unit and incident_positions; anti_hoax the dismissal reason
+                   and the witness keys
+scripts/           hoax_bench.py (attacks and their numbers)
 ```
 
 ## Rules this code keeps
 
+- **People are counted, not senders** (`app/incidents/witnesses.py`): everything that shows
+  or uses a number of confirmations goes through it. Attacks and measured limits:
+  [docs/hoax-tests.md](../docs/hoax-tests.md).
 - **Positions only at alert time.** Saved places never stored outside a report; logs
   carry ids only.
 - **Authorization is in the handler signature** (`CurrentDevice`, `RequireAdmin`). A test
@@ -111,7 +116,8 @@ migrations/        SQL, applied in name order, never edited after the first depl
   across the whole city. Milliseconds per report: fine far beyond the demo; a lock per
   area is the fix if it ever matters. Incidents are never merged: a third report between
   two nearby incidents joins the nearest one.
-- A web (PWA) witness is identified by a `client_id` it chooses: clearing the browser
-  storage makes a new witness. Anti-hoax weighting (#71) must not trust web reports alone.
+- A web (PWA) witness is identified by a `client_id` it chooses, so clearing the browser
+  storage makes a new sender. It still counts as one witness with the others of its network
+  (#72); one person with two connections and two browsers passes for two.
 - Signed links (`app/core/sharelinks.py`) are stateless: they cannot be revoked before
   their 72 h expiry. A table is the fix if needed.

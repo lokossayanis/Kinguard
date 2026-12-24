@@ -10,6 +10,7 @@ from pydantic import BaseModel
 
 from app.api.deps import CurrentDevice, State
 from app.core.errors import NotFound
+from app.incidents.witnesses import count
 from app.ingest import devices
 from app.ingest.schemas import SettingsIn, SettingsOut
 from app.store.models import IncidentState
@@ -33,7 +34,7 @@ class MyIncidentOut(BaseModel):
     """What the phone that reported an incident may see of it (Android ``MyIncidentResponse``)."""
 
     state: IncidentState
-    confirmations: int  # distinct senders
+    confirmations: int  # independent witnesses
     unit_name: str | None
     eta_at: datetime | None = None  # no estimate in the model yet
 
@@ -53,6 +54,6 @@ def my_incident(
     unit = next((u for u in state.store.list_units() if u.id == i.unit_id), None)
     return MyIncidentOut(
         state=i.state,
-        confirmations=len({r.reporter_key for r in detail.reports}),
+        confirmations=count(detail.reports),
         unit_name=unit.name if unit else None,
     )
