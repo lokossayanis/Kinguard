@@ -70,7 +70,8 @@
     <string name="report_located">Position found, accurate to %1$s (%2$s).</string>
     <string name="report_imprecise">Position not precise. Choose a saved place or add a landmark.</string>
     <string name="report_unavailable">Position not found. Turn on location or choose a saved place.</string>
-    <string name="report_no_permission">KinGuard needs your position only when you send an alert.</string>
+    <string name="report_no_permission">Your position leaves with this alert only, to send help to the right place. It is deleted after 30 days.</string>
+    <string name="report_no_permission_sos">Your position leaves with this alert and is updated until your emergency is over, so the ambulance can find you. You can stop it. It is deleted after 30 days.</string>
     <string name="report_allow">Allow location</string>
     <string name="report_retry">Try again</string>
     <string name="report_at_place">I\'m at a saved place</string>
@@ -130,4 +131,43 @@
         <item quantity="one">%1$d report for this emergency</item>
         <item quantity="other">%1$d reports for this emergency</item>
     </plurals>
+
+    <!-- Position, saved places and the queue (#71, #73) -->
+    <string name="home_location_title">Location is not allowed yet</string>
+    <string name="home_location_body">Allow it now, while things are calm: an SOS then leaves at once with your position.</string>
+    <string name="home_location_button">See what it is used for</string>
+    <string name="consent_location_title">Your position</string>
+    <string name="consent_location_lead">KinGuard needs it to send help to the right place. Here is what happens to it.</string>
+    <string name="consent_location_when">It is read when you send an alert or save a place. Outside an emergency, never in the background.</string>
+    <string name="consent_location_sos">After an SOS, it is updated while your emergency is open, so the ambulance can find you. A notification shows it, with a button to stop.</string>
+    <string name="consent_location_who">It goes to the dispatcher. The health facility, and your relative after an SOS, can get a private link valid for 72 hours.</string>
+    <string name="consent_location_kept">It is deleted after 30 days. Only the area is kept, within about 1 km.</string>
+    <string name="consent_location_change">You can take the permission back in the phone\'s settings. Alerts still work from a saved place.</string>
+    <string name="consent_location_accept">Allow location</string>
+    <string name="consent_places_lead">Save the places where you may need help: an alert can then give the exact spot and the way in, even without GPS.</string>
+    <string name="consent_places_stay">They stay on this phone. KinGuard does not receive the list.</string>
+    <string name="consent_places_sent">A place leaves the phone only when you choose it in an alert: its name, its position and your directions go to the responders.</string>
+    <string name="consent_places_others">Ask first before you save someone else\'s home.</string>
+    <string name="consent_places_delete">You can edit or delete a place at any time. Uninstalling KinGuard deletes them all.</string>
+    <string name="consent_places_accept">I agree, add a place</string>
+    <string name="consent_later">Not now</string>
+    <string name="consent_more">Read the privacy page</string>
+    <string name="place_no_permission">KinGuard reads your position once, to save this place on your phone.</string>
+    <string name="active_failed">This alert was not sent. Call SAMU on 112, or send it again from the home screen.</string>
+    <string name="active_close">Close</string>
+    <string name="active_cancel">Cancel this alert</string>
+    <string name="active_cancel_title">Cancel this alert?</string>
+    <string name="active_cancel_body">It has not been sent yet. If you cancel it, responders will not receive it.</string>
+    <string name="active_cancel_keep">Keep trying</string>
+    <string name="active_sharing_on">Responders receive your position until the emergency is over.</string>
+    <string name="active_sharing_off">Your position is no longer sent.</string>
+    <string name="active_sharing_ask">Allow location so the ambulance can find you if you are moved.</string>
+    <string name="active_sharing_stop">Stop sending my position</string>
+    <string name="active_sharing_start">Send my position again</string>
+    <string name="live_channel">Emergency in progress</string>
+    <string name="live_title">Emergency in progress</string>
+    <string name="live_body">Your position is sent to the responders.</string>
+    <string name="live_waiting">Your alert has not been sent yet. KinGuard keeps trying.</string>
+    <string name="live_stop">Stop sending</string>
+    <string name="settings_section_data">Your data</string>
 </resources>

@@ -44,11 +44,13 @@ import io.github.lokossayanis.kinguard.ui.UiState
 fun HomeScreen(
     state: UiState,
     active: ActiveIncident?,
+    locationAllowed: Boolean,
     onSos: () -> Unit,
     onWitness: () -> Unit,
     onOpenActive: () -> Unit,
     onOpenPlaces: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenLocation: () -> Unit,
 ) {
     Scaffold(
         topBar = {
@@ -85,6 +87,7 @@ fun HomeScreen(
                     Icon(painterResource(R.drawable.ic_place), contentDescription = null, modifier = Modifier.size(20.dp))
                     Text(stringResource(R.string.home_places), modifier = Modifier.padding(start = 8.dp))
                 }
+                if (!locationAllowed) LocationCard(onOpenLocation)
                 RelativeRow(state, onOpenSettings)
                 state.pairing?.accountName?.let {
                     Text(
@@ -131,6 +134,20 @@ private fun ActiveBanner(active: ActiveIncident, onOpen: () -> Unit) {
             )
             Button(onClick = onOpen, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.home_active_open)) }
         }
+    }
+}
+
+/** Asked while things are calm, so that the first SOS does not start with a system dialog. */
+@Composable
+private fun LocationCard(onOpen: () -> Unit) {
+    StatusCard(
+        icon = R.drawable.ic_place,
+        title = stringResource(R.string.home_location_title),
+        body = stringResource(R.string.home_location_body),
+        container = MaterialTheme.colorScheme.secondaryContainer,
+        onContainer = MaterialTheme.colorScheme.onSecondaryContainer,
+    ) {
+        Button(onClick = onOpen, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.home_location_button)) }
     }
 }
 

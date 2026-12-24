@@ -2,7 +2,7 @@
 
 Native Android app (Kotlin, Jetpack Compose) for partner drivers and people at known risk: SOS and "I'm a witness" buttons, saved places, SMS fallback and position updates during an incident (see the [root README](../README.md)).
 
-Today it holds the base kept from the anti-scam version: pairing with a 6-digit code, the device token in the Android Keystore, settings (country, language, the relative to alert) synced to the backend, the API client and the theme. Next: #69 screens (Victor), #71 position, saved places and the report queue (Raoul), #76 SMS fallback (Shalom).
+Done: pairing with a 6-digit code, settings synced to the backend, the emergency screens (#69), position, saved places, report queue and position updates (#71), consent screens (#73). Next: SMS fallback (#76, Shalom).
 
 ## Requirements
 
@@ -22,7 +22,7 @@ Today it holds the base kept from the anti-scam version: pairing with a 6-digit 
 
 ```bash
 cd android
-./gradlew :app:testDebugUnitTest     # unit tests (API client, settings sync, phone numbers)
+./gradlew :app:testDebugUnitTest     # unit tests (API client, queue, position updates, saved places)
 ./gradlew :app:lintDebug             # Android lint, fails the build on errors
 ./gradlew :app:assembleDebug         # app/build/outputs/apk/debug/app-debug.apk
 ./gradlew :app:installDebug          # install on a connected phone (USB debugging on)
@@ -39,26 +39,46 @@ Run the backend with `KINGUARD_DEV_PAIRING_CODE=true` (see [backend/README.md](.
 - **Home**: SOS (the person holding the phone needs help, `role: victim`) and **I'm a witness** (`role: witness`), the incident in progress on top, **My places**. A second tap on SOS while an incident is open opens it instead of sending a duplicate.
 - **Report**: type (six big tiles), position found when the screen opens with its accuracy and source, warning above 300 m, **I'm at a saved place** (its position and directions are sent instead), optional landmark, **Send** pinned at the bottom, **Call SAMU 112** opens the dialer (no `CALL_PHONE`).
 - **My places**: add (position taken where the person stands), edit, delete with confirmation.
-- **Emergency in progress**: state in words, steps ticked, unit and ETA, number of reports, "Not sent yet: no network" while queued, **I'm safe, close** (the alert stays with the responders).
-- The location permission is asked the first time a position is needed, never at start-up; coarse alone is accepted.
+- **Emergency in progress**: state in words, steps ticked, unit and ETA, number of reports, "Not sent yet: no network" while queued, whether the position is being sent, **I'm safe, close** (the alert stays with the responders).
+- The location permission is never asked at start-up; coarse alone is accepted (see [Consent](#consent-73)).
 
-The screens only talk to the interfaces of `emergency/Contracts.kt`. The implementations in `emergency/interim/` are simple stand-ins so the flow works today; **#71 (Raoul) replaces them** in `AppContainer.kt` without touching the screens:
+The screens only talk to the interfaces of `emergency/Contracts.kt`, wired in `AppContainer.kt`.
 
-| Interface | Interim (#69) | Target (#71) |
+## Position, saved places, report queue (#71)
+
+| What | How | Where |
 |---|---|---|
-| `Locator` | platform `LocationManager`, GPS + network in parallel, stops at 50 m or 20 s | Fused Location Provider |
-| `SavedPlacesStore` | JSON list in a DataStore file | Room |
-| `ReportSender` | sends at once, retries every 15 s for 1 h while the process lives, same `client_report_id` | Room queue + WorkManager, SMS fallback (#76) |
-| `IncidentTracker` | in memory, refresh by `GET /devices/me/incidents/{id}` (proposed in [incidents-api.md](../docs/api/incidents-api.md)) | survives process death, foreground service for position updates |
+| One position | Fused Location Provider (GPS, Wi-Fi, cell towers), best within 20 s. Without Google Play services, or when it only knows the district (over 300 m), the platform GPS and network are asked too | `emergency/location/` |
+| Accuracy and source | Sent with every position. The fused provider does not say where a position comes from: up to 50 m it is sent as `gps`, beyond as `network` | `Locations.kt` |
+| Saved places | Room, private storage, out of backups. No code sends the list: only the place chosen in an alert leaves. Places from the first test builds are imported once | `RoomPlacesStore.kt` |
+| Report queue | Written to disk **before** the first try, always the same `client_report_id`. Tried again by WorkManager as soon as the phone is online, app closed or not, and every 15 s while the incident screen is open. Dropped after 6 h: the screen then says the alert was not sent | `ReportOutbox.kt`, `sync/ReportWorker.kt` |
+| Incident in progress | Kept on disk for 12 h: a killed process or a restarted phone still shows it | `PersistentIncidentTracker.kt` |
+| Position updates | **Victim only**, only while the incident is open: foreground service with a notification and a **Stop sending** button, also on the incident screen | `emergency/live/` |
 
-Tested on the emulator against the local backend: witness report with GPS and landmark, SOS from a saved place (`source: saved_place`, label, directions as landmark), report sent offline then delivered when the network comes back.
+**Position updates, in detail.** One round every 30 s: read the state of the incident, then the position, and send it only if it says something new (moved out of the circle of doubt, or clearly more precise). Someone lying still indoors sends nothing, and a good position is never replaced by a vague one. It ends when the dispatcher closes or dismisses the incident, on **I'm safe**, on **Stop sending**, or after 3 h. The service starts only while the app is on screen: if Android kills it, it starts again when the app is opened, never by itself. Without the location permission nothing is followed and the SOS still works from a saved place.
 
-## Privacy rules for what comes next
+**Cancelling.** An alert that has not left yet can be cancelled, and is then never sent. One already received stays with the responders.
 
-- Location: `ACCESS_FINE_LOCATION` only, read when the person sends an alert; a foreground service sends updates only while an incident is open. Never background location outside an incident.
-- Saved places stay on the phone (local storage) and leave it only inside a report.
-- Room and WorkManager stay in the build for the offline report queue (#71).
-- Device token: AES-256-GCM, key in the Android Keystore (`data/auth/DeviceCredentials.kt`). Backups and device transfer are disabled for app data.
+**Tested on the emulator** (Android 15, local backend, minified build as on Play, Dec 20): SOS then 300 m driven with the screen off (new position received in 2 to 34 s, the length of one round), nothing sent while lying still, service gone once the dispatcher closes; SOS from a saved place in airplane mode, app killed, alert received 2 to 3 s after the network came back without opening the app, once; stop from the app and from the notification; alert cancelled before it left, never received; location refused twice; phone without Google Play services. **Not tested on a real phone yet:** battery savers of some brands (Tecno, Infinix, Xiaomi) may stop the service or delay the queue.
+
+**For the SMS fallback (#76):** a report that could not leave is an `ActiveIncident` with `delivered = false`, and its body is in `ReportQueue`. Keep the same `client_report_id` if the SMS can carry it; otherwise call `ReportOutbox.cancel(reportId)` once the SMS is sent, so that the same report does not arrive twice.
+
+## Consent (#73)
+
+| Moment | What the person sees |
+|---|---|
+| Home, while location is not allowed | A card, then one page: what is read, when, who gets it, how long it is kept, how to take it back. Only then does Android ask |
+| First SOS or witness report without it | The same in two sentences above **Allow location**: an emergency is no time for a page |
+| Before the first saved place | One page: the list stays on the phone, only the chosen place leaves |
+| When the position starts being sent | Android asks for notifications (13 and later), after the alert has left |
+
+Refusing is one tap and closes nothing else. After two refusals Android shows no dialog any more: the button opens the app's settings. The texts match the web page `/privacy` and `docs/privacy.md`: change the three together. Set `kinguard.privacyUrl` (below) to show the link to the page, which Google Play requires inside the app.
+
+## Privacy rules
+
+- No `ACCESS_BACKGROUND_LOCATION`. `ACCESS_COARSE_LOCATION` is declared next to `ACCESS_FINE_LOCATION` because Android 12+ ignores a request for the precise one alone.
+- Saved places, waiting reports and the incident in progress are in the app's private database, out of backups and device transfer. Disconnecting the phone deletes the last two.
+- Device token: AES-256-GCM, key in the Android Keystore (`data/auth/DeviceCredentials.kt`).
 
 ## Release build and Google Play internal testing (#34)
 
@@ -90,11 +110,14 @@ Testers install from the **internal testing** track: no sideloading warnings, an
 
 | Data | Collected | Shared | Purpose | Notes |
 |---|---|---|---|---|
-| Precise location | Yes | Yes, with responders | App functionality | Only when the person sends an alert, and during an open incident |
+| Precise location | Yes | Yes, with responders | App functionality | When the person sends an alert, and during their own open incident (victim only). Deleted after 30 days |
+| Health info | Yes | Yes, with responders | App functionality | "I need help" with "injury" or "childbirth": the kind of emergency says something about health |
 | Phone number (relative's) | Yes | No | App functionality | Used to send the alert link |
 | Device or other IDs | Yes | No | App functionality | Device id from pairing |
 
-Encrypted in transit: yes (HTTPS). Users can request deletion: yes (disconnect the phone; deletion on request). Update this table when #71 lands.
+Encrypted in transit: yes (HTTPS). Users can request deletion: yes (disconnect the phone; deletion on request). Saved places are not collected: they stay on the phone, except the one the person picks in an alert.
+
+**Foreground service** (App content → Foreground service permissions): Play asks for the use of type **location** and a short video. Answer: user-initiated, the person sends an SOS and their position is updated until the emergency is closed; visible notification with a stop button.
 
 ## Configuration
 
@@ -102,6 +125,7 @@ Encrypted in transit: yes (HTTPS). Users can request deletion: yes (disconnect t
 |---|---|---|---|
 | `kinguard.apiBaseUrl` | `KINGUARD_API_BASE_URL` | `https://api.kinguard.invalid` | Release backend URL |
 | `kinguard.apiBaseUrl.debug` | `KINGUARD_API_BASE_URL_DEBUG` | `http://10.0.2.2:8000` | Debug default (editable on the pairing screen) |
+| `kinguard.privacyUrl` | `KINGUARD_PRIVACY_URL` | empty (no link) | `https://<web app>/privacy`, linked from the consent pages and the settings |
 | `kinguard.versionCode` | `KINGUARD_VERSION_CODE` | `1` | Play upload number |
 
 Put personal values in `android/local.properties` (git-ignored), never in `build.gradle.kts`.
@@ -115,12 +139,14 @@ app/src/main/java/io/github/lokossayanis/kinguard/
   data/auth/                             device token in the Android Keystore
   data/settings/                         DataStore settings, countries, phone normalization
   data/SettingsSync.kt                   pushes changed settings (tested with MockWebServer)
-  sync/SyncWorker.kt                     WorkManager retry path
-  emergency/                             model, payload builder, contracts with #71 (tested)
-  emergency/interim/                     stand-in implementations until #71
-  ui/                                    Compose screens: pairing, home, report, places, active incident, settings
+  data/db/                               Room: saved places, waiting reports, incident in progress
+  sync/                                  WorkManager: settings and reports waiting for the network
+  emergency/                             model, contracts, report queue, incident tracker, saved places (tested)
+  emergency/location/                    fused and platform position
+  emergency/live/                        position updates of a victim, foreground service
+  ui/                                    Compose screens: pairing, home, report, places, active incident, consent, settings
 ```
 
 ## Libraries
 
-AndroidX (Core, AppCompat, Activity, Lifecycle, Compose BOM 2026.11.01 with Material 3, Room 2.8, WorkManager 2.12, DataStore 1.3), OkHttp 5.5, kotlinx.serialization 1.13, kotlinx.coroutines 1.11; tests: JUnit 4, MockWebServer, coroutines-test. Build: Gradle 9.9.3, Android Gradle Plugin 9.5.3, Kotlin 2.4.21, KSP 2.3.14. All declared in the root README.
+AndroidX (Core, AppCompat, Activity, Lifecycle, Compose BOM 2026.11.01 with Material 3, Room 2.8, WorkManager 2.12, DataStore 1.3), Google Play services location 21.4, OkHttp 5.5, kotlinx.serialization 1.13, kotlinx.coroutines 1.11; tests: JUnit 4, MockWebServer, coroutines-test. Build: Gradle 9.9.3, Android Gradle Plugin 9.5.3, Kotlin 2.4.21, KSP 2.3.14. All declared in the root README.

@@ -3,6 +3,7 @@ package io.github.lokossayanis.kinguard.ui.screens
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -48,7 +49,8 @@ import java.util.Date
 
 /**
  * The incident this phone reported (#69): where the response stands, the unit and its ETA.
- * Refreshes every 15 s while on screen. Closing it does not cancel the alert.
+ * Refreshes every 15 s while on screen. Closing it does not cancel an alert that was sent;
+ * one still waiting for the network can be cancelled.
  */
 @Composable
 fun ActiveIncidentScreen(
@@ -56,6 +58,9 @@ fun ActiveIncidentScreen(
     relativeName: String?,
     onRefresh: () -> Unit,
     onCall: () -> Unit,
+    locationAllowed: Boolean,
+    onAllowLocation: () -> Unit,
+    onShare: (Boolean) -> Unit,
     onClose: () -> Unit,
     onBack: () -> Unit,
 ) {
@@ -82,15 +87,15 @@ fun ActiveIncidentScreen(
                 }
                 if (!incident.delivered) {
                     Text(
-                        stringResource(R.string.active_queued),
-                        color = MaterialTheme.colorScheme.tertiary,
+                        stringResource(if (incident.failed) R.string.active_failed else R.string.active_queued),
+                        color = if (incident.failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.tertiary,
                         style = MaterialTheme.typography.bodyLarge,
                         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                     )
                 }
                 // Nothing reached the server yet: no "received", no ticked step.
                 if (incident.delivered) StateCard(incident)
-                StepList(incident.state, delivered = incident.delivered)
+                if (!incident.failed) StepList(incident.state, delivered = incident.delivered)
                 incident.unitName?.let { Text(stringResource(R.string.active_unit, it), style = MaterialTheme.typography.titleMedium) }
                 incident.etaMs?.let { eta ->
                     if (incident.state == IncidentState.ASSIGNED || incident.state == IncidentState.EN_ROUTE) {
@@ -104,19 +109,37 @@ fun ActiveIncidentScreen(
                 if (incident.delivered && incident.confirmations > 1) {
                     Text(pluralStringResource(R.plurals.active_witnesses, incident.confirmations, incident.confirmations), style = MaterialTheme.typography.bodyLarge)
                 }
-                Text(
-                    stringResource(R.string.active_sent, time.format(Date(incident.sentAtMs))),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                if (relativeName != null && incident.role == ReporterRole.VICTIM) {
+                if (incident.delivered) {
+                    Text(
+                        stringResource(R.string.active_sent, time.format(Date(incident.sentAtMs))),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                // Nothing reaches responders before the alert itself: no promise until then.
+                if (incident.delivered && incident.isRunning && incident.role == ReporterRole.VICTIM) {
+                    SharingRow(incident.isSharing, locationAllowed, onAllowLocation, onShare)
+                }
+                if (relativeName != null && incident.delivered && incident.isRunning && incident.role == ReporterRole.VICTIM) {
                     Text(stringResource(R.string.active_relative, relativeName), style = MaterialTheme.typography.bodyMedium)
                 }
                 Button(onClick = onCall, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
                     Text(stringResource(R.string.report_call))
                 }
-                OutlinedButton(onClick = { confirmClose = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.active_safe))
+                // Nothing to confirm once it is over, or if it never left.
+                OutlinedButton(
+                    onClick = { if (incident.isRunning) confirmClose = true else onClose() },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                ) {
+                    Text(
+                        stringResource(
+                            when {
+                                !incident.isRunning -> R.string.active_close
+                                incident.delivered -> R.string.active_safe
+                                else -> R.string.active_cancel
+                            },
+                        ),
+                    )
                 }
             }
         }
@@ -124,16 +147,41 @@ fun ActiveIncidentScreen(
     if (confirmClose) {
         AlertDialog(
             onDismissRequest = { confirmClose = false },
-            title = { Text(stringResource(R.string.active_safe_confirm_title)) },
-            text = { Text(stringResource(R.string.active_safe_confirm_body)) },
+            title = { Text(stringResource(if (incident.delivered) R.string.active_safe_confirm_title else R.string.active_cancel_title)) },
+            text = { Text(stringResource(if (incident.delivered) R.string.active_safe_confirm_body else R.string.active_cancel_body)) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmClose = false
                     onClose()
-                }) { Text(stringResource(R.string.action_confirm)) }
+                }) { Text(stringResource(if (incident.delivered) R.string.action_confirm else R.string.active_cancel)) }
             },
-            dismissButton = { TextButton(onClick = { confirmClose = false }) { Text(stringResource(R.string.action_cancel)) } },
+            dismissButton = {
+                TextButton(onClick = { confirmClose = false }) {
+                    Text(stringResource(if (incident.delivered) R.string.action_cancel else R.string.active_cancel_keep))
+                }
+            },
         )
+    }
+}
+
+/** Whether responders follow this person, and the switch: also in the notification. */
+@Composable
+private fun SharingRow(sharing: Boolean, locationAllowed: Boolean, onAllow: () -> Unit, onShare: (Boolean) -> Unit) {
+    val (text, button) = when {
+        !locationAllowed -> R.string.active_sharing_ask to R.string.report_allow
+        sharing -> R.string.active_sharing_on to R.string.active_sharing_stop
+        else -> R.string.active_sharing_off to R.string.active_sharing_start
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Icon(painterResource(R.drawable.ic_place), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+        Column {
+            Text(stringResource(text), style = MaterialTheme.typography.bodyLarge)
+            TextButton(
+                onClick = { if (locationAllowed) onShare(!sharing) else onAllow() },
+                contentPadding = PaddingValues(0.dp),
+                modifier = Modifier.heightIn(min = 48.dp),
+            ) { Text(stringResource(button)) }
+        }
     }
 }
 

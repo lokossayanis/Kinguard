@@ -148,7 +148,7 @@ fun PlaceEditScreen(
                     is FixState.Found -> Text(stringResource(R.string.place_position_set, formatDistance(fix.fix.accuracyM)), modifier = live)
                     FixState.Unavailable -> Text(stringResource(R.string.report_unavailable), color = MaterialTheme.colorScheme.tertiary, modifier = live)
                     FixState.NoPermission -> {
-                        Text(stringResource(R.string.report_no_permission), modifier = live)
+                        Text(stringResource(R.string.place_no_permission), modifier = live)
                         Button(onClick = onAllowLocation, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.report_allow)) }
                     }
                 }

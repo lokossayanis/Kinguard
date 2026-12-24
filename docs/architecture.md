@@ -46,6 +46,6 @@ The anti-scam schema v1 (`backend/migrations/20261205120000_schema_v1.sql`, RLS 
 
 ## Technical constraints to know
 
-- **Android**: background location needs a foreground service during an active incident; ship through Google Play testing tracks. `ACCESS_FINE_LOCATION` only; no background location permission outside an incident. Sending SMS from the app needs `SEND_SMS`: check Play policy, otherwise open the SMS app pre-filled.
+- **Android**: the position of a victim is updated by a foreground service during their own open incident, with a notification and a stop button, every 30 s at most and only when it says something new ([android/README.md](../android/README.md)); ship through Google Play testing tracks. `ACCESS_FINE_LOCATION` only; no background location permission outside an incident. Sending SMS from the app needs `SEND_SMS`: check Play policy, otherwise open the SMS app pre-filled.
 - **PWA**: geolocation only over HTTPS and while the page is open; installable on Android Chrome.
 - **Maps**: choose tiles with a licence that allows the demo (OpenStreetMap-based providers); no key in Git.

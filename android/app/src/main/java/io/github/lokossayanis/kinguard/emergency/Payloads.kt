@@ -19,19 +19,21 @@ fun buildReportPayload(draft: ReportDraft, fix: Fix, clientReportId: String): Re
     val landmark = draft.landmark.trim().ifEmpty { place?.note?.trim().orEmpty() }
     return ReportPayload(
         type = draft.type.wire,
-        position = PositionPayload(
-            lat = position.lat,
-            lon = position.lon,
-            accuracyM = position.accuracyM.coerceIn(1f, 100_000f),
-            source = position.source.wire,
-            fixedAt = Instant.ofEpochMilli(position.fixedAtMs).toString(),
-        ),
+        position = position.toPayload(),
         landmark = landmark.take(LANDMARK_MAX).ifEmpty { null },
         savedPlace = place?.label?.trim()?.take(SAVED_PLACE_LABEL_MAX)?.ifEmpty { null },
         role = draft.role.wire,
         clientReportId = clientReportId,
     )
 }
+
+fun Fix.toPayload(): PositionPayload = PositionPayload(
+    lat = lat,
+    lon = lon,
+    accuracyM = accuracyM.coerceIn(1f, 100_000f),
+    source = source.wire,
+    fixedAt = Instant.ofEpochMilli(fixedAtMs).toString(),
+)
 
 private val INCIDENT_ID = Regex("^inc_[0-9a-f]{16}$")
 

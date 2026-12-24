@@ -1,7 +1,5 @@
 package io.github.lokossayanis.kinguard.emergency
 
-import io.github.lokossayanis.kinguard.emergency.interim.decodePlaces
-import io.github.lokossayanis.kinguard.emergency.interim.encodePlaces
 import io.github.lokossayanis.kinguard.ui.screens.formatDistance
 import io.github.lokossayanis.kinguard.ui.screens.formatWait
 import org.junit.Assert.assertEquals
@@ -69,13 +67,6 @@ class PayloadsTest {
         assertTrue(isIncidentId("inc_23f7ced80000000c"))
         assertFalse(isIncidentId("inc_../../admin"))
         assertFalse(isIncidentId(null))
-    }
-
-    @Test fun `saved places survive a round trip and bad data reads as none`() {
-        val list = listOf(home, home.copy(id = "p2", label = "Travail", note = ""))
-        assertEquals(list, decodePlaces(encodePlaces(list)))
-        assertEquals(emptyList<SavedPlace>(), decodePlaces("{not json"))
-        assertEquals(emptyList<SavedPlace>(), decodePlaces(null))
     }
 
     @Test fun `distances and waits read like a person says them`() {

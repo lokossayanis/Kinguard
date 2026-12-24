@@ -110,12 +110,7 @@ class EmergencyViewModel(application: Application) : AndroidViewModel(applicatio
         val fix = (f.fix as? FixState.Found)?.fix
         _form.update { it.copy(sending = true, error = null) }
         viewModelScope.launch {
-            val outcome = c.reports.send(ReportDraft(type, f.role, f.landmark, place), fix)
-            when (outcome) {
-                is SendOutcome.Sent -> c.tracker.start(outcome.incident)
-                is SendOutcome.Queued -> c.tracker.start(outcome.incident)
-                else -> Unit
-            }
+            val outcome = c.outbox.send(ReportDraft(type, f.role, f.landmark, place), fix)
             val error = when (outcome) {
                 is SendOutcome.Sent, is SendOutcome.Queued -> null
                 SendOutcome.NoPosition -> ReportError.NO_POSITION
@@ -127,11 +122,23 @@ class EmergencyViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     // active incident ----------------------------------------------------------------------
+    /** Every 15 s while the screen shows: a waiting alert is tried again, then its state read. */
     fun refreshIncident() {
-        viewModelScope.launch { c.tracker.refresh() }
+        viewModelScope.launch {
+            if (active.value?.delivered == false) c.outbox.flush()
+            c.tracker.refresh()
+        }
     }
 
-    fun endIncident() = c.tracker.end()
+    /** "I'm safe": responders keep a sent alert; one still waiting is not sent any more. */
+    fun endIncident() {
+        active.value?.let { incident ->
+            if (!incident.delivered) c.appScope.launch { c.outbox.cancel(incident.reportId) }
+        }
+        c.tracker.end()
+    }
+
+    fun sharePosition(on: Boolean) = c.tracker.share(on)
 
     // saved places ------------------------------------------------------------------------
     fun editPlace(existing: SavedPlace?) {

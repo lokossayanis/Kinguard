@@ -67,6 +67,10 @@ class ApiClient(
     suspend fun myIncident(token: String, incidentId: String): ApiResult<MyIncidentResponse> =
         call("devices/me/incidents/$incidentId", "GET", token, body = null, out = MyIncidentResponse.serializer())
 
+    /** `POST /incidents/{id}/positions`: 404 once the incident is over. */
+    suspend fun sendPosition(token: String, incidentId: String, position: PositionPayload): ApiResult<Unit> =
+        call("incidents/$incidentId/positions", "POST", token, body = encode(PositionPayload.serializer(), position), out = null)
+
     private fun <T> encode(serializer: KSerializer<T>, value: T): RequestBody =
         json.encodeToString(serializer, value).toRequestBody(JSON_MEDIA)
 

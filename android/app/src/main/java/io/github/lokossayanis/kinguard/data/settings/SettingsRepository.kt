@@ -22,6 +22,8 @@ data class AppSettings(
     /** Debug builds only: lets testers point the app at a laptop on the LAN. */
     val apiBaseUrlOverride: String? = null,
     val settingsDirty: Boolean = false,
+    /** Read and accepted the "My places" explanation (#73). On this phone only, not synced. */
+    val placesAccepted: Boolean = false,
 ) {
     val country: Country get() = Country.fromCode(countryCode)
 }
@@ -43,6 +45,7 @@ class SettingsRepository(private val context: Context) : SettingsStore {
         val TRUSTED_PHONE = stringPreferencesKey("trusted_phone")
         val API_BASE_URL = stringPreferencesKey("api_base_url_override")
         val SETTINGS_DIRTY = booleanPreferencesKey("settings_dirty")
+        val PLACES_ACCEPTED = booleanPreferencesKey("places_accepted")
     }
 
     val settings: Flow<AppSettings> = context.dataStore.data.map { p ->
@@ -54,6 +57,7 @@ class SettingsRepository(private val context: Context) : SettingsStore {
             trustedPerson = if (!name.isNullOrBlank() && !phone.isNullOrBlank()) TrustedPerson(name, phone) else null,
             apiBaseUrlOverride = p[Keys.API_BASE_URL],
             settingsDirty = p[Keys.SETTINGS_DIRTY] ?: false,
+            placesAccepted = p[Keys.PLACES_ACCEPTED] ?: false,
         )
     }
 
@@ -75,6 +79,10 @@ class SettingsRepository(private val context: Context) : SettingsStore {
 
     suspend fun setApiBaseUrlOverride(url: String?) {
         context.dataStore.edit { if (url.isNullOrBlank()) it.remove(Keys.API_BASE_URL) else it[Keys.API_BASE_URL] = url.trim() }
+    }
+
+    suspend fun acceptPlaces() {
+        context.dataStore.edit { it[Keys.PLACES_ACCEPTED] = true }
     }
 
     override suspend fun markSettingsSynced() {
