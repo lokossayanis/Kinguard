@@ -88,7 +88,7 @@ All with a device token. A device gets its role from the team (`PUT /admin/devic
 
 ## Team (admin token)
 
-- `PUT /admin/devices/{device_id}/role` `{"role": "public" | "partner" | "responder" | "dispatcher"}` → `204`.
+- `PUT /admin/devices/{device_id}/role` `{"role": "public" | "partner" | "responder" | "dispatcher" | "buyer"}` → `204`.
 - `PUT /admin/units/{unit_id}` `{"name": "Ambulance 1", "lat": 6.37, "lon": 2.41, "available": true}` → the unit. Creates or moves a simulated ambulance; without `available` the current value is kept, so a simulator moving a busy unit does not free it. `unit_id`: `a-z 0-9 _ -`, at most 40.
 
 ## The reporter's own incident (#69)
@@ -154,7 +154,7 @@ When an incident becomes confirmed (fusion, a dispatcher's confirmation, or an a
 
 ## Buyer view (#65, #70)
 
-Proposal from the web side (`web/src/lib/api/types.ts`, `FleetReport`). A fleet console pairs like the dispatch console; its device needs a new role **`buyer`**, and sees the incidents where at least one reporter is a device of **its own account** (the partner's drivers are paired on that account with `user_id`).
+Built from the web side's proposal (`web/src/lib/api/types.ts`, `FleetReport`). A fleet console pairs like the dispatch console and gets the role **`buyer`**. It sees the incidents where at least one reporter is another device of **its own account**: the partner's drivers are paired on that account (`POST /admin/pairing-codes` with `user_id`).
 
 `GET /fleet/incidents?from=2026-11-01&to=2026-11-30` (days, UTC, at most 366 days) →
 
@@ -180,6 +180,10 @@ Proposal from the web side (`web/src/lib/api/types.ts`, `FleetReport`). A fleet 
 - `involvement`: `witness` (a fleet device reported it), `victim` (a fleet device sent an SOS, `role: victim`), `both`.
 - `medians` over the incidents that reached each step; null when none.
 - **No position, no reporter identity, no device id**: the incident id is what the insurer quotes to open a file.
+- `from`, `to`: days in UTC, both included; an incident counts on the day it was **opened**. `422` if one is missing or invalid, if `from` > `to`, or if they are more than 366 days apart. At most the 5,000 most recent incidents of the period.
+- `fleet.name` is the account's name; `fleet.devices` counts its active devices, `buyer` consoles excluded. A driver whose phone was unpaired still counts for the incidents they reported.
+- `fleet_reporters` counts the fleet's devices among the reporters; reports sent by a `buyer` console never count.
+- `delays`: seconds from the first report, as on the dispatch map; `medians` rounded to 0.1 s.
 - `401` unknown token, `403` not a `buyer` device. The CSV export is built by the web app from this answer (`/fleet/export`); no CSV endpoint is needed.
 
 ## SMS fallback

@@ -490,3 +490,27 @@ class PostgresStore:
         with self.pool.connection() as conn:
             rows = conn.execute(f"select {UNIT_SELECT} from units order by id").fetchall()
         return [_unit(r) for r in rows]
+
+    # buyer view
+    def devices_of(self, user_id: str) -> list[Device]:
+        with self.pool.connection() as conn:
+            rows = conn.execute(
+                f"select {DEVICE_SELECT} from devices where user_id = %s order by id", (user_id,)
+            ).fetchall()
+        return [_device(r) for r in rows]
+
+    def incidents_reported_by(
+        self, device_ids: Collection[str], start: datetime, end: datetime, limit: int
+    ) -> list[IncidentDetail]:
+        if not device_ids:
+            return []
+        with self.pool.connection() as conn:
+            rows = conn.execute(
+                f"""select {INCIDENT_SELECT} from incidents i
+                    where i.opened_at >= %s and i.opened_at < %s
+                      and exists (select 1 from reports r
+                                  where r.incident_id = i.id and r.device_id = any(%s))
+                    order by i.opened_at desc, i.id desc limit %s""",
+                (start, end, sorted(device_ids), limit),
+            ).fetchall()
+            return self._details(conn, [_incident(r) for r in rows])

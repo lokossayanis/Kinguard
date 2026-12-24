@@ -103,3 +103,15 @@ class Store(Protocol):
 
     def upsert_unit(self, unit: Unit) -> None: ...
     def list_units(self) -> list[Unit]: ...
+
+    # buyer view (#65)
+    def devices_of(self, user_id: str) -> list[Device]:
+        """Every device of the account, revoked ones too (their reports still count)."""
+        ...
+
+    def incidents_reported_by(
+        self, device_ids: Collection[str], start: datetime, end: datetime, limit: int
+    ) -> list[IncidentDetail]:
+        """Incidents opened in [start, end) with at least one report from ``device_ids``,
+        most recently opened first."""
+        ...

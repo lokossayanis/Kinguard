@@ -3,7 +3,7 @@ here, before any service code runs."""
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Literal, Self
 from uuid import UUID
 
@@ -171,3 +171,37 @@ class UnitsOut(BaseModel):
 
 class RoleIn(Body):
     role: DeviceRole
+
+
+# buyer view (#65) --------------------------------------------------------------------------
+Involvement = Literal["witness", "victim", "both"]
+
+
+class FleetIncident(BaseModel):
+    """One incident as the buyer sees it. No position, no reporter identity, no device id:
+    the incident id is what the insurer quotes to open a file."""
+
+    id: str
+    type: IncidentType
+    state: IncidentState
+    opened_at: datetime
+    involvement: Involvement
+    fleet_reporters: int  # distinct devices of the fleet among the reporters
+    delays: Delays
+
+
+class FleetInfo(BaseModel):
+    name: str
+    devices: int  # active devices of the fleet, consoles excluded
+
+
+class Period(BaseModel):
+    from_: date = Field(serialization_alias="from")
+    to: date
+
+
+class FleetReport(BaseModel):
+    fleet: FleetInfo
+    period: Period
+    incidents: list[FleetIncident]
+    medians: Delays  # over the incidents that reached each step; null when none

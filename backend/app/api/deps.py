@@ -78,4 +78,6 @@ Dispatcher = require_role("dispatcher")
 Confirmer = require_role("dispatcher", "responder", "partner")
 # Crew progress (en route, arrived, closed): the dispatcher or the ambulance crew.
 CrewOrDispatcher = require_role("dispatcher", "responder")
+# Buyer view (#65): a fleet console of a partner platform or its insurer.
+Buyer = require_role("buyer")
 RequireAdmin = Depends(require_admin)

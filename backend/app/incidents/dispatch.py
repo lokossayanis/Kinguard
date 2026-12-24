@@ -25,7 +25,7 @@ from app.incidents.schemas import (
 )
 from app.state import AppState
 from app.store import Device, Position
-from app.store.models import DeviceRole, IncidentDetail, IncidentState, Unit
+from app.store.models import DeviceRole, IncidentDetail, IncidentEvent, IncidentState, Unit
 
 ALL_STATES: frozenset[IncidentState] = OPEN_STATES | {"closed", "dismissed"}
 MAP_LIMIT = 200
@@ -60,12 +60,25 @@ def _seconds(start: datetime | None, end: datetime | None) -> float | None:
     return round((end - start).total_seconds(), 1) if start and end else None
 
 
-def to_out(d: IncidentDetail) -> IncidentOut:
+def timers_of(events: list[IncidentEvent]) -> Timers:
     first: dict[str, datetime] = {}
-    for e in d.events:
+    for e in events:
         first.setdefault(e.state, e.at)
-    timers = Timers(**{f"{s}_at": at for s, at in first.items()})
+    return Timers(**{f"{s}_at": at for s, at in first.items()})
+
+
+def delays_of(timers: Timers) -> Delays:
+    """Seconds from the first report to each step; the dispatch map and the buyer view."""
     start = timers.reported_at
+    return Delays(
+        to_confirm_s=_seconds(start, timers.confirmed_at),
+        to_assign_s=_seconds(start, timers.assigned_at),
+        to_arrive_s=_seconds(start, timers.arrived_at),
+    )
+
+
+def to_out(d: IncidentDetail) -> IncidentOut:
+    timers = timers_of(d.events)
     i = d.incident
     return IncidentOut(
         id=i.id,
@@ -82,11 +95,7 @@ def to_out(d: IncidentDetail) -> IncidentOut:
         opened_at=i.opened_at,
         updated_at=i.updated_at,
         timers=timers,
-        delays=Delays(
-            to_confirm_s=_seconds(start, timers.confirmed_at),
-            to_assign_s=_seconds(start, timers.assigned_at),
-            to_arrive_s=_seconds(start, timers.arrived_at),
-        ),
+        delays=delays_of(timers),
         reports=[
             ReportView(
                 type=r.type,
