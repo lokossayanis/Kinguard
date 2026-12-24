@@ -1,6 +1,6 @@
 # Architecture
 
-Short version, written at the Dec 6 pivot. Endpoints are a draft until the backend lands: see [api/incidents-api.md](api/incidents-api.md).
+Written at the Dec 6 pivot and kept up to date. API contract: [api/incidents-api.md](api/incidents-api.md); demo scenes: [demo.md](demo.md); measured results: [evaluation.md](evaluation.md).
 
 ## Flow
 
