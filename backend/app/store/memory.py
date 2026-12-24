@@ -17,6 +17,8 @@ from app.incidents.fusion import OPEN_STATES, Candidate, FusionParams, Sighting,
 from app.incidents.states import Action, Assign, decide
 from app.incidents.witnesses import NETWORK_KEY_TTL, count
 from app.store.models import (
+    BLUR_DECIMALS,
+    BLUR_RADIUS_M,
     Device,
     DeviceRole,
     Incident,
@@ -24,6 +26,7 @@ from app.store.models import (
     IncidentEvent,
     IncidentState,
     Position,
+    Purged,
     Report,
     ReportOutcome,
     TrackedPosition,
@@ -204,6 +207,39 @@ class MemoryStore:
         with self._lock:
             found = [r for r in self._reports.values() if r.incident_id == incident_id]
             return sorted(found, key=lambda r: r.received_at)
+
+    def purge(self, before: datetime, now: datetime) -> Purged:
+        with self._lock:
+            old = {r.id for r in self._reports.values() if r.received_at < before}
+            self._reports = {k: r for k, r in self._reports.items() if k not in old}
+            self._report_keys = {k: r for k, r in self._report_keys.items() if r not in old}
+
+            tracked = sum(map(len, self._positions.values()))
+            kept = {
+                i: [p for p in ps if p.received_at >= before] for i, ps in self._positions.items()
+            }
+            self._positions = {i: ps for i, ps in kept.items() if ps}
+
+            blurred = 0
+            for i in list(self._incidents.values()):
+                lat, lon = round(i.lat, BLUR_DECIMALS), round(i.lon, BLUR_DECIMALS)
+                if i.updated_at < before and (i.lat, i.lon) != (lat, lon):
+                    radius = max(i.radius_m, BLUR_RADIUS_M)
+                    self._incidents[i.id] = replace(i, lat=lat, lon=lon, radius_m=radius)
+                    blurred += 1
+            self._events = [
+                (i, state, at, device if at >= before else None)
+                for i, state, at, device in self._events
+            ]
+
+            codes = len(self._codes)
+            self._codes = {c: v for c, v in self._codes.items() if v[1] > now}
+            return Purged(
+                reports=len(old),
+                positions=tracked - sum(map(len, self._positions.values())),
+                blurred=blurred,
+                codes=codes - len(self._codes),
+            )
 
     # dispatch
     def list_incidents(self, states: Collection[IncidentState], limit: int) -> list[IncidentDetail]:

@@ -41,7 +41,7 @@ The anti-scam schema v1 (`backend/migrations/20261205120000_schema_v1.sql`, RLS 
 - Every position shown with its source and accuracy; when a saved place and the live GPS are far apart, both are shown with the gap.
 - Anti-hoax (#72): at most 3 new incidents per sender in 10 minutes; the per-IP limit on `POST /reports` does not apply to paired phones. The server stores a keyed hash of the sender's network, never the address, and forgets it after a day.
 - Rate limits per device and per IP on `POST /reports`; signed links give read-only access to one incident and expire after 72 h.
-- Retention: raw reports deleted after 30 days; only aggregate delays kept.
+- Retention: raw reports, live positions and exact places deleted after 30 days, by the service itself; the times of each step and the area within about 1 km stay, for the delays. Inventory, and what the APDP declaration needs: [privacy.md](privacy.md).
 - No secrets in Git, no LLM, no real third-party data.
 
 ## Technical constraints to know

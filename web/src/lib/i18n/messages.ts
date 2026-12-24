@@ -25,6 +25,23 @@ export interface Messages {
   fleet: FleetMessages;
   /** Landing page, / (Dec 17 redesign). */
   landing: LandingMessages;
+  /** What KinGuard does with personal data, /privacy (#73). */
+  privacy: PrivacyMessages;
+}
+
+/** Keep in step with docs/privacy.md: every promise here is kept somewhere in the code. */
+export interface PrivacyMessages {
+  /** Link to the page, e.g. in a footer. */
+  link: string;
+  title: string;
+  lead: string;
+  updated: string;
+  sections: { title: string; items: string[] }[];
+  contactTitle: string;
+  controller: string;
+  contact: string; // followed by the contact link
+  contactMissing: string;
+  authority: string;
 }
 
 export interface LandingMessages {
@@ -185,6 +202,8 @@ export interface DispatchMessages {
 export interface ReportMessages {
   title: string;
   intro: string;
+  /** Shown before the browser asks for the position. */
+  privacyNotice: string;
   demoMode: string;
   callFirst: string;
   stepWhat: string;

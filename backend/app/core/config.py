@@ -66,6 +66,9 @@ class Settings(BaseSettings):
     max_body_bytes: int = Field(default=64_000, ge=1_000, le=1_000_000)
     # Dev only: create a demo account and log a pairing code at startup.
     dev_pairing_code: bool = False
+    # Raw reports and exact places are deleted after this many days (#73). It may be shorter,
+    # never longer: 30 days is what the privacy page promises.
+    retention_days: int = Field(default=30, ge=1, le=30)
 
     # Public URL of the web (no trailing slash): links sent by SMS point to {url}/i/{token}.
     # Unset = no relative alert is sent (#75).

@@ -17,6 +17,8 @@ from app.incidents.fusion import OPEN_STATES, Candidate, FusionParams, Sighting,
 from app.incidents.states import Action, Assign, decide
 from app.incidents.witnesses import NETWORK_KEY_TTL, count
 from app.store.models import (
+    BLUR_DECIMALS,
+    BLUR_RADIUS_M,
     Device,
     DeviceRole,
     Incident,
@@ -24,6 +26,7 @@ from app.store.models import (
     IncidentEvent,
     IncidentState,
     Position,
+    Purged,
     Report,
     ReportOutcome,
     TrackedPosition,
@@ -39,9 +42,18 @@ DEVICE_COLUMNS = (
 )
 DEVICE_SELECT = DEVICE_COLUMNS + ", role::text, reputation"
 
+
 # PostGIS lives in the ``extensions`` schema on Supabase: names are qualified so the
 # queries do not depend on the connection's search_path.
-POINT = "extensions.st_setsrid(extensions.st_makepoint(%s, %s), 4326)::extensions.geography"
+def _point(lon: str, lat: str) -> str:
+    return (
+        f"extensions.st_setsrid(extensions.st_makepoint({lon}, {lat}), 4326)::extensions.geography"
+    )
+
+
+POINT = _point("%s", "%s")
+LAT = "extensions.st_y(centroid::extensions.geometry)"
+LON = "extensions.st_x(centroid::extensions.geometry)"
 
 
 def _lat_lon(column: str) -> str:
@@ -399,6 +411,28 @@ class PostgresStore:
                 (incident_id,),
             ).fetchall()
         return [(r[0], r[1], r[2]) for r in rows]
+
+    def purge(self, before: datetime, now: datetime) -> Purged:
+        # One statement per transaction: locks stay short, and a failure half-way leaves
+        # nothing to repair since the next run does the rest.
+        reports = self._exec("delete from reports where received_at < %s", (before,))
+        positions = self._exec("delete from incident_positions where received_at < %s", (before,))
+        blurred = self._exec(
+            f"""update incidents i set centroid = {_point("b.lon", "b.lat")},
+                   radius_m = greatest(i.radius_m, %s)
+                from (select id, round({LAT}::numeric, %s)::float8 as lat,
+                             round({LON}::numeric, %s)::float8 as lon,
+                             {LAT} as was_lat, {LON} as was_lon
+                      from incidents where updated_at < %s) b
+                where b.id = i.id and (b.lat <> b.was_lat or b.lon <> b.was_lon)""",
+            (BLUR_RADIUS_M, BLUR_DECIMALS, BLUR_DECIMALS, before),
+        )
+        self._exec(
+            "update incident_events set device_id = null where at < %s and device_id is not null",
+            (before,),
+        )
+        codes = self._exec("delete from pairing_codes where expires_at <= %s", (now,))
+        return Purged(reports=reports, positions=positions, blurred=blurred, codes=codes)
 
     # dispatch
     def list_incidents(self, states: Collection[IncidentState], limit: int) -> list[IncidentDetail]:

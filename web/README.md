@@ -36,6 +36,7 @@ Checks: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
 | `/report` | witnesses (#67) | installable PWA: type, position (GPS with accuracy, or a pin placed by hand), landmark, send |
 | `/i/{token}` | receiving facility, victim's relative (#68) | signed 72 h link, read-only: what, where (map + landmark), when, ETA, pre-registered sheet (facility only); expired and unknown link screens |
 | `/fleet` | partner fleet or its insurer (#70) | incidents with the fleet's drivers, median delays, CSV export; demo data without backend |
+| `/privacy` | everyone, Google Play (#73) | what is collected, who sees it, for how long, rights; FR/EN. Contact address from `KINGUARD_PRIVACY_CONTACT`. Every promise is kept in code: [docs/privacy.md](../docs/privacy.md) |
 | `/dispatch` | SAMU dispatcher (#66) | map, incident list and panel, assign, timers; needs a paired console with the `dispatcher` role |
 
 ### Witness PWA (#67)

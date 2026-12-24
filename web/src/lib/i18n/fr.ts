@@ -33,6 +33,7 @@ export const fr: Messages = {
   report: {
     title: "Signaler une urgence",
     intro: "Votre signalement et sa position vont aux secours. Deux témoins différents au même endroit confirment l'urgence.",
+    privacyNotice: "Votre position part avec ce signalement seulement, vers les secours. Elle est effacée après 30 jours.",
     demoMode: "Mode démo : rien n'est envoyé aux secours.",
     callFirst: "Si quelqu'un est en danger, appelez aussi le SAMU au 112.",
     stepWhat: "1. Que se passe-t-il ?",
@@ -257,5 +258,62 @@ export const fr: Messages = {
     finalTitle: "Vous êtes témoin ?",
     finalBody: "Votre signalement et sa position partent aux secours. Pas de compte, pas d'appli à installer.",
     footer: "KinGuard · GenHacks 2026 · Les données de démo sont synthétiques.",
+  },
+  privacy: {
+    link: "Vos données",
+    title: "Vos données dans KinGuard",
+    lead: "KinGuard transmet votre position aux secours quand vous signalez une urgence ou demandez de l'aide. Jamais à un autre moment.",
+    updated: "Version du 20 décembre 2026.",
+    sections: [
+      {
+        title: "Ce que nous recevons, et quand",
+        items: [
+          "Quand vous envoyez un signalement : le type d'urgence, la position et sa précision, l'heure, le repère que vous écrivez, et si c'est vous qui avez besoin d'aide.",
+          "Dire que vous êtes blessé ou que vous accouchez est une information de santé. Vous l'envoyez pour être secouru, elle ne sert à rien d'autre.",
+          "Dans l'application, si vous demandez de l'aide pour vous : votre position, tant que l'urgence est ouverte, pour que l'ambulance vous suive. Une notification reste affichée pendant ce temps, et vous pouvez l'arrêter.",
+          "Quand vous associez l'application : le modèle du téléphone, la version d'Android, la langue, le nom du compte, et le nom et le numéro du proche à prévenir si vous en choisissez un.",
+          "Par SMS : votre numéro sert à vous répondre. Notre base n'en garde qu'une empreinte codée.",
+          "Dans ce navigateur : un identifiant tiré au hasard, pour ne pas compter deux fois le même témoin. Pas de cookie publicitaire, pas de mesure d'audience.",
+        ],
+      },
+      {
+        title: "Ce qui reste sur votre téléphone",
+        items: [
+          "Vos lieux enregistrés (maison, travail, maternité). Seul celui que vous choisissez dans un signalement part avec lui.",
+          "Aucun suivi en continu : KinGuard ne lit votre position que quand vous signalez une urgence, demandez de l'aide ou enregistrez un lieu.",
+        ],
+      },
+      {
+        title: "Qui les voit",
+        items: [
+          "Le régulateur des secours et l'équipage envoyé. Ils voient la position et le repère, jamais qui a signalé.",
+          "L'établissement qui reçoit la victime et le proche de la victime, par un lien valable 72 heures.",
+          "Si votre téléphone est associé à une flotte partenaire : la flotte ou son assureur voit que l'un de ses téléphones a signalé un incident ou demandé de l'aide, et les délais. Ni position, ni nom.",
+          "Nos prestataires techniques, pour faire marcher le service : hébergement, base de données, passerelle SMS. Les cartes viennent d'OpenStreetMap, qui reçoit l'adresse de votre connexion et la zone affichée. Ces services peuvent se trouver hors du Bénin.",
+          "Personne d'autre. Rien n'est vendu, rien ne sert à la publicité, aucune intelligence artificielle ne lit vos données.",
+        ],
+      },
+      {
+        title: "Combien de temps",
+        items: [
+          "Les signalements et les positions sont effacés après 30 jours. Il reste le type d'urgence, les heures de chaque étape et la zone à 1 km près, pour mesurer les délais.",
+          "L'adresse de votre connexion sert à limiter les canulars. Elle n'est écrite ni dans notre base ni dans nos journaux ; une empreinte codée peut être gardée environ un jour. L'hébergeur peut tenir ses propres journaux techniques.",
+          "Le compte d'un téléphone associé reste jusqu'à ce que vous demandiez son effacement.",
+        ],
+      },
+      {
+        title: "Vos choix et vos droits",
+        items: [
+          "Vous pouvez refuser la position et placer le point à la main. Vous pouvez retirer l'autorisation à tout moment dans les réglages du téléphone ou du navigateur.",
+          "Vous pouvez demander à voir, corriger ou effacer vos données, ou vous opposer à leur usage, gratuitement.",
+          "La confirmation d'un incident est automatique : elle compte les témoins différents. Elle ne cache aucun signalement au régulateur, qui décide.",
+        ],
+      },
+    ],
+    contactTitle: "Nous écrire",
+    controller: "KinGuard est un projet d'étudiants d'Epitech Bénin pour GenHacks 2026. Il ne remplace pas l'appel au 112.",
+    contact: "Pour toute question ou demande sur vos données :",
+    contactMissing: "L'adresse de contact sera publiée ici avant l'ouverture au public. D'ici là, adressez-vous au membre de l'équipe qui vous a invité à tester.",
+    authority: "Si la réponse ne vous convient pas, vous pouvez saisir l'Autorité de Protection des Données à caractère Personnel (APDP) du Bénin.",
   },
 };
