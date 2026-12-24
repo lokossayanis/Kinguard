@@ -32,6 +32,8 @@ uv run python -m demo.replay --api http://localhost:8000 --scenario crossroads #
 
 The replay pairs its own phones and dispatcher console (admin routes), parks the four units, and draws new browser ids on every run, so it can be replayed on the same database. On the in-memory store a restart gives a clean board.
 
+**One network, one witness.** Web reports from one public address count as one witness (anti-hoax, [hoax-tests.md](hoax-tests.md)). Against the deployed API, every browser of the replay comes from your laptop's address, so `crossroads` stops at its second witness ("expected 'confirmed', got 'reported'"). Run the replay against a local API (`localhost` or a private network, where addresses are ignored), or set `KINGUARD_FUSION_ONE_WITNESS_PER_NETWORK=false` on the server for the take. With real phones on the PWA, put the second one on mobile data, or use the Android app.
+
 ## Filming checklist
 
 1. Restart the API (memory store) or use a fresh database so the board is empty.

@@ -190,7 +190,8 @@ def latency_ms(n: int = 300) -> tuple[float, float]:
     logging.getLogger("kinguard").setLevel(logging.ERROR)  # no relative to alert here
 
     settings = Settings(_env_file=None, env="test", secret_key="e" * 40,
-                        reports_per_10_min_ip=10_000)  # fmt: skip
+                        reports_per_10_min_ip=10_000,
+                        incidents_per_10_min_ip=10_000)  # fmt: skip
     client = TestClient(create_app(settings))
     rng = random.Random(1)
     took = []

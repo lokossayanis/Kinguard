@@ -136,7 +136,8 @@ Measured on simulated days in Cotonou, through the real fusion code; conditions 
 
 | | Result |
 |---|---|
-| Lone senders and repeating hoaxers confirmed | **0 out of 800** (one phone or browser repeating itself stays one witness; someone with two phones still counts twice, which #72 addresses with strikes) |
+| Lone senders and repeating hoaxers confirmed | **0 out of 800** (one phone or browser repeating itself stays one witness) |
+| Attacks one person can run alone (two phones on one account, private windows, a forged address…), on the real API | **0 of 10** confirm a fake incident, 4 of 10 before the anti-hoax rules. Two internet connections and two browsers still count as two witnesses ([docs/hoax-tests.md](docs/hoax-tests.md)) |
 | Witnesses with GPS fused into one incident | **98–100 %** |
 | Two different scenes merged | **≤ 1 %** of incidents at 800 scenes a day |
 | Scenes split in two by a network position (100–800 m) | 13–20 %: the safe failure, a second grey dot the dispatcher dismisses |
