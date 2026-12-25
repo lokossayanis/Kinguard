@@ -4,7 +4,7 @@ Text to paste into the Devpost form, field by field. English, as the judging is 
 
 ## Before submitting (checklist)
 
-- [x] Video uploaded (YouTube, unlisted, embedding on, ≤ 3:00, English captions) and its link in the form: [youtu.be/yFagRDb5QDI](https://youtu.be/yFagRDb5QDI), 2:39
+- [x] Video uploaded (YouTube, unlisted, embedding on, ≤ 3:00, English captions) and its link in the form: [youtu.be/-RpDs9sif-s](https://youtu.be/-RpDs9sif-s), 2:43, English voice-over
 - [ ] All five members added to the project on Devpost
 - [x] **Additional Info → "Sponsor / Special Prizes":** Healthcare & Environmental (our track) and Best Use of Deployxa (site and API run there). Not Agentboxd (not used), not OpenDesign (our video is not made with OpenMotion)
 - [x] Repo public: https://github.com/lokossayanis/Kinguard
@@ -63,7 +63,7 @@ Everything a judge can open runs on Deployxa: the web app (landing, witness page
 
 1. Open https://kinguard-web.deployxa.online/report on your phone (mobile data) and report a road crash: you get "1 witness".
 2. Report the same type from a laptop on another connection, placing the pin on the same spot: the incident is confirmed.
-3. The dispatch map needs a paired console. The video shows it from 0:26; for a live pairing code, contact the team on Devpost.
+3. The dispatch map needs a paired console. The video shows it from 0:28; for a live pairing code, contact the team on Devpost.
 
 ### Challenges we ran into
 
@@ -96,4 +96,4 @@ Dispatchers do not lack alarms. They lack alarms they can trust and locate, so c
 
 ## Declarations (must match the README)
 
-No AI in the product. The landing page's background video was generated with Google Flow; the demo video opens on the same footage. Claude Code helped with code, tests, documentation and research notes. APIs, libraries and licenses: README, section "Tool declaration".
+No AI in the product. The landing page's background video was generated with Google Flow; the demo video opens on the same footage. The video's voice-over is synthetic (Kokoro, open source, voice am_puck). Claude Code helped with code, tests, documentation and research notes. APIs, libraries and licenses: README, section "Tool declaration".

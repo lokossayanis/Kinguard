@@ -4,12 +4,13 @@ The video carries the judging: no live pitch. English voice-over (or French voic
 
 ## Final cut (Dec 25)
 
-[youtu.be/yFagRDb5QDI](https://youtu.be/yFagRDb5QDI), unlisted, 2:39, English captions burned in, no voice. It replaces a first upload of the same day (2:44) whose logo cards rendered blank.
+[youtu.be/-RpDs9sif-s](https://youtu.be/-RpDs9sif-s), unlisted, 2:43, English voice-over and English captions burned in. It replaces two uploads of the same day: a first cut whose logo cards rendered blank, then a silent cut (2:39).
 
 - Recorded by a script, not by hand: Playwright drives a dispatch console (1600×900) and three phone browsers (430×932, GPS set by the browser) against a local API on the memory store, then ffmpeg composes the shots and the captions. Every state on screen comes from the real code.
 - While the grey dot appears, turns red and stays grey for the hoax, a green-framed inset magnifies the Étoile Rouge / Dantokpa area over the empty lake, so the dot is readable on a phone screen.
 - The local API ran with `KINGUARD_FUSION_ONE_WITNESS_PER_NETWORK=false`: the two witness phones share the laptop's connection, where real phones would use two. See [demo.md](../demo.md).
 - The SMS scene posts a signed `sms:received` event to `/sms/inbound`, as SMSGate would; the phone on screen is a drawn mock-up showing the real reply text, labelled "SMS gateway simulated in this take".
+- The voice-over is synthetic: Kokoro (open-weight text-to-speech model, Apache 2.0), voice `am_puck`, generated offline from the script, one take per shot, mixed with ffmpeg and normalised to -16 LUFS. The words match the captions.
 - Opening shot: the landing page footage (generated with Google Flow, see the tool declaration). The ambulances are simulated, as the closing card says.
 - Not shot: the relative's SMS on a real phone and airplane mode on the Android app (no free Android device and no gateway online on Dec 25).
 
@@ -17,14 +18,14 @@ The video carries the judging: no live pitch. English voice-over (or French voic
 |---|---|
 | 0:00 | Hook over the landing footage: a moto crash at a crossroads, nobody can say where |
 | 0:09 | The problem, sourced: Benin's 15-minute target (WHO), 9 of 25 countries pass the caller's location (World Bank) |
-| 0:19 | Logo and tagline |
-| 0:26 | Witness A reports a road crash: grey dot |
-| 0:42 | Witness B, a few metres away: the dot turns red; a crash 3 km away stays separate |
-| 1:02 | The dispatcher opens the incident and assigns the nearest unit; timers run |
-| 1:17 | The facility opens the signed pre-alert sheet |
-| 1:30 | SMS report `KG BEBE <plus code> <landmark>` (gateway simulated) |
-| 1:45 | Hoax: one phone sends "fire" three times, stays grey, dismissed |
-| 2:15 | Results (simulation) and closing card |
+| 0:21 | Logo and tagline |
+| 0:28 | Witness A reports a road crash: grey dot |
+| 0:45 | Witness B, a few metres away: the dot turns red; a crash 3 km away stays separate |
+| 1:04 | The dispatcher opens the incident and assigns the nearest unit; timers run |
+| 1:20 | The facility opens the signed pre-alert sheet |
+| 1:32 | SMS report `KG BEBE <plus code> <landmark>` (gateway simulated) |
+| 1:47 | Hoax: one phone sends "fire" three times, stays grey, dismissed |
+| 2:18 | Results (simulation) and closing card |
 
 ## Original plan (Dec 18)
 
