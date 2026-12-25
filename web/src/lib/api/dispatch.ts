@@ -64,6 +64,23 @@ export async function act(token: string, incidentId: string, action: Action): Pr
   }
 }
 
+export type FacilityLinkResult = { kind: "ok"; path: string; expiresAt: string } | { kind: "conflict" } | { kind: BoardProblem };
+
+/** Signed, read-only pre-alert sheet for the receiving facility (#68), valid 72 h. */
+export async function facilityLink(token: string, incidentId: string): Promise<FacilityLinkResult> {
+  if (!INCIDENT_ID.test(incidentId)) return { kind: "conflict" };
+  try {
+    const link = await apiCall<{ path: string; expires_at: string }>("POST", `/incidents/${incidentId}/share`, {
+      token,
+      body: { audience: "facility" },
+    });
+    return { kind: "ok", path: link.path, expiresAt: link.expires_at };
+  } catch (error) {
+    if (error instanceof RequestError && (error.status === 404 || error.status === 422)) return { kind: "conflict" };
+    return { kind: problemOf(error) };
+  }
+}
+
 export type PairResult = { kind: "ok"; pair: PairOut } | { kind: "bad_code" } | { kind: "rate_limited" } | { kind: "unavailable" };
 
 /** Pairs this browser as a console with a one-time code from the admin. */

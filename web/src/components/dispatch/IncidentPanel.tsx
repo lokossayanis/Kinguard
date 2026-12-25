@@ -18,6 +18,7 @@ import {
 } from "@/lib/dispatch/logic";
 import { formatDistance } from "@/lib/geo";
 import { fill, labelOf, type Lang, type Messages } from "@/lib/i18n";
+import { FacilityLink } from "./FacilityLink";
 import { STATE_TONE } from "./IncidentList";
 
 interface Props {
@@ -153,6 +154,9 @@ export function IncidentPanel({ incident: i, units, lang, t, now, busy, onAction
           </div>
         </dl>
       </section>
+
+      {/* Only once confirmed: a facility must never be warned about a rumour. */}
+      {isOpen(i.state) && i.state !== "reported" && <FacilityLink key={i.id} incidentId={i.id} lang={lang} t={t} />}
 
       <section className="section" aria-labelledby="reports-title">
         <h3 id="reports-title" className="panel__h3">

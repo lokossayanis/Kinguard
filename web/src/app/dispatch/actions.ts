@@ -7,7 +7,7 @@
  */
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { act, pairConsole, unpairConsole, type Action, type ActionResult } from "@/lib/api/dispatch";
+import { act, facilityLink, pairConsole, unpairConsole, type Action, type ActionResult, type FacilityLinkResult } from "@/lib/api/dispatch";
 import { clearSession, readSession, saveSession } from "@/lib/dispatch/session";
 import { pickLang } from "@/lib/i18n";
 
@@ -35,4 +35,10 @@ export async function incidentAction(incidentId: string, action: Action): Promis
   const session = await readSession();
   if (!session) return { kind: "signed_out" };
   return act(session.token, incidentId, action);
+}
+
+export async function facilityLinkAction(incidentId: string): Promise<FacilityLinkResult> {
+  const session = await readSession();
+  if (!session) return { kind: "signed_out" };
+  return facilityLink(session.token, incidentId);
 }
