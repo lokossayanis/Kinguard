@@ -5,7 +5,7 @@
 
 Built by a team of Epitech Benin students for [GenHacks 2026](https://genhacks-open.devpost.com/), theme *Healthcare & Environmental*.
 
-**Live:** [kinguard-web.deployxa.online](https://kinguard-web.deployxa.online) (landing, witness PWA at [/report](https://kinguard-web.deployxa.online/report)) · API [kinguard-backend.deployxa.online/health](https://kinguard-backend.deployxa.online/health) · [Run it yourself](#try-it) · [Measured results](#results)
+**Live:** [kinguard-web.deployxa.online](https://kinguard-web.deployxa.online) (landing, witness PWA at [/report](https://kinguard-web.deployxa.online/report)) · API [kinguard-backend.deployxa.online/health](https://kinguard-backend.deployxa.online/health) · [Demo video (2:44)](https://youtu.be/UCm7cbSq3I0) · [Run it yourself](#try-it) · [Measured results](#results)
 
 > KinGuard started as an anti-scam app and pivoted on Dec 6, 2026 after research on health systems ([report](reports/Urgences%20qui%20paie%20et%20pour%20qui.md)). It kept the name and the core idea, *only trust a signal once other signals confirm it*, and pointed it at emergency response. The anti-scam version is preserved in Git history.
 
