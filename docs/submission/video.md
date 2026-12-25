@@ -24,7 +24,8 @@ The demo shots come from [demo.md](../demo.md): run the replay at speed 1 and fi
 
 - [ ] Night or street footage of a crossroads (ours, no identifiable faces without consent)
 - [ ] PWA report on a real phone, screen recording
-- [ ] Dispatch map during `crossroads` at speed 1: grey → red → assigned → en route
+- [ ] Dispatch map during `crossroads` at speed 1: grey → red → assigned → en route (local API, or see "One network, one witness" in `docs/demo.md`)
+- [ ] Second witness phone on mobile data, not the first phone's Wi-Fi: two browsers on one network count as one witness
 - [ ] Pre-alert sheet opened on a phone
 - [ ] Relative SMS received on a team member's phone (with `--relative-phone`)
 - [ ] SMS fallback in airplane mode (needs the S10 gateway online)

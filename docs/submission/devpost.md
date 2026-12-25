@@ -38,7 +38,7 @@ Benin bought 188 ambulances for its SAMU and set itself a target of **15 minutes
 ### What it does
 
 - **Anyone reports in one tap.** A web page shared on WhatsApp (installable, nothing to download) or our Android app: what happened, where (GPS with its accuracy, a pin, or a saved place like "Home"), a landmark. With no data, the Android app sends an SMS `KG CRASH <plus code>`, received by our own SMS gateway: 43% of Benin's mobile subscriptions are still 2G (ARCEP, March 2026).
-- **Reports become one incident, confirmed.** Reports close in space and time fuse into one incident. It turns from grey to red at the **second independent witness**, or at once when a trained partner driver reports. One phone repeating itself stays one witness: a lone hoaxer cannot confirm an incident alone.
+- **Reports become one incident, confirmed.** Reports close in space and time fuse into one incident. It turns from grey to red at the **second independent witness**, or at once when a trained partner driver reports. One phone repeating itself stays one witness, and so do several phones on one account or several browsers on one network: none of the ten attacks one person can run alone confirmed an incident on the real API (four did before these rules). Two internet connections and two browsers still count as two, until the dispatcher dismisses the hoax.
 - **The dispatcher acts.** The SAMU's web map shows incidents and the nearest available ambulance; timers run from report to confirmation, assignment and arrival.
 - **Everyone who needs to know, knows.** The receiving facility gets a pre-alert sheet (a signed, read-only link valid 72 h). The victim's relative gets an SMS with the same link.
 - **The payer sees its fleet.** A ride-hailing platform or its insurer sees incidents involving its drivers and the median delays, exportable.
@@ -67,7 +67,7 @@ Everything a judge can open runs on Deployxa: the web app (landing, witness PWA,
 
 ### Accomplishments that we're proud of
 
-- **0 of 800** lone senders and repeating hoaxers were confirmed in our simulated days; witnesses with GPS land in one incident 98–100 % of the time, and different scenes merge in at most 1 % of incidents (simulation through the real fusion code, conditions in the repo).
+- **0 of 800** lone senders and repeating hoaxers were confirmed in our simulated days, and **0 of 10** attacks one person can run alone on the real API (4 of 10 before the anti-hoax rules); witnesses with GPS land in one incident 98–100 % of the time, and different scenes merge in at most 1 % of incidents (simulation through the real fusion code, conditions in the repo).
 - More than 300 backend tests, run on the in-memory store and on Postgres, including the three demo scenes, which are replayed by a script that checks every step.
 - It runs today, online, on cheap Android phones and any browser.
 
