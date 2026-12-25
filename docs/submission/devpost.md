@@ -4,7 +4,7 @@ Text to paste into the Devpost form, field by field. English, as the judging is 
 
 ## Before submitting (checklist)
 
-- [ ] Video uploaded (YouTube or Vimeo, public or unlisted, embedding on, ≤ 3:00, English or English captions) and its link in the form
+- [x] Video uploaded (YouTube or Vimeo, public or unlisted, embedding on, ≤ 3:00, English or English captions) and its link in the form: [youtu.be/UCm7cbSq3I0](https://youtu.be/UCm7cbSq3I0), unlisted, 2:44
 - [ ] All five members added to the project on Devpost
 - [ ] **Additional Info → "Sponsor / Special Prizes":** select **Healthcare & Environmental** (our track) **and Best Use of Deployxa** (site, API and SMS webhook run there). Not Agentboxd (not used), not OpenDesign (our video is not made with OpenMotion)
 - [ ] Repo link: https://github.com/lokossayanis/Kinguard (public before the deadline, or judges added)
@@ -87,4 +87,4 @@ Confirmation matters more than detection: dispatchers do not lack alarms, they l
 
 ## Declarations (must match the README)
 
-No AI in the product. The landing page's background video was generated with Google Flow. Claude Code helped with code, tests, documentation and research notes. APIs, libraries and licenses: README, section "Tool declaration".
+No AI in the product. The landing page's background video was generated with Google Flow; the demo video opens on the same footage. Claude Code helped with code, tests, documentation and research notes. APIs, libraries and licenses: README, section "Tool declaration".

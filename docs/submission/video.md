@@ -36,3 +36,13 @@ The demo shots come from [demo.md](../demo.md): run the replay at speed 1 and fi
 - Captions burned in, 1080p, the map in full screen when the dot changes colour.
 - No music over the voice in the demo part; the change of colour is the moment.
 - Upload to YouTube (unlisted is fine), embedding on; paste the link in Devpost.
+
+## Final cut (Dec 25)
+
+[youtu.be/UCm7cbSq3I0](https://youtu.be/UCm7cbSq3I0), unlisted, 2:44, English captions burned in, no voice.
+
+- Recorded by a script, not by hand: Playwright drives a dispatch console (1600×900) and three phone browsers (430×932, GPS set by the browser) against a local API on the memory store, then ffmpeg composes the shots and the captions. Every state on screen comes from the real code.
+- The local API ran with `KINGUARD_FUSION_ONE_WITNESS_PER_NETWORK=false`: the two witness phones share the laptop's connection, where real phones would use two. See [demo.md](../demo.md).
+- The SMS scene posts a signed `sms:received` event to `/sms/inbound`, as SMSGate would; the phone on screen is a drawn mock-up showing the real reply text, labelled "SMS gateway simulated in this take".
+- Opening shot: the landing page footage (generated with Google Flow, see the tool declaration). The ambulances are simulated, as the closing card says.
+- Not shot: the relative's SMS on a real phone and airplane mode on the Android app (no free Android device and no gateway online on Dec 25).
