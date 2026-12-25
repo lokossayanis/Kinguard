@@ -15,7 +15,7 @@ Two services on [Deployxa](https://deployxa.com), each built from its own Docker
 | API | https://kinguard-backend.deployxa.online | `kinguard-backend` |
 | Web | https://kinguard-web.deployxa.online | `kinguard-web` |
 
-Since Dec 19, 2026, the API runs with `KINGUARD_STORE=memory` until the Supabase connection string is set: data is lost on every restart or redeploy. The admin token (pairing codes for the dispatch console) is in the project's environment settings on the Deployxa dashboard.
+Since Dec 19, 2026, the API runs with `KINGUARD_STORE=memory` until the Supabase connection string is set: data is lost on every restart or redeploy. No SMS gateway is configured (`KINGUARD_SMS_PROVIDER` unset, so the in-memory fake): `/sms/inbound` answers 404 and no SMS leaves the server ([sms-provider.md](sms-provider.md)). The admin token (pairing codes for the dispatch console) is in the project's environment settings on the Deployxa dashboard.
 
 ## Deployxa settings that matter
 

@@ -1,11 +1,13 @@
 # 🛡️ KinGuard
 
 > **One tap, a confirmed and located emergency, help on the way, and the hospital warned before you arrive.**
-> KinGuard turns reports from witnesses' phones into confirmed, located incidents on the emergency dispatcher's map, texts the victim's relative a link, and sends a pre-alert sheet to the receiving facility.
+> Two strangers report the same crash from their phones. KinGuard fuses their reports into one confirmed, located incident on the dispatcher's map, and the dispatcher sends the receiving facility a signed pre-alert sheet in one click.
 
 Built by a team of Epitech Benin students for [GenHacks 2026](https://genhacks-open.devpost.com/), theme *Healthcare & Environmental*.
 
-**Live:** [kinguard-web.deployxa.online](https://kinguard-web.deployxa.online) (landing, witness PWA at [/report](https://kinguard-web.deployxa.online/report)) · API [kinguard-backend.deployxa.online/health](https://kinguard-backend.deployxa.online/health) · [Demo video (2:44)](https://youtu.be/UCm7cbSq3I0) · [Run it yourself](#try-it) · [Measured results](#results)
+**Live:** [kinguard-web.deployxa.online](https://kinguard-web.deployxa.online) (landing, witness PWA at [/report](https://kinguard-web.deployxa.online/report)) · API [kinguard-backend.deployxa.online/health](https://kinguard-backend.deployxa.online/health) · [Demo video (2:39)](https://youtu.be/yFagRDb5QDI) · [Run it yourself](#try-it) · [Measured results](#results)
+
+**What runs where (Dec 25, 2026).** Live on Deployxa: the witness page, the dispatch map (paired console), the pre-alert sheets and the API. Simulated: the ambulances (positions set by an admin) and, in the video, the SMS scene. SMS reports and relative alerts are built and tested but no gateway phone is connected to the live API yet ([docs/sms-provider.md](docs/sms-provider.md)). The Android app's last verified build is from Dec 17; the location and SMS screens merged after that were not rebuilt, because GitHub Actions stopped running on the account.
 
 > KinGuard started as an anti-scam app and pivoted on Dec 6, 2026 after research on health systems ([report](reports/Urgences%20qui%20paie%20et%20pour%20qui.md)). It kept the name and the core idea, *only trust a signal once other signals confirm it*, and pointed it at emergency response. The anti-scam version is preserved in Git history.
 
@@ -33,7 +35,7 @@ KinGuard fuses independent reports that are close in space and time into **one i
 | Witness, anyone | **PWA** (a link shared on WhatsApp, nothing to install) | "Report an emergency": type, position, a landmark |
 | Partner drivers and people at known risk | **Android app** | SOS and "I'm a witness" buttons, saved places, SMS fallback, position updates during the incident |
 | Dispatcher (SAMU, fire brigade, ministry platform) | **Web dispatch map** | Sees unconfirmed then confirmed incidents, assigns the nearest unit, follows the timers |
-| Receiving facility and the victim's relative | **Signed 72 h web link** | Pre-alert sheet: what happened, where, when, the unit assigned, pre-registered sheet if any |
+| Receiving facility and the victim's relative | **Signed 72 h web link** | Pre-alert sheet: what happened, where, when, the unit assigned. The dispatcher creates the facility's link in one click once the incident is confirmed; the relative's link goes by SMS when the victim raised an SOS from the Android app |
 
 **Who pays** (the RapidSOS model): free for public responders, paid by organisations whose people are on the road, first a ride-hailing or moto-taxi platform or its insurer, then fleets and employers with a duty of care. Nobody is asked to download and pay for an emergency app. Details: [docs/scope.md](docs/scope.md).
 
@@ -75,7 +77,7 @@ Details: [docs/architecture.md](docs/architecture.md).
 
 ## Try it
 
-**Online.** Open [the witness page](https://kinguard-web.deployxa.online/report) on a phone and report an emergency; the dispatch map needs a paired console (ask the team for a pairing code).
+**Online.** Open [the witness page](https://kinguard-web.deployxa.online/report) on a phone (mobile data) and report a road crash: one witness, a grey dot. Report the same type from a laptop on another connection, with the pin on the same spot: the incident is confirmed. The dispatch map needs a paired console: ask the team for a pairing code, or watch it in the [video](https://youtu.be/yFagRDb5QDI) from 0:26.
 
 **Locally, in five minutes** (Python 3.12 with [uv](https://docs.astral.sh/uv/), Node 22):
 
@@ -100,7 +102,7 @@ Then pair a dispatcher console to watch the map ([backend README](backend/README
 | Backend | FastAPI, Supabase (Postgres + PostGIS) |
 | Mobile | Native Android app (Kotlin, Jetpack Compose), Fused Location Provider |
 | Web | Next.js: dispatch map, pre-alert sheet, PWA for witnesses |
-| Alerts and SMS fallback | [SMSGate](https://sms-gate.app/) on an Android phone with a local SIM, signed webhooks ([decision](docs/sms-provider.md)) |
+| Alerts and SMS fallback | [SMSGate](https://sms-gate.app/) on an Android phone with a local SIM, signed webhooks ([decision](docs/sms-provider.md)); code ready, no gateway phone connected to the live API yet |
 | Hosting | Deployxa, one Docker image per service ([deployment guide](docs/deployment.md)) |
 
 ## Repository layout
@@ -136,8 +138,8 @@ Measured on simulated days in Cotonou, through the real fusion code; conditions 
 
 | | Result |
 |---|---|
-| Lone senders and repeating hoaxers confirmed | **0 out of 800** (one phone or browser repeating itself stays one witness) |
 | Attacks one person can run alone (two phones on one account, private windows, a forged address…), on the real API | **0 of 10** confirm a fake incident, 4 of 10 before the anti-hoax rules. Two internet connections and two browsers still count as two witnesses ([docs/hoax-tests.md](docs/hoax-tests.md)) |
+| Lone senders and repeating hoaxers confirmed, simulated | **0 out of 800**, guaranteed by the rules: one phone or browser repeating itself stays one witness |
 | Witnesses with GPS fused into one incident | **98–100 %** |
 | Two different scenes merged | **≤ 1 %** of incidents at 800 scenes a day |
 | Scenes split in two by a network position (100–800 m) | 13–20 %: the safe failure, a second grey dot the dispatcher dismisses |
