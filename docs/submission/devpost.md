@@ -25,7 +25,7 @@ KinGuard
 
 ## Thumbnail
 
-The dispatch map at the moment the grey dot turns red, with the tagline. 3:2, at least 1200 × 800.
+Uploaded Dec 25: the dispatch map at the moment the dot turns red, logo and one line (1500 × 1000). Gallery: the same frame, the pre-alert sheet, the hoax test, the results card, each with a caption.
 
 ## About the project
 
@@ -50,7 +50,7 @@ Free for public responders, paid by the organisations whose people are on the ro
 
 - **Backend:** FastAPI on Postgres + PostGIS (Supabase image). Incident fusion is plain, deterministic code: a report joins the nearest open incident within 150 m plus its own accuracy (capped), within 15 minutes, with a compatible type. Reports are fused one at a time behind a Postgres advisory lock, so two witnesses reporting in the same second never open two incidents. Row Level Security on every table, hashed device tokens, HMAC-signed share links and SMS webhooks.
 - **Web:** Next.js 16 and React 19 for the witness page, the dispatch map (Leaflet, OpenStreetMap), the pre-alert sheet, the fleet view, and a landing page in three.js and GSAP.
-- **Android:** Kotlin and Jetpack Compose: SOS and witness buttons, Fused Location Provider, saved places kept on the phone, an offline outbox, SMS fallback. The last verified build is from Dec 17; the location and SMS screens added after that were not rebuilt before the deadline, because our GitHub Actions minutes ran out.
+- **Android:** Kotlin and Jetpack Compose: SOS and witness buttons, Fused Location Provider, saved places kept on the phone, an offline outbox, SMS fallback. The last verified build is from Dec 17; the location and SMS screens added after that were not rebuilt before the deadline, because GitHub Actions stopped running on our account (a billing issue).
 - **SMS:** SMSGate, an open-source gateway app, on an Android phone with a local SIM, with signed webhooks both ways. No aggregator contract needed.
 - **Deployment:** API and web on Deployxa, one Docker image per service.
 - **No LLM decides anything.** In a dispatch decision, every confirmation has to be explainable in one sentence: "two different phones reported a crash 40 m apart, two minutes apart."
