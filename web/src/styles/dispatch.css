@@ -92,7 +92,8 @@
   color: var(--c-text);
   box-shadow: none;
   border: 0;
-  background: rgb(255 255 255 / 0.85);
+  /* The map is dark: a light chip under --c-text left the unit names unreadable. */
+  background: color-mix(in srgb, var(--c-surface) 85%, transparent);
 }
 .leaflet-tooltip.unit-label::before { display: none; }
 
