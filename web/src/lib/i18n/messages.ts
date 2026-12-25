@@ -197,6 +197,14 @@ export interface DispatchMessages {
   newIncident: string;
   cancel: string;
   back: string;
+  facilityTitle: string;
+  facilityBody: string;
+  facilityCreate: string;
+  facilityLabel: string;
+  facilityCopy: string;
+  facilityCopied: string;
+  facilityOpen: string;
+  facilityExpires: string; // "{at}"
 }
 
 export interface ReportMessages {
