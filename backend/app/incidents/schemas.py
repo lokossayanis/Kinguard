@@ -9,6 +9,7 @@ from uuid import UUID
 
 from pydantic import AwareDatetime, BaseModel, Field, field_validator, model_validator
 
+from app.core.phones import parse_phone
 from app.ingest.schemas import Body
 from app.store.models import (
     DeviceRole,
@@ -124,6 +125,19 @@ class Delays(BaseModel):
     to_arrive_s: float | None = None
 
 
+class ResponderAlertOut(BaseModel):
+    """A trained responder alerted near the incident. Never their phone number."""
+
+    id: str
+    name: str
+    lat: float  # their usual place, not a live position
+    lon: float
+    distance_m: float
+    alerted_at: datetime
+    accepted: bool | None  # null until they answer
+    answered_at: datetime | None
+
+
 class IncidentOut(BaseModel):
     id: str
     type: IncidentType
@@ -142,6 +156,7 @@ class IncidentOut(BaseModel):
     delays: Delays
     reports: list[ReportView]
     last_position: PositionOut | None  # latest update from a victim being transported
+    responders: list[ResponderAlertOut]  # nearest first; empty if none was alerted
 
 
 class IncidentsOut(BaseModel):
@@ -172,6 +187,31 @@ class UnitOut(BaseModel):
 
 class UnitsOut(BaseModel):
     units: list[UnitOut]
+
+
+class ResponderIn(Body):
+    name: str = Field(min_length=1, max_length=60)
+    phone: str = Field(max_length=30)  # any usual format; stored in E.164
+    lat: float = Field(ge=-90, le=90)
+    lon: float = Field(ge=-180, le=180)
+    on_duty: bool = False  # opt-in: true once they agreed to be alerted
+
+    @field_validator("phone")
+    @classmethod
+    def _e164(cls, value: str) -> str:
+        phone = parse_phone(value, "BJ")
+        if phone is None:
+            raise ValueError("not a valid phone number")
+        return phone
+
+
+class ResponderOut(BaseModel):
+    id: str
+    name: str
+    phone: str
+    lat: float
+    lon: float
+    on_duty: bool
 
 
 class RoleIn(Body):

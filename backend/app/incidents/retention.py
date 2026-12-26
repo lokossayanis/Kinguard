@@ -26,8 +26,9 @@ def purge(state: AppState, now: datetime | None = None) -> Purged:
     done = state.store.purge(now - timedelta(days=state.settings.retention_days), now)
     if done != Purged():
         logger.info(
-            "retention: deleted %d reports, %d positions, %d pairing codes; blurred %d incidents",
-            done.reports, done.positions, done.codes, done.blurred,
+            "retention: deleted %d reports, %d positions, %d responder alerts, %d pairing codes; "
+            "blurred %d incidents",
+            done.reports, done.positions, done.alerts, done.codes, done.blurred,
         )  # fmt: skip
     return done
 

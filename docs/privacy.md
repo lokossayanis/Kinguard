@@ -15,6 +15,8 @@ What KinGuard keeps, for how long, and what is missing before a real service ope
 | Place of an incident | computed from the reports | exact for 30 days, then **within about 1 km** | dispatcher |
 | Who confirmed, assigned or closed (device id) | the consoles | 30 days | nobody (audit) |
 | Account name, relative's name and number, country, language | pairing and settings | until deletion is asked | the relative's number: SMS gateway |
+| Trained responder: name, number, usual place, on duty or not | the volunteer, registered by the team with their agreement | until deletion is asked | dispatcher (never the number); SMS gateway (the number) |
+| Responder alert: who was asked for which incident, distance, answer | the server and their SMS | **30 days** | dispatcher |
 | Phone model, Android version, app version | pairing | until deletion is asked | nobody |
 | Pairing code | admin | 10 minutes, deleted at the next purge | the tester |
 | Saved places | typed in the app | **on the phone only** | nobody, except the one chosen in a report |
