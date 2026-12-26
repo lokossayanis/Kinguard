@@ -5,6 +5,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 const STEPS = 4; // title, then three captions
+const HAVE_CURRENT_DATA = 2; // HTMLMediaElement.readyState: a frame is there to show
 
 /**
  * The hero: a tall section whose sticky frame holds a background video that moves
@@ -27,11 +28,16 @@ export function HeroScrub({ children, src, srcSmall, poster }: { children: React
     let raf = 0;
     const seek = () => {
       raf = requestAnimationFrame(seek);
-      if (!v.duration || reduced) return;
+      // No frame decoded yet: seeking would replace the poster with black (iOS Safari).
+      if (!v.duration || reduced || v.readyState < HAVE_CURRENT_DATA) return;
       current += (target - current) * 0.12;
       if (Math.abs(v.currentTime - current) > 0.02) v.currentTime = current;
     };
     raf = requestAnimationFrame(seek);
+    // iOS Safari ignores preload and decodes nothing until the video has played once, so the
+    // hero stayed black on iPhones. A muted inline play is allowed without a tap: play an
+    // instant to load it, then the scroll drives it. If refused (Low Power Mode), the poster stays.
+    if (!reduced) v.play().then(() => v.pause(), () => {});
 
     const st = ScrollTrigger.create({
       trigger: el,
