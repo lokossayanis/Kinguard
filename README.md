@@ -5,7 +5,7 @@
 
 Built by a team of Epitech Benin students for [GenHacks 2026](https://genhacks-open.devpost.com/), theme *Healthcare & Environmental*.
 
-**Live:** [kinguard-web.deployxa.online](https://kinguard-web.deployxa.online) (landing, witness PWA at [/report](https://kinguard-web.deployxa.online/report)) · API [kinguard-backend.deployxa.online/health](https://kinguard-backend.deployxa.online/health) · [Demo video (2:43)](https://youtu.be/-RpDs9sif-s) · [Run it yourself](#try-it) · [Measured results](#results)
+**Live:** [kinguard-web-ce415a5e.deployxa.online](https://kinguard-web-ce415a5e.deployxa.online) (landing, witness PWA at [/report](https://kinguard-web-ce415a5e.deployxa.online/report)) · API [kinguard-backend.deployxa.online/health](https://kinguard-backend.deployxa.online/health) · [Demo video (2:43)](https://youtu.be/-RpDs9sif-s) · [Run it yourself](#try-it) · [Measured results](#results)
 
 **What runs where (Dec 25, 2026).** Live on Deployxa: the witness page, the dispatch map (paired console), the pre-alert sheets and the API. Simulated: the ambulances (positions set by an admin) and, in the video, the SMS scene. SMS reports and relative alerts are built and tested but no gateway phone is connected to the live API yet ([docs/sms-provider.md](docs/sms-provider.md)). The Android app's last verified build is from Dec 17; the location and SMS screens merged after that were not rebuilt, because GitHub Actions stopped running on the account.
 
@@ -77,7 +77,7 @@ Details: [docs/architecture.md](docs/architecture.md).
 
 ## Try it
 
-**Online.** Open [the witness page](https://kinguard-web.deployxa.online/report) on a phone (mobile data) and report a road crash: one witness, a grey dot. Report the same type from a laptop on another connection, with the pin on the same spot: the incident is confirmed. The dispatch map needs a paired console: ask the team for a pairing code, or watch it in the [video](https://youtu.be/-RpDs9sif-s) from 0:28.
+**Online.** Open [the witness page](https://kinguard-web-ce415a5e.deployxa.online/report) on a phone (mobile data) and report a road crash: one witness, a grey dot. Report the same type from a laptop on another connection, with the pin on the same spot: the incident is confirmed. The dispatch map needs a paired console: ask the team for a pairing code, or watch it in the [video](https://youtu.be/-RpDs9sif-s) from 0:28.
 
 **Locally, in five minutes** (Python 3.12 with [uv](https://docs.astral.sh/uv/), Node 22):
 
