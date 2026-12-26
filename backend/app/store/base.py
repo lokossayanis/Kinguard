@@ -21,6 +21,8 @@ from app.store.models import (
     Purged,
     Report,
     ReportOutcome,
+    Responder,
+    ResponderAlert,
     Unit,
     User,
     UserSettings,
@@ -117,6 +119,30 @@ class Store(Protocol):
 
     def upsert_unit(self, unit: Unit) -> None: ...
     def list_units(self) -> list[Unit]: ...
+
+    # responders near a confirmed incident
+    def upsert_responder(self, responder: Responder) -> bool:
+        """False if another responder already has this phone number."""
+        ...
+
+    def claim_responders(
+        self, incident_id: str, radius_m: float, limit: int, at: datetime
+    ) -> list[ResponderAlert]:
+        """Atomically pick the ``limit`` nearest responders on duty within ``radius_m`` of the
+        incident and record that they are alerted. Empty if the incident already has its
+        responders: calling it at every report alerts nobody twice."""
+        ...
+
+    def drop_responder_alert(self, incident_id: str, responder_id: str) -> None:
+        """The SMS could not be sent: this responder was not alerted."""
+        ...
+
+    def answer_responder_alert(
+        self, phone: str, accepted: bool, since: datetime, at: datetime
+    ) -> str | None:
+        """Record the answer to the latest alert sent to ``phone`` since ``since``, if its
+        incident is still open; the last answer wins. The incident id, or None."""
+        ...
 
     # buyer view (#65)
     def devices_of(self, user_id: str) -> list[Device]:

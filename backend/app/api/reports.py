@@ -22,7 +22,7 @@ def create_report(
 ) -> ReportOut:
     out = reports.submit(state, body, device, client_ip(request, state))
     if out.incident.state in alerts.ALERTABLE:  # fusion may have just confirmed it (#75)
-        tasks.add_task(alerts.alert_relatives, state, out.incident.id)
+        tasks.add_task(alerts.alert_confirmed, state, out.incident.id)
     if not out.created:
         response.status_code = status.HTTP_200_OK  # a retry of a report we already have
     return ReportOut(

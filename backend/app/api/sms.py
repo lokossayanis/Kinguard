@@ -100,7 +100,7 @@ async def inbound(
         return {"status": "rate_limited"}  # a 2xx, or the gateway would retry it
     logger.info("emergency SMS accepted: %s", report.type)
     if out.incident.state in alerts.ALERTABLE:  # fusion may have just confirmed it (#75)
-        tasks.add_task(alerts.alert_relatives, state, out.incident.id)
+        tasks.add_task(alerts.alert_confirmed, state, out.incident.id)
     _reply(state, tasks, sender, ACK.format(kind=TYPE_FR[report.type]))
     return {"status": "accepted", "type": report.type, "incident_id": out.incident.id}
 

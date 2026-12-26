@@ -74,6 +74,11 @@ class Settings(BaseSettings):
     # Unset = no relative alert is sent (#75).
     public_web_url: str | None = Field(default=None, pattern=r"^https?://[^/\s]+$")
 
+    # Trained responders alerted by SMS when a crash or an injury is confirmed: the nearest
+    # ones on duty within the radius. 0 responders = the feature is off.
+    responder_radius_m: float = Field(default=1_000, gt=0, le=10_000)
+    responder_max: int = Field(default=3, ge=0, le=10)
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def _origins(cls, value: object) -> object:

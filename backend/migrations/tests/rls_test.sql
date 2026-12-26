@@ -22,6 +22,10 @@ insert into incident_positions (incident_id, device_id, position, accuracy_m, so
   values ('inc_a', 'dev_a', 'SRID=4326;POINT(2.42 6.37)', 8, 'gps', now(), now());
 insert into facilities (id, name, kind, position)
   values ('fac_1', 'CNHU-HKM', 'hospital', 'SRID=4326;POINT(2.4204 6.3600)');
+insert into responders (id, name, phone, position)
+  values ('zem-1', 'Koffi', '+2290197000009', 'SRID=4326;POINT(2.4190 6.3660)');
+insert into responder_alerts (incident_id, responder_id, distance_m, alerted_at)
+  values ('inc_a', 'zem-1', 100, now());
 
 -- Signed in as A.
 set local role authenticated;
@@ -40,6 +44,8 @@ begin
   assert (select count(*) from units) = 0, 'units go through the API';
   assert (select count(*) from facilities) = 0, 'facilities go through the API';
   assert (select count(*) from incident_positions) = 0, 'positions go through the API';
+  assert (select count(*) from responders) = 0, 'responders go through the API';
+  assert (select count(*) from responder_alerts) = 0, 'responder alerts go through the API';
 end $$;
 
 -- Anonymous: nothing.
@@ -53,6 +59,7 @@ begin
   assert (select count(*) from reports) = 0, 'anon must see no report';
   assert (select count(*) from incidents) = 0, 'anon must see no incident';
   assert (select count(*) from incident_positions) = 0, 'anon must see no position';
+  assert (select count(*) from responders) = 0, 'anon must see no responder';
 end $$;
 reset role;
 
@@ -125,6 +132,12 @@ begin
   begin
     update incidents set state = 'dismissed', dismissed_as = 'boring' where id = 'inc_a';
     raise exception 'an unknown dismissal reason was accepted';
+  exception when check_violation then null;
+  end;
+  assert not (select on_duty from responders where id = 'zem-1'), 'alerts are opt-in';
+  begin
+    update responder_alerts set accepted = true where incident_id = 'inc_a';
+    raise exception 'an answer without its time was accepted';
   exception when check_violation then null;
   end;
   -- Distances are in metres: the report sits about 640 m from the facility.

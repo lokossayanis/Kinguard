@@ -35,7 +35,7 @@ def make_client(store=None, **overrides) -> TestClient:
 PG_URL = os.environ.get("KINGUARD_TEST_DATABASE_URL")
 TABLES = (
     "users, pairing_codes, devices, incidents, incident_events, reports, units, facilities, "
-    "incident_positions"
+    "incident_positions, responders, responder_alerts"
 )
 
 

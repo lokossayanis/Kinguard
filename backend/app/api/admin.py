@@ -14,7 +14,7 @@ from pydantic import BaseModel
 
 from app.api.deps import RequireAdmin, State, client_ip
 from app.incidents import dispatch
-from app.incidents.schemas import UNIT_ID, RoleIn, UnitIn, UnitOut
+from app.incidents.schemas import UNIT_ID, ResponderIn, ResponderOut, RoleIn, UnitIn, UnitOut
 from app.ingest import pairing
 from app.ingest.schemas import PairingCodeOut, PairingCodeRequest
 
@@ -40,6 +40,15 @@ def set_device_role(
 def put_unit(unit_id: Annotated[str, Path(pattern=UNIT_ID)], body: UnitIn, state: State) -> UnitOut:
     """Create or move a (simulated) ambulance."""
     return dispatch.put_unit(state, unit_id, body)
+
+
+@router.put("/responders/{responder_id}")
+def put_responder(
+    responder_id: Annotated[str, Path(pattern=UNIT_ID)], body: ResponderIn, state: State
+) -> ResponderOut:
+    """Register or update a trained volunteer; ``on_duty`` only once they agreed to be
+    alerted by SMS, back to false to stop."""
+    return dispatch.put_responder(state, responder_id, body)
 
 
 class ClientAddress(BaseModel):

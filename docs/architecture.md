@@ -14,14 +14,14 @@ Written at the Dec 6 pivot and kept up to date. API contract: [api/incidents-api
 5. **Alerts** on confirmation or assignment:
    - **pre-alert sheet** for the receiving facility: a signed web link valid 72 h (what, where, when, ETA, pre-registered sheet if the victim has one);
    - **relative alert** by SMS with a signed link;
-   - **nearby partner drivers** notified to help or guide the ambulance.
+   - **nearest trained responders** (volunteer zem drivers on duty, registered by the team): one SMS to the 3 nearest within 1 km (`KINGUARD_RESPONDER_MAX`, `KINGUARD_RESPONDER_RADIUS_M`), once per incident, for a crash or an injury only. It gives the type, the distance and the landmark, or a map link without one; KinGuard adds no identity, but the landmark is the witness's own free text.
 6. **Buyer view.** Incidents involving the buyer's fleet, median delays, CSV export for the insurer.
 
 ## Starting schema (Supabase, Postgres + PostGIS)
 
 The anti-scam schema v1 (`backend/migrations/20261205120000_schema_v1.sql`, RLS checked in CI) is replaced by a v2 migration in #62; keep its patterns: hashed device tokens, Row Level Security on every table, backend-only tables.
 
-`devices` (role: public, partner, responder, dispatcher, buyer; reputation), `reports` (position, accuracy, source, type, landmark, device), `incidents` (centroid, radius, state, confidence, type), `incident_events` (state changes with timestamps, for the timers), `units` (simulated ambulances, position), `facilities`, `share_links` are stateless signed tokens (no table).
+`devices` (role: public, partner, responder, dispatcher, buyer; reputation), `reports` (position, accuracy, source, type, landmark, device), `incidents` (centroid, radius, state, confidence, type), `incident_events` (state changes with timestamps, for the timers), `units` (simulated ambulances, position), `facilities`, `responders` (volunteers: phone, usual place, on duty) and `responder_alerts` (who was asked for which incident, the answer), `share_links` are stateless signed tokens (no table).
 
 ## What we reuse from the anti-scam version
 

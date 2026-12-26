@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
-from app.core.errors import InvalidTransition, NotFound, RateLimited
+from app.core.errors import InvalidPayload, InvalidTransition, NotFound, RateLimited
 from app.incidents import states
 from app.incidents.fusion import OPEN_STATES
 from app.incidents.schemas import (
@@ -18,6 +18,9 @@ from app.incidents.schemas import (
     PositionIn,
     PositionOut,
     ReportView,
+    ResponderAlertOut,
+    ResponderIn,
+    ResponderOut,
     StateFilter,
     Timers,
     UnitIn,
@@ -26,7 +29,14 @@ from app.incidents.schemas import (
 from app.incidents.witnesses import count
 from app.state import AppState
 from app.store import Device, Position
-from app.store.models import DeviceRole, IncidentDetail, IncidentEvent, IncidentState, Unit
+from app.store.models import (
+    DeviceRole,
+    IncidentDetail,
+    IncidentEvent,
+    IncidentState,
+    Responder,
+    Unit,
+)
 
 ALL_STATES: frozenset[IncidentState] = OPEN_STATES | {"closed", "dismissed"}
 MAP_LIMIT = 200
@@ -109,6 +119,19 @@ def to_out(d: IncidentDetail) -> IncidentOut:
             for r in d.reports
         ],
         last_position=_position(d.last_position.position) if d.last_position else None,
+        responders=[
+            ResponderAlertOut(
+                id=a.responder.id,
+                name=a.responder.name,
+                lat=a.responder.lat,
+                lon=a.responder.lon,
+                distance_m=round(a.distance_m, 1),
+                alerted_at=a.alerted_at,
+                accepted=a.accepted,
+                answered_at=a.answered_at,
+            )
+            for a in d.responders
+        ],
     )
 
 
@@ -164,6 +187,12 @@ def put_unit(state: AppState, unit_id: str, body: UnitIn) -> UnitOut:
     )
     state.store.upsert_unit(unit)
     return _unit_out(unit)
+
+
+def put_responder(state: AppState, responder_id: str, body: ResponderIn) -> ResponderOut:
+    if not state.store.upsert_responder(Responder(id=responder_id, **body.model_dump())):
+        raise InvalidPayload("Another responder already has this phone number")
+    return ResponderOut(id=responder_id, **body.model_dump())
 
 
 def set_role(state: AppState, device_id: str, role: DeviceRole) -> None:

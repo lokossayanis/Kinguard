@@ -13,7 +13,15 @@ from collections.abc import Collection
 from dataclasses import replace
 from datetime import datetime
 
-from app.incidents.fusion import OPEN_STATES, Candidate, FusionParams, Sighting, fuse, weight_of
+from app.incidents.fusion import (
+    OPEN_STATES,
+    Candidate,
+    FusionParams,
+    Sighting,
+    distance_m,
+    fuse,
+    weight_of,
+)
 from app.incidents.states import Action, Assign, decide
 from app.incidents.witnesses import NETWORK_KEY_TTL, count
 from app.store.models import (
@@ -29,6 +37,8 @@ from app.store.models import (
     Purged,
     Report,
     ReportOutcome,
+    Responder,
+    ResponderAlert,
     TrackedPosition,
     Unit,
     User,
@@ -50,6 +60,8 @@ class MemoryStore:
         self._events: list[tuple[str, IncidentState, datetime, str | None]] = []
         self._positions: dict[str, list[TrackedPosition]] = {}
         self._units: dict[str, Unit] = {}
+        self._responders: dict[str, Responder] = {}
+        self._alerts: dict[tuple[str, str], ResponderAlert] = {}  # (incident, responder)
         self._user_ids = itertools.count(1)
         self._lock = threading.RLock()
 
@@ -232,6 +244,9 @@ class MemoryStore:
                 for i, state, at, device in self._events
             ]
 
+            alerts = len(self._alerts)
+            self._alerts = {k: a for k, a in self._alerts.items() if a.alerted_at >= before}
+
             codes = len(self._codes)
             self._codes = {c: v for c, v in self._codes.items() if v[1] > now}
             return Purged(
@@ -239,6 +254,7 @@ class MemoryStore:
                 positions=tracked - sum(map(len, self._positions.values())),
                 blurred=blurred,
                 codes=codes - len(self._codes),
+                alerts=alerts - len(self._alerts),
             )
 
     # dispatch
@@ -257,8 +273,20 @@ class MemoryStore:
         events = [IncidentEvent(s, at, d) for s, at, d in self.events_of(incident.id)]
         positions = self._positions.get(incident.id)
         return IncidentDetail(
-            incident, self.reports_of(incident.id), events, positions[-1] if positions else None
+            incident,
+            self.reports_of(incident.id),
+            events,
+            positions[-1] if positions else None,
+            self._alerts_of(incident.id),
         )
+
+    def _alerts_of(self, incident_id: str) -> list[ResponderAlert]:
+        found = [
+            replace(a, responder=self._responders[r])
+            for (i, r), a in self._alerts.items()
+            if i == incident_id
+        ]
+        return sorted(found, key=lambda a: (a.distance_m, a.responder.id))
 
     def apply(
         self, incident_id: str, action: Action, at: datetime, device_id: str | None
@@ -299,6 +327,54 @@ class MemoryStore:
     def list_units(self) -> list[Unit]:
         with self._lock:
             return sorted(self._units.values(), key=lambda u: u.id)
+
+    # responders
+    def upsert_responder(self, responder: Responder) -> bool:
+        with self._lock:
+            others = (r for r in self._responders.values() if r.id != responder.id)
+            if any(r.phone == responder.phone for r in others):
+                return False
+            self._responders[responder.id] = responder
+            return True
+
+    def claim_responders(
+        self, incident_id: str, radius_m: float, limit: int, at: datetime
+    ) -> list[ResponderAlert]:
+        with self._lock:
+            incident = self._incidents.get(incident_id)
+            if incident is None or any(i == incident_id for i, _ in self._alerts):
+                return []
+            near = [
+                ResponderAlert(r, d, at)
+                for r in self._responders.values()
+                if r.on_duty
+                and (d := distance_m(incident.lat, incident.lon, r.lat, r.lon)) <= radius_m
+            ]
+            near.sort(key=lambda a: (a.distance_m, a.responder.id))
+            for a in near[:limit]:
+                self._alerts[(incident_id, a.responder.id)] = a
+            return near[:limit]
+
+    def drop_responder_alert(self, incident_id: str, responder_id: str) -> None:
+        with self._lock:
+            self._alerts.pop((incident_id, responder_id), None)
+
+    def answer_responder_alert(
+        self, phone: str, accepted: bool, since: datetime, at: datetime
+    ) -> str | None:
+        with self._lock:
+            found = [
+                (a.alerted_at, key)
+                for key, a in self._alerts.items()
+                if self._responders[key[1]].phone == phone
+                and a.alerted_at >= since
+                and self._incidents[key[0]].state in OPEN_STATES
+            ]
+            if not found:
+                return None
+            _, key = max(found)
+            self._alerts[key] = replace(self._alerts[key], accepted=accepted, answered_at=at)
+            return key[0]
 
     # buyer view
     def devices_of(self, user_id: str) -> list[Device]:

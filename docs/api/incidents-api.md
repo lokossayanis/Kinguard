@@ -73,9 +73,15 @@ All with a device token. A device gets its role from the team (`PUT /admin/devic
       "position": { "lat": 6.3654, "lon": 2.4183, "accuracy_m": 12, "source": "gps", "fixed_at": "…" },
       "saved_place": null, "landmark": "Carrefour Étoile Rouge…", "received_at": "…" }
   ],
-  "last_position": null
+  "last_position": null,
+  "responders": [
+    { "id": "zem-1", "name": "Koffi", "lat": 6.3676, "lon": 2.4183, "distance_m": 250.0,
+      "alerted_at": "…", "accepted": true, "answered_at": "…" }
+  ]
 }
 ```
+
+- `responders`: the trained volunteers alerted by SMS for this incident, nearest first; `[]` if none. `accepted` is `null` until they answer, then `true` (OUI) or `false` (NON). `lat`/`lon` is the usual place they gave, **not a live position**. Never their phone number.
 
 - Timers are the first time each state was reached; delays are seconds from the first report (the Malawi 118 indicators). Reports never say who sent them.
 - **Transitions** (states never go back): `confirm` from `reported`; `assign` from `reported` (confirms it too), `confirmed` or `assigned` (changes the unit, frees the old one), only to an available unit; `state` moves forward, `en_route` and `arrived` need a unit, `closed` from any open state; `dismiss` from any open state. `closed` and `dismissed` free the unit and are final. Repeating an action already done answers `200` and changes nothing (double click, retry).
@@ -90,6 +96,8 @@ All with a device token. A device gets its role from the team (`PUT /admin/devic
 
 - `PUT /admin/devices/{device_id}/role` `{"role": "public" | "partner" | "responder" | "dispatcher" | "buyer"}` → `204`.
 - `PUT /admin/units/{unit_id}` `{"name": "Ambulance 1", "lat": 6.37, "lon": 2.41, "available": true}` → the unit. Creates or moves a simulated ambulance; without `available` the current value is kept, so a simulator moving a busy unit does not free it. `unit_id`: `a-z 0-9 _ -`, at most 40.
+
+- `PUT /admin/responders/{responder_id}` `{"name": "Koffi", "phone": "01 97 00 00 09", "lat": 6.37, "lon": 2.41, "on_duty": true}` → the responder. Registers or updates a trained volunteer. `on_duty` is `false` by default: set it once they agreed to be alerted, back to `false` to stop. `422` if another responder has this phone. Same id format as units.
 
 - `GET /admin/client-address` → `{"client_ip": "…", "forwarded_for": "…", "proxy_hops": 1}`: the address the server sees for this call, to set `KINGUARD_PROXY_HOPS` ([deployment.md](../deployment.md#client-address)).
 

@@ -120,6 +120,29 @@ class Unit:
 
 
 @dataclass(frozen=True, slots=True)
+class Responder:
+    """A trained volunteer near their usual place, alerted by SMS while on duty."""
+
+    id: str
+    name: str
+    phone: str  # E.164
+    lat: float
+    lon: float
+    on_duty: bool = False
+
+
+@dataclass(frozen=True, slots=True)
+class ResponderAlert:
+    """A responder asked to go to an incident; ``accepted`` is None until they answer."""
+
+    responder: Responder
+    distance_m: float
+    alerted_at: datetime
+    accepted: bool | None = None
+    answered_at: datetime | None = None
+
+
+@dataclass(frozen=True, slots=True)
 class IncidentEvent:
     state: IncidentState
     at: datetime
@@ -143,6 +166,7 @@ class IncidentDetail:
     reports: list[Report]
     events: list[IncidentEvent]
     last_position: TrackedPosition | None = None
+    responders: list[ResponderAlert] = field(default_factory=list)  # nearest first
 
 
 # An incident past retention keeps its place to 0.01 degree only (about 1.1 km, a district),
@@ -159,6 +183,7 @@ class Purged:
     positions: int = 0  # updates of a victim being transported
     blurred: int = 0  # incidents whose exact place was forgotten
     codes: int = 0  # expired pairing codes
+    alerts: int = 0  # which responder was asked for which incident
 
 
 @dataclass(frozen=True, slots=True)

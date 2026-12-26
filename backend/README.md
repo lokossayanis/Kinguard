@@ -51,6 +51,15 @@ curl -X POST localhost:8000/admin/pairing-codes -H "X-Admin-Token: $KINGUARD_ADM
      -H "Content-Type: application/json" -d '{"name": "Driver", "user_id": "<user_id>"}'
 ```
 
+A trained responder, alerted by SMS when a crash or an injury is confirmed within 1 km (only
+with their agreement: `on_duty` is false by default):
+
+```bash
+curl -X PUT localhost:8000/admin/responders/zem-1 -H "X-Admin-Token: $KINGUARD_ADMIN_TOKEN" \
+     -H "Content-Type: application/json" \
+     -d '{"name": "Koffi", "phone": "0197000009", "lat": 6.3676, "lon": 2.4183, "on_duty": true}'
+```
+
 ## Tests
 
 ```bash

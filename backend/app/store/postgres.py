@@ -11,6 +11,7 @@ from collections.abc import Collection, Sequence
 from datetime import datetime
 from typing import Any
 
+from psycopg.errors import UniqueViolation
 from psycopg_pool import ConnectionPool
 
 from app.incidents.fusion import OPEN_STATES, Candidate, FusionParams, Sighting, fuse, weight_of
@@ -29,6 +30,8 @@ from app.store.models import (
     Purged,
     Report,
     ReportOutcome,
+    Responder,
+    ResponderAlert,
     TrackedPosition,
     TrustedPerson,
     Unit,
@@ -113,6 +116,13 @@ UNIT_SELECT = f"id, name, {_lat_lon('position')}, position_at, available"
 
 def _unit(r: Sequence[Any]) -> Unit:
     return Unit(r[0], r[1], r[2], r[3], r[4], r[5])
+
+
+RESPONDER_SELECT = f"r.id, r.name, r.phone, {_lat_lon('r.position')}, r.on_duty"
+
+
+def _alert(r: Sequence[Any]) -> ResponderAlert:
+    return ResponderAlert(Responder(*r[:6]), *r[6:10])
 
 
 class _Duplicate(Exception):
@@ -431,8 +441,11 @@ class PostgresStore:
             "update incident_events set device_id = null where at < %s and device_id is not null",
             (before,),
         )
+        alerts = self._exec("delete from responder_alerts where alerted_at < %s", (before,))
         codes = self._exec("delete from pairing_codes where expires_at <= %s", (now,))
-        return Purged(reports=reports, positions=positions, blurred=blurred, codes=codes)
+        return Purged(
+            reports=reports, positions=positions, blurred=blurred, codes=codes, alerts=alerts
+        )
 
     # dispatch
     def list_incidents(self, states: Collection[IncidentState], limit: int) -> list[IncidentDetail]:
@@ -454,7 +467,7 @@ class PostgresStore:
 
     @staticmethod
     def _details(conn, incidents: list[Incident]) -> list[IncidentDetail]:
-        """Reports, events and last position of several incidents in three queries."""
+        """Reports, events and last position of several incidents in four queries."""
         ids = [i.id for i in incidents]
         if not ids:
             return []
@@ -481,7 +494,19 @@ class PostgresStore:
             (ids,),
         ).fetchall():
             last[r[0]] = TrackedPosition(Position(r[1], r[2], r[3], r[4], r[5]), r[6], r[7])
-        return [IncidentDetail(i, reports[i.id], events[i.id], last.get(i.id)) for i in incidents]
+        alerts: dict[str, list[ResponderAlert]] = {i: [] for i in ids}
+        for r in conn.execute(
+            f"""select {RESPONDER_SELECT}, a.distance_m, a.alerted_at, a.accepted,
+                   a.answered_at, a.incident_id
+                from responder_alerts a join responders r on r.id = a.responder_id
+                where a.incident_id = any(%s) order by a.distance_m, r.id""",
+            (ids,),
+        ).fetchall():
+            alerts[r[10]].append(_alert(r))
+        return [
+            IncidentDetail(i, reports[i.id], events[i.id], last.get(i.id), alerts[i.id])
+            for i in incidents
+        ]
 
     def apply(
         self, incident_id: str, action: Action, at: datetime, device_id: str | None
@@ -568,6 +593,73 @@ class PostgresStore:
         with self.pool.connection() as conn:
             rows = conn.execute(f"select {UNIT_SELECT} from units order by id").fetchall()
         return [_unit(r) for r in rows]
+
+    # responders
+    def upsert_responder(self, responder: Responder) -> bool:
+        r = responder
+        try:
+            self._exec(
+                f"""insert into responders (id, name, phone, position, on_duty)
+                    values (%s, %s, %s, {POINT}, %s)
+                    on conflict (id) do update set name = excluded.name,
+                        phone = excluded.phone, position = excluded.position,
+                        on_duty = excluded.on_duty""",
+                (r.id, r.name, r.phone, r.lon, r.lat, r.on_duty),
+            )
+        except UniqueViolation:
+            return False
+        return True
+
+    def claim_responders(
+        self, incident_id: str, radius_m: float, limit: int, at: datetime
+    ) -> list[ResponderAlert]:
+        with self.pool.connection() as conn, conn.transaction():
+            # The row lock makes two reports arriving together claim one after the other.
+            conn.execute("select 1 from incidents where id = %s for update", (incident_id,))
+            rows = conn.execute(
+                f"""with near as (
+                        select r.id, extensions.st_distance(r.position, i.centroid) as distance_m
+                        from responders r join incidents i on i.id = %s
+                        where r.on_duty and extensions.st_dwithin(r.position, i.centroid, %s)
+                          and not exists (select 1 from responder_alerts a
+                                          where a.incident_id = i.id)
+                        order by distance_m, r.id limit %s
+                    ), claimed as (
+                        insert into responder_alerts (incident_id, responder_id, distance_m,
+                                                      alerted_at)
+                        select %s, id, distance_m, %s from near returning *
+                    )
+                    select {RESPONDER_SELECT}, c.distance_m, c.alerted_at, c.accepted,
+                           c.answered_at
+                    from claimed c join responders r on r.id = c.responder_id
+                    order by c.distance_m, r.id""",
+                (incident_id, radius_m, limit, incident_id, at),
+            ).fetchall()
+        return [_alert(r) for r in rows]
+
+    def drop_responder_alert(self, incident_id: str, responder_id: str) -> None:
+        self._exec(
+            "delete from responder_alerts where incident_id = %s and responder_id = %s",
+            (incident_id, responder_id),
+        )
+
+    def answer_responder_alert(
+        self, phone: str, accepted: bool, since: datetime, at: datetime
+    ) -> str | None:
+        row = self._one(
+            """update responder_alerts u set accepted = %s, answered_at = %s
+               from (select a.incident_id, a.responder_id
+                     from responder_alerts a
+                     join responders r on r.id = a.responder_id
+                     join incidents i on i.id = a.incident_id
+                     where r.phone = %s and a.alerted_at >= %s
+                       and i.state = any(%s::incident_state[])
+                     order by a.alerted_at desc, a.incident_id desc limit 1) t
+               where u.incident_id = t.incident_id and u.responder_id = t.responder_id
+               returning u.incident_id""",
+            (accepted, at, phone, since, sorted(OPEN_STATES)),
+        )
+        return row[0] if row else None
 
     # buyer view
     def devices_of(self, user_id: str) -> list[Device]:

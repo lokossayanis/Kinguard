@@ -41,7 +41,7 @@ def confirm(
     incident_id: IncidentId, state: State, device: Confirmer, tasks: BackgroundTasks
 ) -> IncidentOut:
     out = dispatch.act(state, incident_id, states.Confirm(), device)
-    tasks.add_task(alerts.alert_relatives, state, incident_id)  # #75
+    tasks.add_task(alerts.alert_confirmed, state, incident_id)  # #75
     return out
 
 
@@ -62,7 +62,7 @@ def assign(
     tasks: BackgroundTasks,
 ) -> IncidentOut:
     out = dispatch.act(state, incident_id, states.Assign(body.unit_id), device)
-    tasks.add_task(alerts.alert_relatives, state, incident_id)  # assign confirms too (#75)
+    tasks.add_task(alerts.alert_confirmed, state, incident_id)  # assign confirms too (#75)
     return out
 
 
