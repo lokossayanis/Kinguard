@@ -8,8 +8,8 @@ Text to paste into the Devpost form, field by field. English, as the judging is 
 - [ ] All five members added to the project on Devpost
 - [x] **Additional Info → "Sponsor / Special Prizes":** Healthcare & Environmental (our track) and Best Use of Deployxa (site and API run there). Not Agentboxd (not used), not OpenDesign (our video is not made with OpenMotion)
 - [x] Repo public: https://github.com/lokossayanis/Kinguard
-- [ ] "Try it out" links answer from mobile data: https://kinguard-web-ce415a5e.deployxa.online and https://kinguard-web-ce415a5e.deployxa.online/report (on Dec 25 at 11:15 UTC the web answered 503 "no available server"; cause: the web project was over its 1 GB disk quota, fixed on Dec 26 with a smaller image on a new project, hence the new URL)
-- [ ] Production API on Postgres, not the memory store, so the judges see the same board twice
+- [x] "Try it out" links answer from mobile data: https://kinguard-web-ce415a5e.deployxa.online and https://kinguard-web-ce415a5e.deployxa.online/report (on Dec 25 at 11:15 UTC the web answered 503 "no available server"; cause: the web project was over its 1 GB disk quota, fixed on Dec 26 with a smaller image on a new project, hence the new URL). On Dec 26 at 21:40 Benin time a report sent from an iPhone on /report reached the production database with its GPS fix (13 m); the test was then deleted
+- [x] Production API on Postgres, not the memory store, so the judges see the same board twice: `/health` answers `"store":"postgres"` since Dec 26
 - [ ] The rules page states no scoring grid and no video length: judges score within the track, then the best projects overall for the top 3. We keep the video ≤ 3:00 anyway
 - [ ] Submitted before the deadline: Dec 26, 5:00 PM Eastern = 23:00 in Benin
 
