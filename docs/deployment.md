@@ -15,7 +15,7 @@ Two services on [Deployxa](https://deployxa.com), each built from its own Docker
 | API | https://kinguard-backend.deployxa.online | `kinguard-backend` |
 | Web | https://kinguard-web-ce415a5e.deployxa.online | `kinguard-web` |
 
-Since Dec 19, 2026, the API runs with `KINGUARD_STORE=memory` until the Supabase connection string is set: data is lost on every restart or redeploy. No SMS gateway is configured (`KINGUARD_SMS_PROVIDER` unset, so the in-memory fake): `/sms/inbound` answers 404 and no SMS leaves the server ([sms-provider.md](sms-provider.md)). The admin token (pairing codes for the dispatch console) is in the project's environment settings on the Deployxa dashboard.
+Since Dec 26, 2026, the API runs with `KINGUARD_STORE=postgres` on its own Supabase project (`kinguard`, region eu-west-1), all migrations up to `20261224180000_responders.sql` applied and `rls_test.sql` passing. `KINGUARD_DATABASE_URL` uses the **transaction pooler** (port 6543, `sslmode=require`): the API disables prepared statements for it, and it holds the connections of two releases during a deployment. `KINGUARD_PROXY_HOPS=3` on Deployxa (see [client address](#client-address)). No SMS gateway is configured (`KINGUARD_SMS_PROVIDER` unset, so the in-memory fake): `/sms/inbound` answers 404 and no SMS leaves the server ([sms-provider.md](sms-provider.md)); the demo shows SMS as simulated. The admin token (pairing codes for the dispatch console) is in the project's environment settings on the Deployxa dashboard.
 
 ## Deployxa settings that matter
 
@@ -71,7 +71,7 @@ curl -s https://<API URL>/admin/client-address -H "X-Admin-Token: $KINGUARD_ADMI
 ```
 
 - `client_ip` is your own public address: nothing to do.
-- `client_ip` is `203.0.113.7`: set `KINGUARD_PROXY_HOPS` to the number of entries after it in `forwarded_for`, redeploy and check again.
+- `client_ip` is `203.0.113.7`: set `KINGUARD_PROXY_HOPS` to the number of entries after it in `forwarded_for`, redeploy and check again. On Deployxa the chain is `<made-up>, <client>, <Cloudflare>, <internal proxy>`, hence 3.
 - `client_ip` is the same for everyone, whatever their connection: the proxy hides the clients. Set `KINGUARD_FUSION_ONE_WITNESS_PER_NETWORK=false`, otherwise all web witnesses count as one.
 
 ## 4. Web
