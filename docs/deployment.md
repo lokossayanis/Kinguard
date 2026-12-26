@@ -13,7 +13,7 @@ Two services on [Deployxa](https://deployxa.com), each built from its own Docker
 | Service | URL | Deployxa project |
 |---|---|---|
 | API | https://kinguard-backend.deployxa.online | `kinguard-backend` |
-| Web | https://kinguard-web.deployxa.online | `kinguard-web` |
+| Web | https://kinguard-web-ce415a5e.deployxa.online | `kinguard-web` |
 
 Since Dec 19, 2026, the API runs with `KINGUARD_STORE=memory` until the Supabase connection string is set: data is lost on every restart or redeploy. No SMS gateway is configured (`KINGUARD_SMS_PROVIDER` unset, so the in-memory fake): `/sms/inbound` answers 404 and no SMS leaves the server ([sms-provider.md](sms-provider.md)). The admin token (pairing codes for the dispatch console) is in the project's environment settings on the Deployxa dashboard.
 
@@ -23,6 +23,8 @@ Since Dec 19, 2026, the API runs with `KINGUARD_STORE=memory` until the Supabase
 - **Build strategy:** `dockerfile`.
 - **CORS:** give `KINGUARD_CORS_ORIGINS` as plain comma-separated URLs. A JSON value loses its quotes on the way to the container and the API refuses to start.
 - The Next.js build appends settings to a variable named `nextConfig` in `web/next.config.ts`: keep that name.
+- **Disk quota:** 1 GB per project on the free plan, image included. Over it, Deployxa pauses the site (503) and refuses every upload, even a smaller one. The web image uses Next.js `output: "standalone"` (275 MB instead of 803 MB); keep it.
+- Deleting a project does not free its `*.deployxa.online` name: the new project gets a suffixed one, and the old name stays "already mapped to another project" until support releases it. On Dec 26 the web moved from `kinguard-web.deployxa.online` to `kinguard-web-ce415a5e.deployxa.online` this way.
 - A failed start rolls back to the previous release. Once, the rollback left the project in "Ingress recovery requires operator attention" and refused every new deployment; a new project was the way out.
 
 ## 1. Database
