@@ -8,7 +8,7 @@ Text to paste into the Devpost form, field by field. English, as the judging is 
 - [ ] All five members added to the project on Devpost
 - [x] **Additional Info → "Sponsor / Special Prizes":** Healthcare & Environmental (our track) and Best Use of Deployxa (site and API run there). Not Agentboxd (not used), not OpenDesign (our video is not made with OpenMotion)
 - [x] Repo public: https://github.com/lokossayanis/Kinguard
-- [ ] "Try it out" links answer from mobile data: https://kinguard-web.deployxa.online and https://kinguard-web.deployxa.online/report (on Dec 25 at 11:15 UTC the web answered 503 "no available server")
+- [ ] "Try it out" links answer from mobile data: https://kinguard-web-ce415a5e.deployxa.online and https://kinguard-web-ce415a5e.deployxa.online/report (on Dec 25 at 11:15 UTC the web answered 503 "no available server"; cause: the web project was over its 1 GB disk quota, fixed on Dec 26 with a smaller image on a new project, hence the new URL)
 - [ ] Production API on Postgres, not the memory store, so the judges see the same board twice
 - [ ] The rules page states no scoring grid and no video length: judges score within the track, then the best projects overall for the top 3. We keep the video ≤ 3:00 anyway
 - [ ] Submitted before the deadline: Dec 26, 5:00 PM Eastern = 23:00 in Benin
@@ -57,11 +57,11 @@ Free for public responders, paid by the organisations whose people are on the ro
 
 ### How we used Deployxa
 
-Everything a judge can open runs on Deployxa: the web app (landing, witness page, dispatch map, pre-alert sheets) at kinguard-web.deployxa.online and the FastAPI backend at kinguard-backend.deployxa.online. One Docker image per service, configured by environment variables with no secret in Git, redeployed from `main`. The SMS webhook ships in the same API image and switches on when a gateway phone is configured. The deployment guide, with the Deployxa settings we learned the hard way, is `docs/deployment.md`.
+Everything a judge can open runs on Deployxa: the web app (landing, witness page, dispatch map, pre-alert sheets) at kinguard-web-ce415a5e.deployxa.online and the FastAPI backend at kinguard-backend.deployxa.online. One Docker image per service, configured by environment variables with no secret in Git, redeployed from `main`. The SMS webhook ships in the same API image and switches on when a gateway phone is configured. The deployment guide, with the Deployxa settings we learned the hard way, is `docs/deployment.md`.
 
 ### Try it
 
-1. Open https://kinguard-web.deployxa.online/report on your phone (mobile data) and report a road crash: you get "1 witness".
+1. Open https://kinguard-web-ce415a5e.deployxa.online/report on your phone (mobile data) and report a road crash: you get "1 witness".
 2. Report the same type from a laptop on another connection, placing the pin on the same spot: the incident is confirmed.
 3. The dispatch map needs a paired console. The video shows it from 0:28; for a live pairing code, contact the team on Devpost.
 

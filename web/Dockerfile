@@ -9,16 +9,17 @@ COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
-RUN npm run build && npm prune --omit=dev
+RUN npm run build
 
+# Standalone output (next.config.ts): server.js plus only the node_modules it traces, about a
+# tenth of the full install. The static files and public/ are not part of it and are copied
+# next to it, where server.js looks for them.
 FROM node:22-slim
 WORKDIR /app
-ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000
-COPY --from=build --chown=node:node /app/package.json ./
-COPY --from=build --chown=node:node /app/node_modules ./node_modules
-COPY --from=build --chown=node:node /app/.next ./.next
+ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
+COPY --from=build --chown=node:node /app/.next/standalone ./
+COPY --from=build --chown=node:node /app/.next/static ./.next/static
 COPY --from=build --chown=node:node /app/public ./public
-COPY --from=build --chown=node:node /app/next.config.ts ./
 USER node
 EXPOSE 3000
-CMD ["sh", "-c", "exec npx next start -H 0.0.0.0 -p ${PORT}"]
+CMD ["node", "server.js"]

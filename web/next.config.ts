@@ -18,6 +18,9 @@ const securityHeaders = [
 
 // Named nextConfig: Deployxa appends build settings to a variable of that name (#29).
 const nextConfig: NextConfig = {
+  // The image ships only the files the server uses: a full node_modules put the web over
+  // Deployxa's 1 GB disk quota and the site was paused (#29).
+  output: "standalone",
   poweredByHeader: false,
   reactStrictMode: true,
   async headers() {
